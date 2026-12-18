@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "local": {
+      "command": "npx",
+      "args": ["-y", "aictors@0.1.0", "mcp"],
+      "env": {
+        "AICTORS_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+      }
+    }
+  }
+}

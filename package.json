@@ -1,0 +1,76 @@
+{
+  "name": "aictors",
+  "version": "0.1.0",
+  "description": "Aictors: AI persona user testing in your coding agent. Actors run your checklists in a local Chrome, from your coding agent over MCP or on your own model connection in Aictors Studio, and every run is kept as files in your project",
+  "keywords": [
+    "aictors",
+    "persona",
+    "user-testing",
+    "testing",
+    "browser",
+    "checklist",
+    "mcp",
+    "playwright",
+    "agents"
+  ],
+  "license": "Apache-2.0",
+  "author": "Turnout Labs Ltd",
+  "homepage": "https://github.com/turnout-labs/aictors#readme",
+  "bugs": {
+    "url": "https://github.com/turnout-labs/aictors/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/turnout-labs/aictors.git"
+  },
+  "type": "module",
+  "bin": {
+    "aictors": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "type-check": "node node_modules/@typescript/native/bin/tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "pnpm build && node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-plugin-version.mjs && pnpm install --lockfile-only",
+    "release": "pnpm build && node scripts/publish-npm.mjs",
+    "prepack": "pnpm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "playwright-core": "^1.64.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.0.3",
+    "@eslint/js": "^10.0.1",
+    "@stuntkit/browser-toolset": "0.2.1",
+    "@types/node": "^26.6.6",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.12.0",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-organize-imports": "^4.3.0",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.71.1"
+  },
+  "packageManager": "pnpm@11.21.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org",
+    "provenance": true
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "aictors",
+  "displayName": "Aictors",
+  "version": "0.1.0",
+  "description": "AI persona user testing in Claude Code. An actor runs your checklist in a local Chrome, as your own Claude Code session, and brings back evidence for every check. Free, no account.",
+  "author": {
+    "name": "Turnout Labs",
+    "email": "hello@turnoutlabs.ai",
+    "url": "https://turnoutlabs.ai"
+  },
+  "homepage": "https://github.com/turnout-labs/aictors#readme",
+  "repository": "https://github.com/turnout-labs/aictors",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aictors",
+    "persona",
+    "user-testing",
+    "testing",
+    "browser",
+    "checklist",
+    "ux",
+    "qa",
+    "agents"
+  ]
+}

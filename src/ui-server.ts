@@ -1,0 +1,473 @@
+// The local viewer: one HTML page over the files in `.aictors/`, with live
+// updates while a run is going and a Stop button.
+//
+// It listens on loopback only, and still trusts nothing that can reach
+// loopback: a page in the person's browser can, and so can a DNS rebinding
+// attack. So every request must name this server in its Host header, and
+// everything but the identity probe needs the per-start key, which the printed
+// link carries once and an HttpOnly, SameSite=Strict cookie carries after
+// that. No CORS headers are ever sent, and files are served from inside
+// `.aictors/` only.
+
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { watch, type FSWatcher } from 'node:fs';
+import { readdir, readFile, realpath } from 'node:fs/promises';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { basename, extname, join, resolve, sep } from 'node:path';
+
+import { iconSvg, lockupSvg } from './brand.ts';
+import {
+  ActorSchema,
+  ChecklistSchema,
+  effectiveStatus,
+  readInterviewRun,
+  readInterviewRuns,
+  readJson,
+  readRun,
+  readRuns,
+  tallyRun,
+  writeFileAtomic,
+  type InterviewRun,
+  type Run,
+} from './files.ts';
+import { scoreInterview } from './interview.ts';
+import { buildReport, runFileReader, type ActivityLine } from './report.ts';
+import { projectId } from './studio-link.ts';
+
+export const FIRST_PORT = 4747;
+const PORT_TRIES = 20;
+
+/**
+ * What Studio (studio.ts) or the viewer Claude Code opens (viewer.ts) adds.
+ * `aictors view` has none of it: it reads files and offers Stop.
+ */
+export type UiExtension = {
+  /** Paths beyond the viewer's own that serve the page. */
+  pages?: RegExp;
+  /** A script the page loads after its own, served by `handle`. */
+  script: string;
+  /** A signed-in request the viewer does not answer. Resolves false for a 404. */
+  handle(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean>;
+};
+
+export type UiServer = {
+  port: number;
+  token: string;
+  /** An address that signs the browser in, opening at `path`. */
+  link(path?: string): string;
+  close(): Promise<void>;
+};
+
+const TYPES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.json': 'application/json',
+  '.jsonl': 'text/plain; charset=utf-8',
+};
+
+const PAGE_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'; form-action 'none'",
+};
+
+export function send(
+  res: ServerResponse,
+  status: number,
+  body: string | Uint8Array,
+  type = 'text/plain; charset=utf-8',
+  headers: Record<string, string> = {}
+): void {
+  res.writeHead(status, {
+    'Content-Type': type,
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    ...headers,
+  });
+  res.end(body);
+}
+
+function parseLine(line: string): ActivityLine | null {
+  try {
+    return JSON.parse(line) as ActivityLine;
+  } catch {
+    return null;
+  }
+}
+
+const json = (res: ServerResponse, data: unknown) =>
+  send(res, 200, JSON.stringify(data), 'application/json');
+
+function sameSecret(given: string, token: string): boolean {
+  const a = Buffer.from(given);
+  const b = Buffer.from(token);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+function cookie(req: IncomingMessage, name: string): string | undefined {
+  for (const part of (req.headers.cookie ?? '').split(';')) {
+    const [key, ...value] = part.trim().split('=');
+    if (key === name) return value.join('=');
+  }
+  return undefined;
+}
+
+/** The real path of `rel` under `root`, or null when it would leave it (`..`, a symlink). */
+async function confined(root: string, rel: string): Promise<string | null> {
+  try {
+    const realRoot = await realpath(root);
+    const real = await realpath(resolve(root, rel));
+    return real.startsWith(realRoot + sep) ? real : null;
+  } catch {
+    return null;
+  }
+}
+
+async function definitions(root: string, folder: 'checklists' | 'actors') {
+  const schema = folder === 'checklists' ? ChecklistSchema : ActorSchema;
+  const names = await readdir(join(root, folder)).catch(() => [] as string[]);
+  return Promise.all(
+    names
+      .filter((n) => n.endsWith('.json'))
+      .sort()
+      .map(async (name) => {
+        const slug = basename(name, '.json');
+        try {
+          return { slug, data: await readJson(join(root, folder, name), schema, name) };
+        } catch (err) {
+          return { slug, error: (err as Error).message };
+        }
+      })
+  );
+}
+
+/** Actor slugs to the names people gave them, for labels. */
+async function actorNames(root: string): Promise<Map<string, string>> {
+  const actors = await definitions(root, 'actors');
+  return new Map(actors.flatMap((a) => ('data' in a && a.data ? [[a.slug, a.data.name]] : [])));
+}
+
+/** What the runs list shows of a run: not its snapshot or its results. */
+function runSummary(root: string, run: Run, names: Map<string, string>) {
+  const { checklist_snapshot, results: _results, ...rest } = run;
+  return {
+    ...rest,
+    status: effectiveStatus(root, run),
+    actor_name: names.get(run.actor) ?? null,
+    checklist_name: typeof checklist_snapshot.name === 'string' ? checklist_snapshot.name : null,
+    tally: tallyRun(run),
+  };
+}
+
+/** An interview session for a list: its status, item count and usability score, not its answers. */
+function interviewSummary(root: string, run: InterviewRun, names: Map<string, string>) {
+  const { interview_snapshot, transcript, usability: _usability, ...rest } = run;
+  return {
+    ...rest,
+    status: effectiveStatus(root, run),
+    actor_name: names.get(run.actor) ?? null,
+    interview_name: interview_snapshot.name,
+    answered: transcript.length,
+    items: interview_snapshot.sections.reduce((n, s) => n + s.items.length, 0),
+    usability_score: scoreInterview(run),
+  };
+}
+
+export async function readBody(req: IncomingMessage): Promise<string> {
+  let body = '';
+  for await (const chunk of req) {
+    body += chunk;
+    if (body.length > 10_000) throw new Error('Body too large');
+  }
+  return body;
+}
+
+export async function startUi(options: {
+  root: string;
+  port?: number;
+  extension?: UiExtension;
+}): Promise<UiServer> {
+  const extension = options.extension;
+  const root = resolve(options.root);
+  const token = randomBytes(24).toString('base64url');
+  const clients = new Set<ServerResponse>();
+  let port = 0;
+  let ensureWatch = () => {};
+
+  async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const host = req.headers.host ?? '';
+    if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) {
+      return send(res, 403, 'Forbidden');
+    }
+    const url = new URL(req.url ?? '/', `http://${host}`);
+    if (url.pathname === '/__aictors') {
+      return json(res, { aictors: true, project: projectId(root) });
+    }
+    if (url.pathname === '/favicon.svg') return send(res, 200, iconSvg(), 'image/svg+xml');
+    // Browsers ask for it unprompted; there is none, and that is not an error.
+    if (url.pathname === '/favicon.ico') return send(res, 204, '');
+
+    // Cookies are per host, not per port, so each server names its own.
+    const cookieName = `aictors_${port}`;
+    const key = url.searchParams.get('t');
+    if (key !== null) {
+      if (!sameSecret(key, token)) return send(res, 403, 'This link is out of date.');
+      url.searchParams.delete('t');
+      return send(res, 302, '', undefined, {
+        Location: `${url.pathname}${url.search}`,
+        'Set-Cookie': `${cookieName}=${token}; HttpOnly; SameSite=Strict; Path=/`,
+      });
+    }
+    const signedIn = cookie(req, cookieName);
+    if (!signedIn || !sameSecret(signedIn, token)) {
+      return send(res, 403, 'Open the viewer from the link Aictors printed: it carries the key.');
+    }
+
+    const path = url.pathname;
+    if (req.method === 'POST' && path === '/api/stop') {
+      const origin = req.headers.origin;
+      if (origin && origin !== `http://${host}`) return send(res, 403, 'Forbidden');
+      const { run } = JSON.parse(await readBody(req)) as { run?: unknown };
+      // A checklist run or an interview session: both stop through the same flag.
+      const entry =
+        typeof run === 'string'
+          ? ((await readRun(root, run)) ?? (await readInterviewRun(root, run)))
+          : null;
+      if (!entry || !('run' in entry) || effectiveStatus(root, entry.run) !== 'running') {
+        return send(res, 409, 'That run is not going.');
+      }
+      await writeFileAtomic(join(root, '.live', 'stop'), entry.id);
+      return send(res, 204, '');
+    }
+    if (extension && req.method !== 'GET') {
+      // An extension's writes: only from this server's own page, and only as
+      // JSON, so neither another site nor a plain form can make one.
+      const refuse = (status: number, error: string) =>
+        send(res, status, JSON.stringify({ error }), 'application/json');
+      if (req.headers.origin !== `http://${host}`) return refuse(403, 'Forbidden');
+      if (!/^application\/json\b/.test(req.headers['content-type'] ?? '')) {
+        return refuse(415, 'Send JSON.');
+      }
+    }
+    if (extension && (await extension.handle(req, res, url))) return;
+    if (req.method !== 'GET') return send(res, 405, 'Method not allowed');
+
+    if (
+      path === '/' ||
+      path === '/definitions' ||
+      /^\/runs\/[^/]+$/.test(path) ||
+      extension?.pages?.test(path)
+    ) {
+      let page = await readFile(new URL('./ui.html', import.meta.url), 'utf8');
+      page = page.replace('<!--lockup-->', lockupSvg());
+      if (extension) {
+        page = page.replace('</body>', `<script src="${extension.script}"></script>\n  </body>`);
+      }
+      return send(res, 200, page, 'text/html; charset=utf-8', PAGE_HEADERS);
+    }
+    if (path === '/api/runs') {
+      const [runs, names] = await Promise.all([readRuns(root), actorNames(root)]);
+      return json(
+        res,
+        runs.map((e) => ('run' in e ? runSummary(root, e.run, names) : e))
+      );
+    }
+    const reportMatch = path.match(/^\/api\/runs\/([^/]+)\/report\.html$/);
+    if (reportMatch) {
+      const entry = await readRun(root, decodeURIComponent(reportMatch[1]!));
+      if (!entry || !('run' in entry)) return send(res, 404, 'No such run');
+      const activity = await readFile(join(root, 'runs', entry.id, 'activity.jsonl'), 'utf8')
+        .then((text) => text.split('\n').filter(Boolean).map(parseLine))
+        .catch(() => [] as Array<ActivityLine | null>);
+      const names = await actorNames(root);
+      const html = await buildReport({
+        run: entry.run,
+        activity: activity.filter((l): l is ActivityLine => l !== null),
+        actorName: names.get(entry.run.actor) ?? null,
+        readImage: runFileReader(root, entry.id),
+      });
+      // A download with its own policy: the page's pictures are inline, and nothing else loads.
+      return send(res, 200, html, 'text/html; charset=utf-8', {
+        'Content-Disposition': `attachment; filename="aictors-${entry.id}.html"`,
+        'Content-Security-Policy':
+          "default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'",
+      });
+    }
+    const runMatch = path.match(/^\/api\/runs\/([^/]+)$/);
+    if (runMatch) {
+      const id = decodeURIComponent(runMatch[1]!);
+      const entry = await readRun(root, id);
+      if (!entry) return send(res, 404, 'No such run');
+      const activity = await readFile(join(root, 'runs', entry.id, 'activity.jsonl'), 'utf8')
+        .then((text) =>
+          text
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => JSON.parse(line))
+        )
+        .catch(() => []);
+      const stop = await readFile(join(root, '.live', 'stop'), 'utf8').catch(() => '');
+      const names = 'run' in entry ? await actorNames(root) : new Map<string, string>();
+      return json(res, {
+        ...entry,
+        ...('run' in entry
+          ? {
+              run: {
+                ...entry.run,
+                status: effectiveStatus(root, entry.run),
+                actor_name: names.get(entry.run.actor) ?? null,
+              },
+            }
+          : {}),
+        activity,
+        stop_requested: stop.trim() === entry.id,
+      });
+    }
+    if (path === '/api/interview-runs') {
+      const [runs, names] = await Promise.all([readInterviewRuns(root), actorNames(root)]);
+      return json(
+        res,
+        runs.map((e) => ('run' in e ? interviewSummary(root, e.run, names) : e))
+      );
+    }
+    const interviewMatch = path.match(/^\/api\/interview-runs\/([^/]+)$/);
+    if (interviewMatch) {
+      const entry = await readInterviewRun(root, decodeURIComponent(interviewMatch[1]!));
+      if (!entry) return send(res, 404, 'No such interview');
+      const activity = await readFile(
+        join(root, 'interview-runs', entry.id, 'activity.jsonl'),
+        'utf8'
+      )
+        .then((text) =>
+          text
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => JSON.parse(line))
+        )
+        .catch(() => []);
+      const stop = await readFile(join(root, '.live', 'stop'), 'utf8').catch(() => '');
+      const names = 'run' in entry ? await actorNames(root) : new Map<string, string>();
+      return json(res, {
+        ...entry,
+        ...('run' in entry
+          ? {
+              run: {
+                ...entry.run,
+                status: effectiveStatus(root, entry.run),
+                actor_name: names.get(entry.run.actor) ?? null,
+                usability_score: scoreInterview(entry.run),
+              },
+            }
+          : {}),
+        activity,
+        stop_requested: stop.trim() === entry.id,
+      });
+    }
+    if (path === '/api/definitions') {
+      return json(res, {
+        checklists: await definitions(root, 'checklists'),
+        actors: await definitions(root, 'actors'),
+      });
+    }
+    if (path === '/api/events') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff',
+      });
+      res.write(': connected\n\n');
+      ensureWatch();
+      clients.add(res);
+      req.on('close', () => clients.delete(res));
+      return;
+    }
+    if (path.startsWith('/files/')) {
+      const rel = decodeURIComponent(path.slice('/files/'.length));
+      const file = await confined(root, rel);
+      if (!file) return send(res, 403, 'Outside .aictors/');
+      const type = TYPES[extname(file)];
+      if (!type) return send(res, 404, 'Not found');
+      // A verdict's or a step's picture never changes once written; the live frame does.
+      const cache = /\/(shots|steps)\//.test(rel) ? 'private, max-age=86400' : 'no-store';
+      return send(res, 200, await readFile(file), type, { 'Cache-Control': cache });
+    }
+    return send(res, 404, 'Not found');
+  }
+
+  const server = createServer((req, res) => {
+    handle(req, res).catch(() => {
+      if (res.headersSent) res.end();
+      else send(res, 500, 'Something went wrong reading .aictors/');
+    });
+  });
+
+  const first = options.port ?? FIRST_PORT;
+  for (let candidate = first; ; candidate++) {
+    try {
+      await new Promise<void>((ok, fail) => {
+        server.once('error', fail);
+        server.listen(candidate, '127.0.0.1', () => {
+          server.off('error', fail);
+          ok();
+        });
+      });
+      break;
+    } catch (err) {
+      const busy = (err as NodeJS.ErrnoException).code === 'EADDRINUSE';
+      if (!busy || candidate >= first + PORT_TRIES) throw err;
+    }
+  }
+  port = (server.address() as AddressInfo).port;
+
+  // Every change under .aictors/ is announced, and the page refetches what
+  // it shows. This works the same whether the run is in this process or not.
+  let watcher: FSWatcher | null = null;
+  let pending = new Set<string>();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Tried again on each new page, and every quarter second until it works: the
+  // Studio creates .aictors/ after starting, while a page is already open.
+  let retry: ReturnType<typeof setInterval> | undefined;
+  ensureWatch = () => {
+    if (watcher) return;
+    try {
+      watcher = watch(root, { recursive: true }, (_event, name) => {
+        if (!name || name.endsWith('.tmp')) return;
+        pending.add(String(name).split(sep).join('/'));
+        timer ??= setTimeout(() => {
+          const data = `data: ${JSON.stringify({ paths: [...pending] })}\n\n`;
+          for (const client of clients) client.write(data);
+          pending = new Set();
+          timer = undefined;
+        }, 150);
+      });
+      if (retry) {
+        clearInterval(retry);
+        retry = undefined;
+        // Whatever was written before the watch began: have open pages look again.
+        for (const client of clients) client.write(`data: ${JSON.stringify({ paths: ['.'] })}\n\n`);
+      }
+    } catch {
+      // No .aictors/ yet: the viewer shows the empty state until it exists.
+      if (!retry) {
+        retry = setInterval(ensureWatch, 250);
+        retry.unref();
+      }
+    }
+  };
+  ensureWatch();
+
+  return {
+    port,
+    token,
+    link: (path = '/') => `http://127.0.0.1:${port}${path}?t=${token}`,
+    close: async () => {
+      watcher?.close();
+      clearInterval(retry);
+      clearTimeout(timer);
+      for (const client of clients) client.end();
+      server.closeAllConnections();
+      await new Promise<void>((ok) => server.close(() => ok()));
+    },
+  };
+}
