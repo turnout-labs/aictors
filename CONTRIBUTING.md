@@ -61,7 +61,7 @@ The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stu
 
 ## The website
 
-`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. Vercel serves it from this repository with the project's Root Directory set to `site` and the framework preset set to Other; `site/vercel.json` sets clean URLs and security headers. Keep its install commands in step with the README.
+`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README.
 
 ## Where this came from
 
