@@ -1,0 +1,10 @@
+{
+  "name": "aictors-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+  },
+  "workers_dev": true,
+  "routes": [{ "pattern": "aictors.app", "custom_domain": true }],
+}
