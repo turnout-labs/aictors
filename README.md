@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml/badge.svg)](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml) [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](./LICENSE)
 
-AI persona user testing, inside your coding agent. See where your app fails a real person, before anyone else does.
+AI persona user testing, inside your coding agent. See where your app fails a real person, before anyone else does. Website: [aictors.app](https://aictors.app).
 
 An actor, an AI user with a goal and a point of view, runs your checklist in a real Chrome on your machine. It brings back evidence for every check: the verdict, what it saw and a screenshot of the step. Aictors is free and open source, and it runs on the coding agent or model connection you already have.
 
