@@ -157,25 +157,27 @@ const STATUS_LABEL: Record<string, string> = {
   skipped: 'Skipped',
 };
 
-// Continuity, Aictors's design system: the same tokens, type stacks and
-// radii as ui.html. Fonts are used when installed, since nothing is loaded.
-// Dark follows the screen only, so a printed report stays ink on paper.
+// The Aictors brand (docs/brand.md): the same tokens and type stacks as
+// ui.html, with verdicts set as pencil stamps. Nothing is loaded, so every
+// face is a system stack. Dark follows the screen only, so a printed report
+// stays ink on paper.
 const CSS = `
 :root{color-scheme:light dark;
---background:oklch(0.985 0.005 250);--foreground:oklch(0.18 0.016 268);--card:oklch(1 0 0);--muted:oklch(0.955 0.007 255);--muted-foreground:oklch(0.46 0.017 268);--primary:oklch(0.52 0.22 268);--primary-foreground:oklch(0.985 0.005 250);--destructive:oklch(0.53 0.215 22);--border:oklch(0.88 0.01 255);--success:oklch(0.6 0.13 160);--success-ink:oklch(0.52 0.12 160);--warning:oklch(0.75 0.15 75);--warning-ink:oklch(0.52 0.13 70);--brand:#0e1119;
---font-sans:'Untitled Sans',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-display:'Space Grotesk',var(--font-sans);--font-mono:'Geist Mono',ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
+--background:oklch(0.975 0.006 265);--foreground:oklch(0.27 0.06 275);--card:oklch(1 0 0);--muted:oklch(0.955 0.01 262);--muted-foreground:oklch(0.46 0.04 275);--primary:oklch(0.27 0.06 275);--primary-foreground:oklch(0.985 0.004 265);--destructive:oklch(0.55 0.18 28);--border:oklch(0.9 0.014 262);--success:oklch(0.55 0.11 158);--success-ink:oklch(0.5 0.1 158);--warning:oklch(0.8 0.12 85);--warning-ink:oklch(0.52 0.11 75);--brand:#1d2340;
+--font-sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-display:var(--font-sans);--font-mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
 @media screen and (prefers-color-scheme:dark){:root{
---background:oklch(0.14 0.014 265);--foreground:oklch(0.95 0.006 250);--card:oklch(0.17 0.014 265);--muted:oklch(0.22 0.014 265);--muted-foreground:oklch(0.68 0.014 250);--primary:oklch(0.68 0.165 276);--primary-foreground:oklch(0.14 0.014 265);--destructive:oklch(0.64 0.2 22);--border:oklch(0.95 0.006 250/0.1);--success:oklch(0.68 0.14 160);--success-ink:oklch(0.72 0.14 160);--warning:oklch(0.82 0.15 75);--warning-ink:oklch(0.82 0.15 75);--brand:#f8fafd}}
+--background:oklch(0.2 0.035 275);--foreground:oklch(0.94 0.012 265);--card:oklch(0.235 0.038 275);--muted:oklch(0.28 0.04 275);--muted-foreground:oklch(0.74 0.03 268);--primary:oklch(0.89 0.045 248);--primary-foreground:oklch(0.27 0.06 275);--destructive:oklch(0.68 0.17 28);--border:oklch(0.94 0.012 265/0.12);--success:oklch(0.72 0.12 158);--success-ink:oklch(0.76 0.12 158);--warning:oklch(0.84 0.12 85);--warning-ink:oklch(0.84 0.12 85);--brand:#cfe0f5}}
 body{font:15px/1.5 var(--font-sans);margin:0;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased}
 main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:32px;border-bottom:1px solid var(--border)}
 header .lockup{display:block;height:32px;color:var(--brand)}
 header span,dt,footer{font:12px var(--font-mono);color:var(--muted-foreground)}
-h1,h2,h3{font-weight:500;text-wrap:balance}
-h1,h2,dd{font-family:var(--font-display);letter-spacing:-0.012em}
+h1,h2,h3{font-weight:750;text-wrap:balance}
+h1,h2,dd{font-family:var(--font-display);letter-spacing:-0.03em}
+h1{font-weight:800}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px}
 .muted{color:var(--muted-foreground)}
-.pill{display:inline-block;vertical-align:middle;border:1px solid currentColor;border-radius:999px;padding:1px 10px;font:500 12px/1.6 var(--font-mono);letter-spacing:0}
+.pill{display:inline-block;vertical-align:middle;border:2px solid currentColor;border-radius:5px;padding:1px 7px;font:800 11px/1.6 var(--font-sans);letter-spacing:0.04em;text-transform:uppercase}
 .passed{color:var(--success-ink)}.failed{color:var(--destructive)}.error,.skipped,.inconclusive{color:var(--warning-ink)}.informational{color:var(--primary)}
 .card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0}
 .card h3{font-size:15px;margin:0 0 6px}.card p{margin:6px 0}

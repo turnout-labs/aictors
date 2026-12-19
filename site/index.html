@@ -10,8 +10,8 @@
     />
     <link rel="canonical" href="https://aictors.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0f13" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f5f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aictors.app/" />
     <meta property="og:title" content="Aictors: AI persona user testing in your coding agent" />
@@ -38,44 +38,62 @@
       }
     </script>
     <style>
+      /* Aictors brand tokens: docs/brand.md is the source. */
       :root {
-        --bg: #f7f8fa;
-        --surface: #ffffff;
-        --ink: #111318;
-        --muted: #5b616e;
-        --line: #e3e6eb;
-        --pass: #1a7f4b;
-        --fail: #b42318;
-        --code: #f0f2f5;
-        --radius: 14px;
-        --font: Geist, Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-        --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --ink: #1d2340;
+        --ink-soft: #545b78;
+        --paper: #ffffff;
+        --desk: #f5f7fb;
+        --rule: #dce1ec;
+        --rev-blue: #cfe0f5;
+        --rev-pink: #f7d3dd;
+        --rev-yellow: #f6eca8;
+        --rev-green: #d3ebc9;
+        --rev-gold: #efd38a;
+        --pass: #1f7a4d;
+        --fail: #c8322b;
+        --pencil: #2f5fd0;
+
+        --bg: var(--desk);
+        --fg: var(--ink);
+        --fg-soft: var(--ink-soft);
+        --line: var(--rule);
+        --code: #e9eef7;
+
+        --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
         color-scheme: light dark;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0d0f13;
-          --surface: #15181e;
-          --ink: #f2f4f7;
-          --muted: #9aa1ad;
-          --line: #262a33;
-          --pass: #4ade80;
-          --fail: #f87171;
-          --code: #1b1f26;
+          --bg: #12162b;
+          --fg: #e8ebf6;
+          --fg-soft: #a3aac4;
+          --line: #2a3050;
+          --code: #1a1f38;
+          --pencil: #8fb0ff;
         }
       }
+
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
         background: var(--bg);
-        color: var(--ink);
-        font: 16px/1.6 var(--font);
+        color: var(--fg);
+        font: 17px/1.6 var(--sans);
         -webkit-font-smoothing: antialiased;
       }
       a {
         color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      a:focus-visible {
+        outline: 2px solid var(--pencil);
+        outline-offset: 3px;
+        border-radius: 6px;
       }
       code,
       pre {
@@ -83,56 +101,63 @@
         font-size: 0.875rem;
       }
       .wrap {
-        max-width: 1080px;
+        max-width: 1120px;
         margin: 0 auto;
         padding: 0 24px;
       }
+
+      /* Bar */
       header.bar {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 20px 0;
+        padding: 22px 0;
       }
       .brand {
         display: flex;
         align-items: center;
         gap: 10px;
-        font-weight: 700;
-        font-size: 1.125rem;
-        letter-spacing: -0.02em;
+        font-weight: 800;
+        font-size: 1.25rem;
+        letter-spacing: -0.03em;
         text-decoration: none;
       }
       .brand svg {
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
       }
       nav a {
-        margin-left: 20px;
-        color: var(--muted);
+        margin-left: 22px;
+        color: var(--fg-soft);
         text-decoration: none;
         font-size: 0.9375rem;
       }
       nav a:hover {
-        color: var(--ink);
+        color: var(--fg);
       }
+
+      /* Hero */
       .hero {
         display: grid;
-        grid-template-columns: 1.05fr 1fr;
-        gap: 48px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+        gap: 56px;
         align-items: center;
-        padding: 56px 0 72px;
+        padding: 48px 0 96px;
       }
       h1 {
-        font-size: clamp(2.25rem, 5vw, 3.5rem);
-        line-height: 1.05;
-        letter-spacing: -0.035em;
-        margin: 0 0 20px;
+        font-size: clamp(2.5rem, 5.6vw, 4.25rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.045em;
+        margin: 0 0 24px;
+        text-wrap: balance;
       }
       .lede {
         font-size: 1.1875rem;
-        color: var(--muted);
-        margin: 0 0 28px;
-        max-width: 34em;
+        color: var(--fg-soft);
+        margin: 0 0 32px;
+        max-width: 32em;
+        text-wrap: pretty;
       }
       .ctas {
         display: flex;
@@ -142,163 +167,222 @@
       .btn {
         display: inline-flex;
         align-items: center;
-        height: 44px;
+        height: 46px;
         padding: 0 20px;
-        border-radius: 999px;
-        border: 1px solid var(--line);
+        border-radius: 10px;
+        border: 1.5px solid var(--fg);
+        font-weight: 650;
         text-decoration: none;
-        font-weight: 600;
-        font-size: 0.9375rem;
-        background: var(--surface);
+        transition: transform 120ms ease;
+      }
+      .btn:active {
+        transform: translateY(1px);
       }
       .btn.primary {
-        background: var(--ink);
+        background: var(--fg);
         color: var(--bg);
-        border-color: var(--ink);
       }
-      .card {
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        overflow: hidden;
+
+      /* The script: one run written as a screenplay page and marked up in
+         pencil, on the revision pages of earlier runs. */
+      .script {
+        position: relative;
+        margin: 18px 18px 0 0;
       }
-      .run-head {
+      .script::before,
+      .script::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: 4px;
+        box-shadow: 0 1px 2px rgb(29 35 64 / 0.12);
+      }
+      .script::before {
+        background: var(--rev-pink);
+        transform: translate(18px, -18px) rotate(2.2deg);
+      }
+      .script::after {
+        background: var(--rev-yellow);
+        transform: translate(9px, -9px) rotate(1deg);
+      }
+      .page {
+        position: relative;
+        z-index: 1;
+        background: var(--rev-blue);
+        color: var(--ink);
+        border-radius: 4px;
+        padding: 30px 36px 34px 48px;
+        font: 14.5px/1.5 var(--script);
+        box-shadow:
+          0 1px 2px rgb(29 35 64 / 0.16),
+          0 18px 40px -18px rgb(29 35 64 / 0.45);
+      }
+      .page p {
+        margin: 0;
+      }
+      .page .rev {
+        text-align: right;
+        font-size: 12px;
+        color: var(--ink-soft);
+        margin-bottom: 18px;
+      }
+      .page .slug {
         display: flex;
-        align-items: center;
-        gap: 6px;
-        padding: 12px 16px;
-        border-bottom: 1px solid var(--line);
-        color: var(--muted);
-        font-family: var(--mono);
-        font-size: 0.8125rem;
+        font-weight: 700;
+        margin-bottom: 14px;
       }
-      .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--line);
+      .slug .n {
+        flex: none;
+        margin-left: -28px;
+        width: 28px;
       }
-      .run-head span:last-child {
-        margin-left: 8px;
+      .page .action {
+        margin-bottom: 14px;
       }
-      .run-row {
-        padding: 14px 16px;
-        border-bottom: 1px solid var(--line);
-        font-size: 0.9375rem;
+      .page .cue {
+        margin-left: 38%;
+        font-weight: 700;
       }
-      .run-row:last-child {
-        border-bottom: 0;
+      .page .paren {
+        margin-left: 30%;
       }
-      .run-row .top {
+      .page .line {
+        margin: 0 14% 14px 22%;
+      }
+      .page .note {
         display: flex;
-        justify-content: space-between;
-        gap: 12px;
+        gap: 10px;
+        align-items: baseline;
+        margin: -4px 0 16px 22%;
+        font: italic 600 13.5px/1.4 var(--sans);
       }
-      .tag {
-        font-family: var(--mono);
-        font-size: 0.75rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
+      .stamp {
+        flex: none;
+        font: normal 800 11px/1 var(--sans);
+        letter-spacing: 0.04em;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: 5px;
+        transform: rotate(-3deg);
+        background: var(--paper);
       }
-      .pass {
+      .note.pass {
         color: var(--pass);
       }
-      .fail {
+      .note.fail {
         color: var(--fail);
       }
-      .evidence {
-        margin-top: 6px;
-        color: var(--muted);
-        font-size: 0.8125rem;
+      .ring {
+        background: linear-gradient(transparent 74%, rgb(200 50 43 / 0.28) 74%);
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
       }
-      .meta {
-        color: var(--muted);
-        font-family: var(--mono);
-        font-size: 0.8125rem;
-      }
+
+      /* Sections */
       section {
-        padding: 64px 0;
+        padding: 72px 0;
         border-top: 1px solid var(--line);
       }
       h2 {
-        font-size: 1.875rem;
-        letter-spacing: -0.03em;
-        line-height: 1.15;
+        font-size: clamp(1.75rem, 3.2vw, 2.375rem);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.1;
         margin: 0 0 12px;
       }
       .sub {
-        color: var(--muted);
-        margin: 0 0 36px;
-        max-width: 40em;
+        color: var(--fg-soft);
+        max-width: 38em;
+        margin: 0 0 40px;
       }
-      .grid {
+
+      /* The loop is a sequence, numbered in both margins like scenes in a script. */
+      ol.scenes {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-width: 860px;
+      }
+      ol.scenes li {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 20px;
+        grid-template-columns: 56px 1fr 56px;
+        gap: 8px;
+        padding: 22px 0;
+        border-bottom: 1px dashed var(--line);
       }
-      .grid.two {
-        grid-template-columns: repeat(2, 1fr);
+      ol.scenes .n {
+        font: 700 1rem/1.4 var(--script);
+        color: var(--fg-soft);
       }
-      .grid .card {
-        padding: 24px;
+      ol.scenes .n:last-child {
+        text-align: right;
+      }
+      ol.scenes h3 {
+        margin: 0 0 4px;
+        font: 700 1rem/1.4 var(--script);
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+      ol.scenes p {
+        margin: 0;
+        color: var(--fg-soft);
+        max-width: 36em;
+      }
+
+      h3 {
+        font-size: 1.1875rem;
+        font-weight: 750;
+        letter-spacing: -0.02em;
+        margin: 0 0 8px;
+      }
+      .ways {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+      }
+      .ways > div {
         min-width: 0;
       }
-      h3 {
-        margin: 0 0 8px;
-        font-size: 1.0625rem;
-        letter-spacing: -0.01em;
-      }
-      .grid p {
-        margin: 0;
-        color: var(--muted);
-      }
-      .step {
-        font-family: var(--mono);
-        font-size: 0.8125rem;
-        color: var(--muted);
-        margin-bottom: 12px;
+      .ways p {
+        color: var(--fg-soft);
+        margin: 0 0 18px;
       }
       pre {
+        margin: 0;
+        padding: 18px 20px;
         background: var(--code);
         border-radius: 10px;
-        padding: 14px 16px;
-        margin: 16px 0 0;
         overflow-x: auto;
         line-height: 1.7;
       }
       pre .c {
-        color: var(--muted);
+        color: var(--fg-soft);
       }
-      ul.points {
-        list-style: none;
-        padding: 0;
-        margin: 0;
+
+      dl.points {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 14px 32px;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 32px 40px;
+        margin: 0;
       }
-      ul.points li {
-        padding-left: 22px;
-        position: relative;
-        color: var(--muted);
+      dl.points div {
+        border-left: 3px solid var(--swatch);
+        padding-left: 16px;
       }
-      ul.points li::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 0.6em;
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        background: var(--ink);
+      dl.points dt {
+        font-weight: 750;
+        margin-bottom: 4px;
       }
-      ul.points strong {
-        color: var(--ink);
+      dl.points dd {
+        margin: 0;
+        color: var(--fg-soft);
+        font-size: 0.9688rem;
       }
+
       footer {
         border-top: 1px solid var(--line);
-        padding: 32px 0 48px;
-        color: var(--muted);
+        padding: 28px 0 40px;
+        color: var(--fg-soft);
         font-size: 0.875rem;
       }
       footer .wrap {
@@ -307,18 +391,57 @@
         justify-content: space-between;
         gap: 12px;
       }
-      @media (max-width: 860px) {
+      footer nav a {
+        margin: 0 0 0 18px;
+      }
+
+      @media (max-width: 900px) {
         .hero,
-        .grid,
-        .grid.two,
-        ul.points {
+        .ways,
+        dl.points {
           grid-template-columns: 1fr;
         }
         .hero {
+          gap: 48px;
           padding-top: 24px;
         }
         nav a.hide-sm {
           display: none;
+        }
+      }
+      @media (max-width: 520px) {
+        .page {
+          padding: 22px 18px 24px 30px;
+          font-size: 12.5px;
+        }
+        .slug .n {
+          margin-left: -20px;
+          width: 20px;
+        }
+        .page .cue {
+          margin-left: 28%;
+        }
+        .page .line,
+        .page .note {
+          margin-left: 8%;
+          margin-right: 0;
+        }
+        .page .paren {
+          margin-left: 20%;
+        }
+        ol.scenes li {
+          grid-template-columns: 36px 1fr;
+        }
+        ol.scenes .n:last-child {
+          display: none;
+        }
+        footer nav a {
+          margin: 0 18px 0 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
         }
       }
     </style>
@@ -328,13 +451,15 @@
       <header class="bar">
         <a class="brand" href="/" aria-label="Aictors home">
           <svg viewBox="0 0 256 256" aria-hidden="true">
-            <rect width="256" height="256" rx="56" fill="currentColor" />
-            <path
-              transform="translate(40 40) scale(0.6875)"
-              fill-rule="evenodd"
-              style="fill: var(--bg)"
-              d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28zM40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z"
-            />
+            <rect width="256" height="256" rx="56" fill="#1d2340" />
+            <g transform="translate(40 40) scale(0.6875)">
+              <path
+                fill="#cfe0f5"
+                fill-rule="evenodd"
+                d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28z"
+              />
+              <path fill="#ffffff" d="M40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z" />
+            </g>
           </svg>
           aictors
         </a>
@@ -359,38 +484,32 @@
               <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
           </div>
-          <div
-            class="card"
-            role="img"
-            aria-label="A sample run: two checks passed and one failed, with evidence that delivery is only added on the payment step."
-          >
-            <div class="run-head">
-              <i class="dot"></i><i class="dot"></i><i class="dot"></i>
-              <span>/aictors:run checkout</span>
-            </div>
-            <div class="run-row">
-              <div class="top">
-                <span>actors/first-time-buyer</span><span class="meta">2 of 3 passed</span>
-              </div>
-              <div class="evidence">Real Chrome on your machine, against localhost</div>
-            </div>
-            <div class="run-row">
-              <div class="top">
-                <span>Finds the basket from the home page</span><span class="tag pass">PASS</span>
-              </div>
-            </div>
-            <div class="run-row">
-              <div class="top">
-                <span>Adds a delivery address</span><span class="tag pass">PASS</span>
-              </div>
-            </div>
-            <div class="run-row">
-              <div class="top">
-                <span>Sees the full price before paying</span><span class="tag fail">FAIL</span>
-              </div>
-              <div class="evidence">
-                Evidence: “Delivery £4.95” first appears on the payment step. Screenshot saved.
-              </div>
+
+          <div class="script">
+            <div class="page">
+              <p class="rev">checklists/checkout.json, run 4</p>
+              <p class="slug">
+                <span class="n">1</span><span>INT. CHECKOUT, LOCALHOST:3000 - DAY</span>
+              </p>
+              <p class="action">
+                MAYA (34, first-time buyer, on her phone at lunch) wants the total before she
+                commits.
+              </p>
+              <p class="cue">MAYA</p>
+              <p class="line">Where's the basket? There, top right.</p>
+              <p class="note pass">
+                <span class="stamp">PASS</span><span>Cites “Basket (2)” in the header.</span>
+              </p>
+              <p class="action">She adds a delivery address and carries on to payment.</p>
+              <p class="cue">MAYA</p>
+              <p class="paren">(frowning)</p>
+              <p class="line">
+                <span class="ring">Delivery is £4.95? Why am I only seeing that now?</span>
+              </p>
+              <p class="note fail">
+                <span class="stamp">FAIL</span
+                ><span>“Delivery £4.95” first appears on the payment step. Screenshot 3.</span>
+              </p>
             </div>
           </div>
         </div>
@@ -401,32 +520,41 @@
             Run a checklist, read what failed, fix it with your agent, run it again. Every run is a
             file in <code>.aictors/</code> that you can commit.
           </p>
-          <div class="grid">
-            <div class="card">
-              <div class="step">01</div>
-              <h3>Run it</h3>
-              <p>
-                The actor works through your app in a fresh Chrome profile. Watch it live, and stop
-                it whenever you like.
-              </p>
-            </div>
-            <div class="card">
-              <div class="step">02</div>
-              <h3>Read what failed</h3>
-              <p>
-                A pass has to cite text or an element that is on the page. A failure says what the
-                actor did and saw, with the screenshot.
-              </p>
-            </div>
-            <div class="card">
-              <div class="step">03</div>
-              <h3>Fix it and run again</h3>
-              <p>
-                Hand the failure to your coding agent, then run the checklist again. The runs list
-                keeps every result.
-              </p>
-            </div>
-          </div>
+          <ol class="scenes">
+            <li>
+              <span class="n">1</span>
+              <div>
+                <h3>Run it</h3>
+                <p>
+                  The actor works through your app in a fresh Chrome profile. Watch it live, and
+                  stop it whenever you like.
+                </p>
+              </div>
+              <span class="n" aria-hidden="true">1</span>
+            </li>
+            <li>
+              <span class="n">2</span>
+              <div>
+                <h3>Read what failed</h3>
+                <p>
+                  A pass has to cite text or an element that is on the page. A failure says what the
+                  actor did and saw, with the screenshot.
+                </p>
+              </div>
+              <span class="n" aria-hidden="true">2</span>
+            </li>
+            <li>
+              <span class="n">3</span>
+              <div>
+                <h3>Fix it and run again</h3>
+                <p>
+                  Hand the failure to your coding agent, then run the checklist again. The runs list
+                  keeps every result.
+                </p>
+              </div>
+              <span class="n" aria-hidden="true">3</span>
+            </li>
+          </ol>
         </section>
 
         <section id="start">
@@ -435,8 +563,8 @@
             Both read and write the same <code>.aictors/</code> files, so a run your agent starts
             shows up in Studio.
           </p>
-          <div class="grid two">
-            <div class="card">
+          <div class="ways">
+            <div>
               <h3>From your coding agent</h3>
               <p>
                 Your agent's own session plays the actor. The MCP server never calls a model of its
@@ -450,7 +578,7 @@ claude plugin install aictors@aictors
 <span class="c"># Codex and other MCP clients</span>
 npx -y aictors mcp</pre>
             </div>
-            <div class="card">
+            <div>
               <h3>As a local app</h3>
               <p>
                 Aictors Studio covers setup, actors, checklists, live runs and results, on your own
@@ -468,33 +596,43 @@ npx aictors run &lt;checklist&gt;</pre>
         <section>
           <h2>Built to be trusted with your app</h2>
           <p class="sub">Free and open source under Apache-2.0. No account, nothing hosted.</p>
-          <ul class="points">
-            <li>
-              <strong>Evidence for every verdict.</strong> Passes cite what is on the page; failures
-              come with a screenshot.
-            </li>
-            <li>
-              <strong>Your model, or none.</strong> In your agent, its session is the actor. In
-              Studio, only a connection you configure.
-            </li>
-            <li>
-              <strong>Fresh browser every run.</strong> A new Chrome profile per run, deleted
-              afterwards. Yours is never used.
-            </li>
-            <li>
-              <strong>Safe by default.</strong> On any other host it refuses to pay, subscribe, sign
-              up or type a password or card number.
-            </li>
-            <li>
-              <strong>Interviews too.</strong> The actor answers a research guide in character and
-              rates the product on the UMUX usability scale.
-            </li>
-            <li>
-              <strong>In Backsaw.</strong>
-              <a href="https://backsaw.app">Backsaw</a> coding sessions can run your checklists
-              against their change before opening the pull request.
-            </li>
-          </ul>
+          <dl class="points">
+            <div style="--swatch: var(--rev-blue)">
+              <dt>Evidence for every verdict</dt>
+              <dd>Passes cite what is on the page; failures come with a screenshot.</dd>
+            </div>
+            <div style="--swatch: var(--rev-pink)">
+              <dt>Your model, or none</dt>
+              <dd>
+                In your agent, its session is the actor. In Studio, only a connection you configure.
+              </dd>
+            </div>
+            <div style="--swatch: var(--rev-yellow)">
+              <dt>A fresh browser every run</dt>
+              <dd>A new Chrome profile per run, deleted afterwards. Yours is never used.</dd>
+            </div>
+            <div style="--swatch: var(--rev-green)">
+              <dt>Safe by default</dt>
+              <dd>
+                On any other host it refuses to pay, subscribe, sign up or type a password or card
+                number.
+              </dd>
+            </div>
+            <div style="--swatch: var(--rev-gold)">
+              <dt>Interviews too</dt>
+              <dd>
+                The actor answers a research guide in character and rates the product on the UMUX
+                usability scale.
+              </dd>
+            </div>
+            <div style="--swatch: var(--ink-soft)">
+              <dt>In Backsaw</dt>
+              <dd>
+                <a href="https://backsaw.app">Backsaw</a> coding sessions can run your checklists
+                against their change before opening the pull request.
+              </dd>
+            </div>
+          </dl>
         </section>
       </main>
     </div>
@@ -504,11 +642,11 @@ npx aictors run &lt;checklist&gt;</pre>
         <span
           >Aictors is a trademark of <a href="https://turnoutlabs.ai">Turnout Labs Ltd</a>.</span
         >
-        <span
-          ><a href="https://github.com/turnout-labs/aictors">GitHub</a> ·
-          <a href="https://www.npmjs.com/package/aictors">npm</a> ·
-          <a href="mailto:hello@turnoutlabs.ai">hello@turnoutlabs.ai</a></span
-        >
+        <nav aria-label="Elsewhere">
+          <a href="https://github.com/turnout-labs/aictors">GitHub</a>
+          <a href="https://www.npmjs.com/package/aictors">npm</a>
+          <a href="mailto:hello@turnoutlabs.ai">hello@turnoutlabs.ai</a>
+        </nav>
       </div>
     </footer>
   </body>

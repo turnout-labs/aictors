@@ -119,7 +119,6 @@
   document.head.append(style);
 
   // ── Chrome ────────────────────────────────────────────────────────────────
-  document.querySelector('.bar .product').textContent = 'Aictors Studio';
   document.title = 'Aictors Studio';
   const nav = document.querySelector('.bar nav');
   nav.setAttribute('aria-label', 'Studio');
