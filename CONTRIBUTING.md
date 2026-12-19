@@ -59,6 +59,10 @@ The plugin follows the package's version: `pnpm version-packages` runs `scripts/
 
 The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stunt-double/stuntkit/tree/main/packages/browser-toolset) in StuntKit, on npm. It is pinned to an exact version in `devDependencies` and bundled into `dist/` by tsup's `noExternal`, so `aictors` has no runtime dependency on it. To take a new version, bump the pin, run `pnpm install` and add a changeset.
 
+## The website
+
+`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. Vercel serves it from this repository with the project's Root Directory set to `site` and the framework preset set to Other; `site/vercel.json` sets clean URLs and security headers. Keep its install commands in step with the README.
+
 ## Where this came from
 
 Aictors is a trademark of Turnout Labs Ltd. This package began as Stunt Double Studio (`stuntdouble` on npm), lifted into this repository and rebranded, without the hosted cloud runs. Actors and checklists made by Stunt Double Studio work here as they are: move them into `.aictors/`, and write a fresh `aictors.json` (its `format` is `aictors/1`). Earlier runs are not carried over.
