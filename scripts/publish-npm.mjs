@@ -5,11 +5,11 @@
 // skipped, so a re-run is safe.
 //
 // After publishing it waits until npm lists the version, tags it
-// `aictors@<version>` and prints "New tag:", the line changesets/action
-// reads to push the tag and create the GitHub release.
+// `aictors@<version>` and records the tag in the CHANGESETS_OUTPUT file,
+// which changesets/action reads to push the tag and create the GitHub release.
 
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const REGISTRY = 'https://registry.npmjs.org';
@@ -46,3 +46,7 @@ for (let attempt = 1; !onNpm(); attempt++) {
 
 run('git', ['tag', spec]);
 console.log(`New tag: ${spec}`);
+if (process.env.CHANGESETS_OUTPUT) {
+  const event = { type: 'git-tag', tag: spec, packageName: name };
+  appendFileSync(process.env.CHANGESETS_OUTPUT, `${JSON.stringify(event)}\n`);
+}
