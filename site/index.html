@@ -38,12 +38,17 @@
       }
     </script>
     <style>
-      /* Aictors brand tokens: docs/brand.md is the source. */
+      /* Aictors brand tokens: docs/brand/tokens.css is the source. */
+      /* brand-tokens:start */
       :root {
+        color-scheme: light dark;
+
+        /* 1. Brand */
         --ink: #1d2340;
         --ink-soft: #545b78;
         --paper: #ffffff;
         --desk: #f5f7fb;
+        --night: #12162b;
         --rule: #dce1ec;
         --rev-blue: #cfe0f5;
         --rev-pink: #f7d3dd;
@@ -52,38 +57,79 @@
         --rev-gold: #efd38a;
         --pass: #1f7a4d;
         --fail: #c8322b;
+        --unsure: #946200;
         --pencil: #2f5fd0;
 
-        --bg: var(--desk);
-        --fg: var(--ink);
-        --fg-soft: var(--ink-soft);
-        --line: var(--rule);
-        --code: #e9eef7;
+        /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+           color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+           all switch every token at once. Dark is the desk at night. */
+        --background: light-dark(var(--desk), var(--night));
+        --foreground: light-dark(var(--ink), #e8ebf6);
+        --card: light-dark(var(--paper), #1a1f38);
+        --secondary: light-dark(#e8edf5, #23273d);
+        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
+        --muted: light-dark(#ecf0f7, #23273d);
+        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
+        --accent: light-dark(var(--rev-blue), #25334c);
+        --accent-foreground: light-dark(var(--ink), #e8ebf6);
+        --primary: light-dark(var(--ink), var(--rev-blue));
+        --primary-foreground: light-dark(#f9fafd, var(--ink));
+        --destructive: light-dark(var(--fail), #ef675a);
+        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
+        --input: light-dark(#cfd4df, rgb(232 235 246 / 0.14));
+        --ring: light-dark(var(--pencil), #8fb0ff);
+        --success: light-dark(#2a8558, #5abb88);
+        --success-ink: light-dark(var(--pass), #68c894);
+        --warning: light-dark(#e1b75c, #eec469);
+        --warning-ink: light-dark(var(--unsure), #eec469);
+        --shadow-paper:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
+          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
+        --shadow-card:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
+          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
 
-        --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-        color-scheme: light dark;
+        /* 3. Type */
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: var(--font-sans);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        --tracking-display: -0.04em;
+        --tracking-heading: -0.025em;
+        --tracking-stamp: 0.04em;
+
+        /* 3. Shape */
+        --radius-page: 4px;
+        --radius-stamp: 5px;
+        --radius-md: 6px;
+        --radius-lg: 10px;
+        --stamp-tilt: -3deg;
+
+        /* 3. Motion: answers an action, never an entrance */
+        --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+        --duration-press: 140ms;
+        --duration-quick: 180ms;
+        --duration-base: 250ms;
+        --duration-slow: 360ms;
       }
-      @media (prefers-color-scheme: dark) {
+      /* Printed reports stay on paper. */
+      @media print {
         :root {
-          --bg: #12162b;
-          --fg: #e8ebf6;
-          --fg-soft: #a3aac4;
-          --line: #2a3050;
-          --code: #1a1f38;
-          --pencil: #8fb0ff;
+          color-scheme: light;
         }
       }
+      /* brand-tokens:end */
 
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
-        font: 17px/1.6 var(--sans);
+        background: var(--background);
+        color: var(--foreground);
+        font: 17px/1.6 var(--font-sans);
         -webkit-font-smoothing: antialiased;
       }
       a {
@@ -91,13 +137,13 @@
         text-underline-offset: 0.2em;
       }
       a:focus-visible {
-        outline: 2px solid var(--pencil);
+        outline: 2px solid var(--ring);
         outline-offset: 3px;
         border-radius: 6px;
       }
       code,
       pre {
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.875rem;
       }
       .wrap {
@@ -128,12 +174,12 @@
       }
       nav a {
         margin-left: 22px;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         text-decoration: none;
         font-size: 0.9375rem;
       }
       nav a:hover {
-        color: var(--fg);
+        color: var(--foreground);
       }
 
       /* Hero */
@@ -154,7 +200,7 @@
       }
       .lede {
         font-size: 1.1875rem;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         margin: 0 0 32px;
         max-width: 32em;
         text-wrap: pretty;
@@ -169,8 +215,8 @@
         align-items: center;
         height: 46px;
         padding: 0 20px;
-        border-radius: 10px;
-        border: 1.5px solid var(--fg);
+        border-radius: var(--radius-lg);
+        border: 1.5px solid var(--foreground);
         font-weight: 650;
         text-decoration: none;
         transition: transform 120ms ease;
@@ -179,8 +225,9 @@
         transform: translateY(1px);
       }
       .btn.primary {
-        background: var(--fg);
-        color: var(--bg);
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
       }
 
       /* The script: one run written as a screenplay page and marked up in
@@ -212,10 +259,8 @@
         color: var(--ink);
         border-radius: 4px;
         padding: 30px 36px 34px 48px;
-        font: 14.5px/1.5 var(--script);
-        box-shadow:
-          0 1px 2px rgb(29 35 64 / 0.16),
-          0 18px 40px -18px rgb(29 35 64 / 0.45);
+        font: 14.5px/1.5 var(--font-script);
+        box-shadow: var(--shadow-paper);
       }
       .page p {
         margin: 0;
@@ -254,11 +299,11 @@
         gap: 10px;
         align-items: baseline;
         margin: -4px 0 16px 22%;
-        font: italic 600 13.5px/1.4 var(--sans);
+        font: italic 600 13.5px/1.4 var(--font-sans);
       }
       .stamp {
         flex: none;
-        font: normal 800 11px/1 var(--sans);
+        font: normal 800 11px/1 var(--font-sans);
         letter-spacing: 0.04em;
         padding: 5px 7px 4px;
         border: 2px solid currentColor;
@@ -281,7 +326,7 @@
       /* Sections */
       section {
         padding: 72px 0;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
       }
       h2 {
         font-size: clamp(1.75rem, 3.2vw, 2.375rem);
@@ -291,7 +336,7 @@
         margin: 0 0 12px;
       }
       .sub {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         max-width: 38em;
         margin: 0 0 40px;
       }
@@ -308,24 +353,24 @@
         grid-template-columns: 56px 1fr 56px;
         gap: 8px;
         padding: 22px 0;
-        border-bottom: 1px dashed var(--line);
+        border-bottom: 1px dashed var(--border);
       }
       ol.scenes .n {
-        font: 700 1rem/1.4 var(--script);
-        color: var(--fg-soft);
+        font: 700 1rem/1.4 var(--font-script);
+        color: var(--muted-foreground);
       }
       ol.scenes .n:last-child {
         text-align: right;
       }
       ol.scenes h3 {
         margin: 0 0 4px;
-        font: 700 1rem/1.4 var(--script);
+        font: 700 1rem/1.4 var(--font-script);
         letter-spacing: 0;
         text-transform: uppercase;
       }
       ol.scenes p {
         margin: 0;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         max-width: 36em;
       }
 
@@ -344,19 +389,19 @@
         min-width: 0;
       }
       .ways p {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         margin: 0 0 18px;
       }
       pre {
         margin: 0;
         padding: 18px 20px;
-        background: var(--code);
+        background: var(--muted);
         border-radius: 10px;
         overflow-x: auto;
         line-height: 1.7;
       }
       pre .c {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
       }
 
       dl.points {
@@ -375,14 +420,14 @@
       }
       dl.points dd {
         margin: 0;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         font-size: 0.9688rem;
       }
 
       footer {
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
         padding: 28px 0 40px;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         font-size: 0.875rem;
       }
       footer .wrap {

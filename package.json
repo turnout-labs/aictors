@@ -41,6 +41,7 @@
     "test": "pnpm build && node --test \"test/**/*.test.ts\" \"test/**/*.test.mjs\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "brand:sync": "node scripts/brand-tokens.mjs && prettier --write docs/brand site src/ui.html src/report.ts",
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-plugin-version.mjs && pnpm install --lockfile-only",
     "release": "pnpm build && node scripts/publish-npm.mjs",

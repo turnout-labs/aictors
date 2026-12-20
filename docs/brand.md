@@ -60,13 +60,21 @@ Rules:
 - The script page stays paper-coloured in dark mode: a sheet on a dark desk.
 - Text on a revision colour is always Ink.
 
-The product UI uses the same palette as OKLCH tokens in `src/ui.html` (`--foreground`, `--primary`, `--accent` and the rest), which `src/report.ts` repeats. In dark mode the primary button turns revision blue with ink text.
+## Tokens and the kit
+
+`docs/brand/tokens.css` is the one source for every value on this page, in three layers: the brand colours above (`--ink`, `--rev-blue`, `--pass`...), semantic tokens that interfaces use (`--background`, `--foreground`, `--primary`, `--muted-foreground`, `--destructive`, `--success-ink`, `--warning-ink`, `--ring`...), and type, shape and motion.
+
+- Each semantic token holds its light and dark value with `light-dark()`, so setting `color-scheme: dark` on any element switches everything inside it. In dark mode the primary button turns revision blue with ink text.
+- The landing page, Studio and the viewer, run reports and the kit cannot load a stylesheet, so each carries a copy between `brand-tokens` markers. Edit `tokens.css`, run `pnpm brand:sync`; `pnpm test` fails while a copy differs.
+- Use semantic tokens in interfaces and brand tokens for identity (a revision tint, the icon). Do not write hex values into a surface.
+- `docs/brand/kit.html` shows the palette, type scale, shape, motion, components on both desks, and marketing templates (social card, feature tiles, slides). Open it in a browser.
 
 ## Type
 
 | Role    | Stack                                                                         | Setting                                                                           |
 | ------- | ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Display | the system sans (`ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto`) | Weight 800, tracking about -0.04em, line height 1 to 1.1.                         |
+| Display | the system sans (`ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto`) | Weight 800, tracking about -0.04em, line height 1 to 1.1. Marketing and site.     |
+| Heading | the same sans                                                                 | 800 for section heads; 650 and -0.025em for headings inside Studio and reports.   |
 | Body    | the same sans                                                                 | 15 to 17px, line height 1.5 to 1.6, lines under 80 characters.                    |
 | Script  | `Courier Prime, Courier New, Courier, monospace`                              | Script elements only: scene headings (uppercase, bold), character cues, dialogue. |
 | Code    | `ui-monospace, SF Mono, Menlo, Consolas`                                      | Commands, paths and file contents.                                                |
@@ -100,3 +108,5 @@ Plain and specific, in the second person, British English in docs and prose. Say
 | Marks in code                 | `src/brand.ts`                        |
 | Plugin icon                   | `plugin/.claude-plugin/icon.png`      |
 | Diagram                       | `docs/images/how-it-fits.svg`         |
+| Tokens                        | `docs/brand/tokens.css`               |
+| Design kit                    | `docs/brand/kit.html`                 |

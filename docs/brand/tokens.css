@@ -1,0 +1,97 @@
+/* Aictors design tokens: the one source for every surface.
+   docs/brand.md explains them; docs/brand/kit.html shows them in use.
+
+   The block between the markers is copied, as it stands, into the landing
+   page (site/index.html), Aictors Studio and the viewer (src/ui.html), run
+   reports (src/report.ts, minified) and the kit. None of those may load a
+   stylesheet, so they carry a copy. Edit here, then run `pnpm brand:sync`;
+   `pnpm test` fails while any copy differs.
+
+   Three layers:
+   1. Brand: the named colours of docs/brand.md. Fixed in both schemes.
+   2. Semantic: what interfaces use (background, foreground, primary...).
+      Each holds its light and dark value.
+   3. Type, shape and motion. */
+
+/* brand-tokens:start */
+:root {
+  color-scheme: light dark;
+
+  /* 1. Brand */
+  --ink: #1d2340;
+  --ink-soft: #545b78;
+  --paper: #ffffff;
+  --desk: #f5f7fb;
+  --night: #12162b;
+  --rule: #dce1ec;
+  --rev-blue: #cfe0f5;
+  --rev-pink: #f7d3dd;
+  --rev-yellow: #f6eca8;
+  --rev-green: #d3ebc9;
+  --rev-gold: #efd38a;
+  --pass: #1f7a4d;
+  --fail: #c8322b;
+  --unsure: #946200;
+  --pencil: #2f5fd0;
+
+  /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+     color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+     all switch every token at once. Dark is the desk at night. */
+  --background: light-dark(var(--desk), var(--night));
+  --foreground: light-dark(var(--ink), #e8ebf6);
+  --card: light-dark(var(--paper), #1a1f38);
+  --secondary: light-dark(#e8edf5, #23273d);
+  --secondary-foreground: light-dark(var(--ink), #e8ebf6);
+  --muted: light-dark(#ecf0f7, #23273d);
+  --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
+  --accent: light-dark(var(--rev-blue), #25334c);
+  --accent-foreground: light-dark(var(--ink), #e8ebf6);
+  --primary: light-dark(var(--ink), var(--rev-blue));
+  --primary-foreground: light-dark(#f9fafd, var(--ink));
+  --destructive: light-dark(var(--fail), #ef675a);
+  --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
+  --input: light-dark(#cfd4df, rgb(232 235 246 / 0.14));
+  --ring: light-dark(var(--pencil), #8fb0ff);
+  --success: light-dark(#2a8558, #5abb88);
+  --success-ink: light-dark(var(--pass), #68c894);
+  --warning: light-dark(#e1b75c, #eec469);
+  --warning-ink: light-dark(var(--unsure), #eec469);
+  --shadow-paper:
+    0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
+    0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
+  --shadow-card:
+    0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
+    0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
+
+  /* 3. Type */
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+  --tracking-display: -0.04em;
+  --tracking-heading: -0.025em;
+  --tracking-stamp: 0.04em;
+
+  /* 3. Shape */
+  --radius-page: 4px;
+  --radius-stamp: 5px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --stamp-tilt: -3deg;
+
+  /* 3. Motion: answers an action, never an entrance */
+  --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-press: 140ms;
+  --duration-quick: 180ms;
+  --duration-base: 250ms;
+  --duration-slow: 360ms;
+}
+/* Printed reports stay on paper. */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+}
+/* brand-tokens:end */
