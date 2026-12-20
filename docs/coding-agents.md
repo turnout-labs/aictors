@@ -1,11 +1,13 @@
 # From your coding agent
 
-The same package is an MCP server. Your coding agent starts it, and the agent's own session plays the actor: the server never calls a model. Back to the [README](../README.md).
+If you design or build with a coding agent, such as Claude Code or Codex, it can run your checklists for you. The agent plays the actor itself, so there is no model connection to set up and Aictors never calls a model of its own. Back to the [README](../README.md).
+
+Aictors reaches your agent as an MCP server, the standard way to give a coding agent new tools. Your agent starts it for you.
 
 ```sh
-npx aictors mcp          # the MCP server over stdio; your agent starts this
-npx aictors view [dir]   # the viewer over a project's .aictors/, no agent needed
-npx aictors doctor       # Node, Chrome, the viewer port, the project, and how local runs are billed
+npx aictors mcp          # the MCP server; your coding agent starts this for you
+npx aictors view [dir]   # a read-only viewer for a project's runs, no agent needed
+npx aictors doctor       # checks Node, Chrome, the viewer port, the project and how runs are billed
 ```
 
 ## Set it up
@@ -24,21 +26,27 @@ codex mcp add aictors --env AICTORS_PROJECT_DIR=/path/to/project -- npx -y aicto
 AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 ```
 
-`AICTORS_PROJECT_DIR` is the project folder; without it, the server uses the current directory.
+`AICTORS_PROJECT_DIR` is your project folder. Without it, Aictors uses the folder it was started in.
 
 ## Studio and your agent together
 
 > Coming in the next release (the changesets are on `main`).
 
-While Studio is open for a project, `start_run`, `finish_run` and `open_ui` link Studio's own run page instead of starting a second viewer on another port. Studio records its address in `.aictors/.live/studio.json` (mode 0600, like `server.json`) and removes it on exit; the MCP server uses it only if that process is alive and its port answers as the same project.
+Studio and your coding agent work on the same project, so you can write checklists in Studio and have your agent run them.
 
-Your coding agent connects to Studio as an MCP client; Studio never starts it, never reads its sign-in and never uses its plan. Settings, Agents shows each one as Connected (with its version) or Not connected, with the setup to copy.
+- **See who is connected.** In Studio, Settings lists each agent under Agents as Connected (with its version) or Not connected, with the setup to copy. Your agent connects to Studio; Studio never starts it, never reads its sign-in and never uses its plan.
+- **Hand a run to your agent.** When you run a checklist, pick **In Claude Code** or **In Codex**. Studio shows a prompt to paste into your agent (`/aictors:run <checklist>` for Claude Code, a short prompt for Codex), then opens the run live when it starts.
+- **One place to watch.** While Studio is open, a run your agent starts links to Studio's own run page instead of opening a second viewer. The runs list and the run page say who ran it: "Claude Code", "Codex" or `Local, <model>`.
 
-On `initialize` the server reads the client's name and version and writes `.aictors/.live/agents/<pid>.json` (never committed), removing it on exit; Studio ignores an entry whose process has died. `claude-code` shows as Claude Code, `codex-mcp-client` as Codex, and anything else as `MCP client <name>`.
+The detail, for the curious:
 
-To hand a run to a connected agent, pick **In Claude Code** or **In Codex** when running a checklist. Studio shows a prompt to paste (`/aictors run <checklist>` for Claude Code; a short prompt naming `start_run`, `evaluate_check` and `finish_run` for Codex), then opens the run live when it appears. A run an agent starts records it as `runner.client` (`{ name, version }`) in `run.json`, and the runs list and run page say "Claude Code", "Codex" or `Local, <model>`.
+- Studio records its address in `.aictors/.live/studio.json` (mode 0600, like `server.json`) and removes it on exit. The MCP server uses it only if that process is alive and its port answers as the same project.
+- When an agent connects, the server reads its name and version and writes `.aictors/.live/agents/<pid>.json` (never committed), removing it on exit. Studio ignores an entry whose process has ended. `claude-code` shows as Claude Code, `codex-mcp-client` as Codex, and anything else as `MCP client <name>`.
+- A run an agent starts records the agent as `runner.client` (`{ name, version }`) in `run.json`.
 
 ## Tools
+
+These are the tools your coding agent gets. You never call them yourself: you ask for a run, and the agent uses them.
 
 | Tool                                                                                                           | What it does                                                                                                                                                                                                                             |
 | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

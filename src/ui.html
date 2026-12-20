@@ -1573,9 +1573,9 @@
     <footer>
       <div class="container">
         <p>
-          Runs from Claude Code use the account it is signed in with and a browser on this machine,
-          one at a time while your session is open. Every run is a file in .aictors/ that you can
-          commit.
+          Runs from Claude Code use the account it is signed in with and a browser on this computer,
+          one at a time, while your session is open. Every run is saved as a file in .aictors/ that
+          you can commit.
           <a href="https://github.com/turnout-labs/aictors#readme">Documentation</a>
         </p>
       </div>
@@ -1957,7 +1957,7 @@
               'checklist',
               'No runs yet',
               'Type ',
-              h('code', {}, '/aictors run <checklist>'),
+              h('code', {}, '/aictors:run <checklist>'),
               ' in Claude Code to start one.'
             ),
           ];
@@ -1965,7 +1965,7 @@
         return [
           pageHeader({
             title: 'Runs',
-            description: 'Runs of this project, newest first.',
+            description: 'Every run in this project, newest first.',
           }),
           h(
             'div',
@@ -2348,13 +2348,13 @@
           return emptyState(
             'route',
             'No journey yet',
-            'The journey is drawn from the steps the actor takes. It fills in as the run goes.'
+            'The journey shows each step the actor takes. It fills in as the run goes.'
           );
         }
         const all = showAllSteps.has(run.id) || journey.steps <= ALL_STEPS;
         const moments = all ? journey.moments : journey.moments.filter((m) => m.kind !== 'step');
         const stats = [
-          ['End to end', duration || '-'],
+          ['Total time', duration || '-'],
           ['Pages opened', pad(journey.pages)],
           ['Browser steps', pad(journey.steps)],
           ['Checks judged', pad(journey.checks)],
@@ -2741,7 +2741,7 @@
                 if (res && (res.ok || res.status === 409)) return; // 409: it already finished
                 stopError =
                   res && res.status === 403
-                    ? 'Stop was refused. Open the viewer from the link Claude Code gave you.'
+                    ? 'This page cannot stop the run. Open the viewer from the link Claude Code gave you, then try again.'
                     : 'The run could not be stopped. Try again.';
                 announce(stopError);
                 render(false);
@@ -2751,7 +2751,7 @@
             h('span', {}, pending ? 'Stopping at the next step' : 'Stop')
           );
 
-        const rerun = '/aictors run ' + run.checklist + (resumable ? ' resume' : '');
+        const rerun = '/aictors:run ' + run.checklist + (resumable ? ' resume' : '');
         const actions = studio.runActions
           ? studio.runActions(run, running, resumable)
           : running
@@ -2819,13 +2819,13 @@
           chips: [
             { icon: runner(run).icon, label: runner(run, true).label },
             { icon: 'actor', label: actorName(run), title: 'Actor' },
-            { icon: 'globe', label: run.url, href: webUrl(run.url), title: 'Target' },
+            { icon: 'globe', label: run.url, href: webUrl(run.url), title: 'Starts at' },
             { icon: 'calendar', label: time(run.started_at), title: 'Started' },
             duration && {
               icon: 'timer',
               label: duration,
               mono: true,
-              title: 'How long the actor worked, idle time between sessions left out',
+              title: 'How long the actor worked, not counting idle time between sessions',
             },
           ].filter(Boolean),
           actions: [].concat(actions || [], reportLink || []).filter(Boolean).length
@@ -3070,7 +3070,7 @@
           pageHeader({
             title: 'Checklists and actors',
             description:
-              'Read only. Edit them in Claude Code: they are the JSON files in .aictors/.',
+              'Read only here. To change them, ask Claude Code or open Studio: each one is a JSON file in .aictors/.',
           }),
           h(
             'div',
@@ -3124,7 +3124,7 @@
                   'div',
                   { class: 'def-facts' },
                   h('code', {}, entry.slug),
-                  entry.data.persist_login && h('span', {}, 'Keeps its logins')
+                  entry.data.persist_login && h('span', {}, 'Stays signed in between runs')
                 ),
                 entry.data.description && h('p', { class: 'def-body' }, entry.data.description),
                 entry.data.knowledge.length > 0 &&

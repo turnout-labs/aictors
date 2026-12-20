@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Aictors: AI persona user testing in your coding agent</title>
+    <title>Aictors: user testing with AI personas</title>
     <meta
       name="description"
-      content="An AI user runs your checklist in a real Chrome and brings back a verdict, evidence and a screenshot for every check. From Claude Code, Codex or any MCP client. Free and open source."
+      content="An AI persona works through your product in a real Chrome browser and brings back a verdict, the evidence and a screenshot for every check. In Aictors Studio, or from Claude Code, Codex or any MCP client. Free and open source."
     />
     <link rel="canonical" href="https://aictors.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -14,10 +14,10 @@
     <meta name="theme-color" content="#12162b" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aictors.app/" />
-    <meta property="og:title" content="Aictors: AI persona user testing in your coding agent" />
+    <meta property="og:title" content="Aictors: user testing with AI personas" />
     <meta
       property="og:description"
-      content="See where your app fails a real person, before anyone else does."
+      content="See where your product trips up a real person, before anyone else does."
     />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
@@ -473,11 +473,11 @@
       <main>
         <div class="hero">
           <div>
-            <h1>See where your app fails a real person, before anyone else does.</h1>
+            <h1>See where your product trips up a real person, before anyone else does.</h1>
             <p class="lede">
-              Aictors brings AI persona user testing into your coding agent. An actor, an AI user
-              with a goal and a point of view, runs your checklist in a real Chrome and brings back
-              a verdict, the evidence and a screenshot for every check.
+              Aictors is user testing with AI personas. An actor, a persona with a goal and a point
+              of view, works through your product in a real Chrome browser and brings back a
+              verdict, the evidence and a screenshot for every check on your checklist.
             </p>
             <div class="ctas">
               <a class="btn primary" href="#start">Get started</a>
@@ -517,8 +517,8 @@
         <section id="how">
           <h2>The loop</h2>
           <p class="sub">
-            Run a checklist, read what failed, fix it with your agent, run it again. Every run is a
-            file in <code>.aictors/</code> that you can commit.
+            Run a checklist, read what failed, fix it, run it again. Every run is a file in
+            <code>.aictors/</code> that you can commit and share with your team.
           </p>
           <ol class="scenes">
             <li>
@@ -526,7 +526,7 @@
               <div>
                 <h3>Run it</h3>
                 <p>
-                  The actor works through your app in a fresh Chrome profile. Watch it live, and
+                  The actor works through your product in a fresh Chrome profile. Watch it live, and
                   stop it whenever you like.
                 </p>
               </div>
@@ -537,8 +537,8 @@
               <div>
                 <h3>Read what failed</h3>
                 <p>
-                  A pass has to cite text or an element that is on the page. A failure says what the
-                  actor did and saw, with the screenshot.
+                  A pass has to point to text or an element that is on the page. A failure says what
+                  the actor did and saw, with a screenshot.
                 </p>
               </div>
               <span class="n" aria-hidden="true">2</span>
@@ -548,8 +548,8 @@
               <div>
                 <h3>Fix it and run again</h3>
                 <p>
-                  Hand the failure to your coding agent, then run the checklist again. The runs list
-                  keeps every result.
+                  Change the design yourself or hand the failure to your coding agent, then run the
+                  checklist again. The runs list keeps every result.
                 </p>
               </div>
               <span class="n" aria-hidden="true">3</span>
@@ -560,15 +560,28 @@
         <section id="start">
           <h2>Two ways to use it</h2>
           <p class="sub">
-            Both read and write the same <code>.aictors/</code> files, so a run your agent starts
-            shows up in Studio.
+            Both keep everything in the same <code>.aictors/</code> folder, so a run your agent
+            starts shows up in Studio.
           </p>
           <div class="ways">
             <div>
+              <h3>In Aictors Studio</h3>
+              <p>
+                A local app in your browser. Set up a project, write actors and checklists, watch
+                runs live and read the results, on your own Anthropic key or any OpenAI-compatible
+                endpoint, including local models.
+              </p>
+              <pre><span class="c"># in your project folder</span>
+npx aictors studio
+
+<span class="c"># or from the terminal</span>
+npx aictors run &lt;checklist&gt;</pre>
+            </div>
+            <div>
               <h3>From your coding agent</h3>
               <p>
-                Your agent's own session plays the actor. The MCP server never calls a model of its
-                own.
+                If you design in code, your agent plays the actor itself, so there is no model
+                connection to set up.
               </p>
               <pre><span class="c"># Claude Code</span>
 claude plugin marketplace add https://aictors.app/marketplace.json
@@ -578,33 +591,22 @@ claude plugin install aictors@aictors
 <span class="c"># Codex and other MCP clients</span>
 npx -y aictors mcp</pre>
             </div>
-            <div>
-              <h3>As a local app</h3>
-              <p>
-                Aictors Studio covers setup, actors, checklists, live runs and results, on your own
-                Anthropic key or any OpenAI-compatible endpoint, including local models.
-              </p>
-              <pre><span class="c"># in your project</span>
-npx aictors studio
-
-<span class="c"># or from the terminal</span>
-npx aictors run &lt;checklist&gt;</pre>
-            </div>
           </div>
         </section>
 
         <section>
-          <h2>Built to be trusted with your app</h2>
+          <h2>Built to be trusted with your product</h2>
           <p class="sub">Free and open source under Apache-2.0. No account, nothing hosted.</p>
           <dl class="points">
             <div style="--swatch: var(--rev-blue)">
               <dt>Evidence for every verdict</dt>
-              <dd>Passes cite what is on the page; failures come with a screenshot.</dd>
+              <dd>A pass points to what is on the page. A failure comes with a screenshot.</dd>
             </div>
             <div style="--swatch: var(--rev-pink)">
-              <dt>Your model, or none</dt>
+              <dt>Only a model you chose</dt>
               <dd>
-                In your agent, its session is the actor. In Studio, only a connection you configure.
+                In your coding agent, the agent plays the actor. In Studio, only the connection you
+                set up.
               </dd>
             </div>
             <div style="--swatch: var(--rev-yellow)">
@@ -614,15 +616,15 @@ npx aictors run &lt;checklist&gt;</pre>
             <div style="--swatch: var(--rev-green)">
               <dt>Safe by default</dt>
               <dd>
-                On any other host it refuses to pay, subscribe, sign up or type a password or card
-                number.
+                On any other site, the actor refuses to pay, subscribe, sign up or type a password
+                or card number.
               </dd>
             </div>
             <div style="--swatch: var(--rev-gold)">
               <dt>Interviews too</dt>
               <dd>
-                The actor answers a research guide in character and rates the product on the UMUX
-                usability scale.
+                The actor answers your discussion guide in character and rates the product on the
+                UMUX usability questionnaire.
               </dd>
             </div>
             <div style="--swatch: var(--ink-soft)">

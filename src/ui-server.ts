@@ -235,7 +235,7 @@ export async function startUi(options: {
           ? ((await readRun(root, run)) ?? (await readInterviewRun(root, run)))
           : null;
       if (!entry || !('run' in entry) || effectiveStatus(root, entry.run) !== 'running') {
-        return send(res, 409, 'That run is not going.');
+        return send(res, 409, 'That run is not in progress.');
       }
       await writeFileAtomic(join(root, '.live', 'stop'), entry.id);
       return send(res, 204, '');

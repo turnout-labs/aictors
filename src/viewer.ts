@@ -23,11 +23,11 @@ export type ChannelEvent = { content: string; meta: Record<string, string> };
 
 /** What the session reads when an event arrives: the MCP server's instructions. */
 export const CHANNEL_INSTRUCTIONS =
-  'Aictors Studio can send events as <channel source="..." checklist="..." resume="...">: the person pressed Run in Studio. Run that checklist as `/aictors run <checklist>` does: call start_run with the checklist (and resume: true when resume="true"), then dispatch the aictors:aictors-actor agent with its full output, and report the result. Nothing else arrives this way.';
+  'Aictors Studio can send events as <channel source="..." checklist="..." resume="...">: the person pressed Run in Studio. Run that checklist as `/aictors:run <checklist>` does: call start_run with the checklist (and resume: true when resume="true"), then dispatch the aictors:aictors-actor agent with its full output, and report the result. Nothing else arrives this way.';
 
 /** The command that does the same by hand, for a session without the channel. */
 export const runCommand = (checklist: string, resume?: boolean) =>
-  `/aictors run ${checklist}${resume ? ' resume' : ''}`;
+  `/aictors:run ${checklist}${resume ? ' resume' : ''}`;
 
 const RunInput = z.object({
   checklist: z.string().regex(/^[a-z0-9][a-z0-9-]*$/),

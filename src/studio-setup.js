@@ -102,8 +102,8 @@
 
   sd.setupOpen = () => Boolean(S.written && !S.finished);
 
-  const STEPS = ['Your app', 'What Studio found', 'Draft', 'Preview', 'First run'];
-  const AGENT_CLAUDE = '/aictors setup';
+  const STEPS = ['Your product', 'What Studio found', 'Draft', 'Preview', 'First run'];
+  const AGENT_CLAUDE = '/aictors:setup';
   const AGENT_CODEX = [
     'Set up Aictors for this project. Create these files under .aictors/ and change nothing else:',
     '- aictors.json: {"format":"aictors/1","local_base_url":null,"headless":false,"model_screenshots":"on_request","safety":"third_party"}',
@@ -152,7 +152,7 @@
       text:
         '## Aictors\n\nBrowser checks live in .aictors/ (checklists: ' +
         (slugs.join(', ') || 'see checklists/') +
-        '). Run one with `/aictors run <checklist>`. Never edit .aictors/runs/ by hand.',
+        '). Run one with `/aictors:run <checklist>`. Never edit .aictors/runs/ by hand.',
     },
     {
       path: '.claude/settings.local.json',
@@ -255,7 +255,7 @@
       return h(
         'p',
         { class: 'facts-line muted' },
-        'Studio could not tell which framework this is. Enter the address your app runs at.'
+        'Studio could not work out where your product runs. Enter its address.'
       );
     }
     return h(
@@ -289,7 +289,7 @@
     });
     const urlField = field('Address to test', urlInput, {
       path: 'url',
-      hint: 'Localhost works: the browser runs on this machine.',
+      hint: 'A localhost address works: the browser runs on this computer.',
     });
     if (S.urlError) {
       urlField.querySelector('.field-error').textContent = S.urlError;
@@ -318,7 +318,7 @@
         { class: 'form-actions' },
         primary('Continue', () => {
           if (!S.url.trim()) {
-            S.urlError = 'Enter the address of your app';
+            S.urlError = 'Enter the address of your product';
             return paint();
           }
           goTo(2);
@@ -615,12 +615,12 @@
         'div',
         { class: 'form-actions' },
         connected
-          ? primary('Run locally', startLocal)
-          : link('/settings', 'Connect a model to run locally', 'btn primary'),
-        link('/checklists', 'Open the Studio', 'btn ghost')
+          ? primary('Run in Studio', startLocal)
+          : link('/settings', 'Connect a model to run in Studio', 'btn primary'),
+        link('/checklists', 'Open Studio', 'btn ghost')
       ),
       h('p', { class: 'muted' }, 'Or in Claude Code, from this folder:'),
-      snippet('', '/aictors run ' + S.checklist),
+      snippet('', '/aictors:run ' + S.checklist),
     ];
   }
 

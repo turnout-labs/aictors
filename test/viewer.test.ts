@@ -75,7 +75,7 @@ test('Run sends one channel event to Claude Code, from a valid slug only', async
   events.length = 0;
   const res = await run({ checklist: 'checkout', where: 'agent', resume: true });
   assert.equal(res.status, 202);
-  assert.deepEqual(await res.json(), { command: '/aictors run checkout resume' });
+  assert.deepEqual(await res.json(), { command: '/aictors:run checkout resume' });
   assert.deepEqual(events, [
     {
       content:
