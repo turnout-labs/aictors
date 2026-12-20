@@ -196,7 +196,7 @@
         h(
           'p',
           { class: 'muted' },
-          'Needs the Aictors plugin: claude plugin marketplace add turnout-labs/aictors'
+          'Needs the Aictors plugin: claude plugin marketplace add https://aictors.app/marketplace.json'
         ),
         h('p', {}, h('strong', {}, 'Codex')),
         snippet('', AGENT_CODEX)

@@ -7,14 +7,14 @@ An actor, an AI user with a goal and a point of view, runs your checklist in a r
 ## Install
 
 ```sh
-claude plugin marketplace add turnout-labs/aictors
+claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 ```
 
 Or, in Claude Code 2.1.275 or later, in one step:
 
 ```
-/plugin install aictors --marketplace turnout-labs/aictors
+/plugin install aictors --marketplace https://aictors.app/marketplace.json
 ```
 
 ## Commands
