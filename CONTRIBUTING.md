@@ -61,7 +61,7 @@ The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stu
 
 ## The website
 
-`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README.
+`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
 
 ## Where this came from
 

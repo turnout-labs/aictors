@@ -2,25 +2,25 @@
   <title id="t">How Aictors Studio fits together</title>
   <desc id="d">Your coding agent (through npx aictors mcp) and Aictors Studio (through npx aictors studio) both read and write the same .aictors/ folder in your project, and both drive Chrome on your machine.</desc>
   <style>
-    .bg { fill: #F8FAFD; }
-    .box { fill: #FFFFFF; stroke: #D3D8DE; stroke-width: 1.5; }
-    .hub { fill: #FFFFFF; stroke: #3555E5; stroke-width: 2; }
-    .h { font: 600 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #0E1119; }
-    .p { font: 400 14px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545862; }
-    .m { font: 400 13px ui-monospace, 'SF Mono', Menlo, monospace; fill: #0E1119; }
-    .hm { font: 600 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #3555E5; }
-    .l { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545862; }
-    .line { stroke: #545862; stroke-width: 1.5; fill: none; }
-    .head { fill: #545862; }
+    .bg { fill: #F5F7FB; }
+    .box { fill: #FFFFFF; stroke: #DCE1EC; stroke-width: 1.5; }
+    .hub { fill: #CFE0F5; stroke: #1D2340; stroke-width: 2; }
+    .h { font: 600 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #1D2340; }
+    .p { font: 400 14px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
+    .m { font: 400 13px ui-monospace, 'SF Mono', Menlo, monospace; fill: #1D2340; }
+    .hm { font: 600 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #2F5FD0; }
+    .l { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
+    .line { stroke: #545B78; stroke-width: 1.5; fill: none; }
+    .head { fill: #545B78; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #07090F; }
-      .box { fill: #0E1119; stroke: rgb(235 239 242 / .13); }
-      .hub { fill: #0E1119; stroke: #7E8CFC; }
-      .h, .m { fill: #EBEFF2; }
-      .p, .l { fill: #9299A1; }
-      .hm { fill: #7E8CFC; }
-      .line { stroke: #9299A1; }
-      .head { fill: #9299A1; }
+      .bg { fill: #12162B; }
+      .box { fill: #1D2340; stroke: rgb(235 239 242 / .13); }
+      .hub { fill: #1D2340; stroke: #8FB0FF; }
+      .h, .m { fill: #E9EEF7; }
+      .p, .l { fill: #8A91AA; }
+      .hm { fill: #8FB0FF; }
+      .line { stroke: #8A91AA; }
+      .head { fill: #8A91AA; }
     }
   </style>
   <defs>
