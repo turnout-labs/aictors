@@ -5,7 +5,7 @@ description: Set up Aictors Studio in this project in one pass with /aictors:set
 
 # Aictors Studio: setup
 
-`/aictors:setup`, one of the Studio skills (`/aictors:setup`, `/aictors:run`, `/aictors:open` and `/aictors:doctor`). Local runs use the person's own Claude plan: this session is the actor, and the plugin's `local` MCP server (`npx aictors@0.1.0 mcp`) only drives a local Chrome, writes files and serves the viewer. Nothing else calls a model, and no account is needed. Say so before the first run in a session.
+`/aictors:setup`, one of the Studio skills (`/aictors:setup`, `/aictors:run`, `/aictors:open` and `/aictors:doctor`). Local runs use the person's own Claude plan: this session is the actor, and the plugin's `local` MCP server (`npx aictors@0.1.1 mcp`) only drives a local Chrome, writes files and serves the viewer. Nothing else calls a model, and no account is needed. Say so before the first run in a session.
 
 Where the `local` server's tools are missing, run `/aictors:doctor`.
 
