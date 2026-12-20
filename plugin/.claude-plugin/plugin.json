@@ -23,8 +23,6 @@
     "agents"
   ],
   "network": {
-    "hosts": [
-      "registry.npmjs.org"
-    ]
+    "hosts": ["registry.npmjs.org"]
   }
 }
