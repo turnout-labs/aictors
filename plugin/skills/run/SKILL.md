@@ -1,6 +1,6 @@
 ---
 name: run
-description: Run a Aictors Studio checklist in a local Chrome with /aictors:run <checklist> [resume]: an actor goes through localhost, staging or production, and the result comes back with each failed check's evidence and a viewer link.
+description: Run an Aictors Studio checklist in a local Chrome with /aictors:run <checklist> [resume]: an actor goes through localhost, staging or production, and the result comes back with each failed check's evidence and a viewer link.
 argument-hint: "<checklist> [resume]"
 ---
 

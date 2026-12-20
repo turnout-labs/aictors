@@ -133,7 +133,7 @@
   document
     .querySelector('footer p')
     .replaceChildren(
-      'Studio runs use your own model connection and a browser on this machine, one at a time. Every run is a file in .aictors/ that you can commit. ',
+      'Studio runs use your own model connection and a browser on this computer, one at a time. Every run is saved as a file in .aictors/ that you can commit. ',
       h('a', { href: 'https://github.com/turnout-labs/aictors#readme' }, 'Documentation')
     );
 
@@ -163,7 +163,9 @@
       return {
         ok: false,
         status: 0,
-        data: { error: 'The Studio is not answering. Is it still running?' },
+        data: {
+          error: 'Studio is not answering. Check that it is still running in your terminal.',
+        },
       };
     }
     const data = await res.json().catch(() => ({}));
@@ -321,7 +323,7 @@
         ? emptyState(
             'checklist',
             'No checklists yet',
-            'A checklist names the page to start on, what to do and the checks to judge.'
+            'A checklist says where the actor starts, what it does and what to check.'
           )
         : h(
             'ul',
@@ -391,7 +393,7 @@
       pageHeader({
         title: 'Actors',
         description:
-          'The people your checklists are run as. Each one is a file in .aictors/actors/.',
+          'The personas who run your checklists. Each one is a file in .aictors/actors/.',
         actions: h(
           'a',
           { class: 'btn primary', href: '/actors/new', 'data-nav': true },
@@ -428,7 +430,7 @@
                       'div',
                       { class: 'def-facts' },
                       h('code', {}, entry.slug),
-                      entry.data.persist_login && h('span', {}, 'Keeps its logins')
+                      entry.data.persist_login && h('span', {}, 'Stays signed in between runs')
                     ),
                     entry.data.description && h('p', { class: 'def-body' }, entry.data.description),
                     entry.data.knowledge.length > 0 &&
@@ -673,7 +675,7 @@
         });
         const weightField = field('Weight', weight, {
           path: p + 'weight',
-          hint: 'Negative is a penalty.',
+          hint: 'A negative weight is a penalty.',
         });
         const syncWeight = () => (weightField.hidden = type.value !== 'weighted');
         type.addEventListener('change', syncWeight);
@@ -699,13 +701,16 @@
           node: h(
             'div',
             { class: 'row-fields check-row' },
-            field('Key', key, { path: p + 'key', hint: 'Stays the same across runs.' }),
+            field('Key', key, {
+              path: p + 'key',
+              hint: 'A short name for this check. Keep it the same so runs can be compared.',
+            }),
             field('What must be true', description, { path: p + 'description' }),
             h(
               'div',
               { class: 'row-fields rules wide' },
               field('Type', type, { path: p + 'type' }),
-              field('Runs', condition, { path: p + 'run_condition' }),
+              field('When it runs', condition, { path: p + 'run_condition' }),
               field('If it fails', onFailure, { path: p + 'on_failure' })
             ),
             h('div', { class: 'wide' }, weightField)
@@ -820,7 +825,7 @@
           field('Actor', actor, { path: 'actor' }),
           field('Start at', url, {
             path: 'url',
-            hint: 'A local run can swap the origin for local_base_url.',
+            hint: 'The page the actor opens first. A run on this computer uses your local address instead, when one is set.',
           })
         ),
         field('Instructions', instructions, {
@@ -848,7 +853,7 @@
           { class: 'fields two' },
           field('Pass threshold', threshold, {
             path: 'pass_threshold',
-            hint: 'For weighted checks only. Leave empty for every point.',
+            hint: 'The score a run needs to pass. For weighted checks only. Leave empty to require every point.',
           }),
           field('Score in', scoreType, { path: 'score_type' })
         ),
@@ -949,10 +954,10 @@
             { class: 'row-fields knowledge-row' },
             field('Kind', kind, { path: p + 'kind' }),
             field('Title', title, { path: p + 'title' }),
-            field('What it knows', content, {
+            field('Details', content, {
               path: p + 'content',
               className: 'wide',
-              hint: 'Test accounts only, never real credentials: this file is committed.',
+              hint: 'Test accounts only, never real passwords: this file is committed.',
             })
           ),
           read: () => ({
@@ -1016,13 +1021,17 @@
         }),
         field('Extra instructions', prompt, {
           path: 'system_prompt',
-          hint: 'Up to 1,000 characters, layered on the persona.',
+          hint: 'Optional. Anything else the actor should keep in mind, up to 1,000 characters.',
         }),
         h(
           'label',
           { class: 'check-label', for: 'persist-login' },
           persist,
-          h('span', {}, 'Keep this actor’s logins between runs, in ~/.aictors/profiles/')
+          h(
+            'span',
+            {},
+            'Keep this actor signed in between runs (its browser profile is kept in ~/.aictors/profiles/)'
+          )
         )
       ),
       h('section', { class: 'form-section' }, h('h2', {}, 'What they know'), knowledge.node),
@@ -1065,8 +1074,8 @@
     const { agents } = await getJson('/api/studio/agents').catch(() => ({ agents: [] }));
     const agentHint = (kind, name) =>
       agents.some((a) => a.kind === kind)
-        ? 'Connected. You paste a prompt into ' + name + ' and it runs on your own plan.'
-        : 'Not connected yet: set it up under Settings, Agents. You paste a prompt into ' +
+        ? 'Connected. Paste a prompt into ' + name + ' and it runs the checklist on your own plan.'
+        : 'Not connected yet. Set it up in Settings, under Agents, then paste a prompt into ' +
           name +
           '.';
     const local = c.configured && !(c.key === 'none' && c.provider === 'anthropic');
@@ -1083,11 +1092,11 @@
       { class: 'choice', role: 'radiogroup', 'aria-label': 'Where to run it' },
       option(
         'local',
-        'On this machine',
+        'In Studio',
         local
-          ? 'A Chrome window on this machine, driven by ' +
+          ? 'A Chrome window on this computer, driven by ' +
               c.model +
-              ' on your own connection. Reaches localhost.'
+              ' on your own connection. It can reach localhost.'
           : 'Connect a model in Settings first: an Anthropic API key or an OpenAI-compatible endpoint.',
         local
       ),
@@ -1319,7 +1328,7 @@
       ],
       codex: [
         {
-          label: 'Add the MCP server, once:',
+          label: 'Add Aictors to Codex, once:',
           text: 'codex mcp add aictors --env ' + shellQuote(env) + ' -- npx -y aictors mcp',
         },
         {
@@ -1334,7 +1343,7 @@
       ],
       other: [
         {
-          label: 'Start the MCP server over stdio from your client:',
+          label: 'Have your client start Aictors with this command:',
           text: shellQuote(env) + ' npx -y aictors mcp',
         },
       ],
@@ -1349,7 +1358,7 @@
 
   /** The prompt a person pastes into their agent to run a checklist. */
   function agentPrompt(kind, checklist) {
-    if (kind === 'claude-code') return '/aictors run ' + checklist;
+    if (kind === 'claude-code') return '/aictors:run ' + checklist;
     return (
       'Use the aictors MCP server to run the checklist "' +
       checklist +
@@ -1422,7 +1431,7 @@
       h(
         'p',
         { class: 'section-note' },
-        'Your own coding agent can run a checklist here, on its own plan. It connects to Studio; Studio never starts it and never reads its sign-in.'
+        'Your coding agent can run checklists for this project, on its own plan. It connects to Studio: Studio never starts it and never reads its sign-in.'
       ),
       list
     );
@@ -1463,7 +1472,7 @@
     const keyState = () => {
       if (!c.configured || c.provider !== provider.value) return 'No key yet.';
       if (c.key === 'stored')
-        return 'A key is stored on this machine. Leave this empty to keep it.';
+        return 'A key is stored on this computer. Leave this empty to keep it.';
       if (c.key === 'env')
         return 'Using ' + c.key_env + ' from the environment. A key entered here takes its place.';
       return 'No key yet.';
@@ -1590,7 +1599,7 @@
       pageHeader({
         title: 'Settings',
         description:
-          'Kept in ~/.aictors/credentials.json on this machine, never in the project and never shown here.',
+          'Your settings are kept in ~/.aictors/credentials.json on this computer, never in the project and never shown here.',
       }),
       h(
         'div',
@@ -1602,7 +1611,7 @@
           h(
             'p',
             { class: 'section-note' },
-            'Studio runs use only this: your own Anthropic API key, or an OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM Studio. Never a Claude plan.'
+            'The AI model that plays the actor in a Studio run. Use your own Anthropic API key, or an OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM Studio. Studio never uses a Claude plan.'
           ),
           form
         ),
@@ -1620,7 +1629,7 @@
       emptyState(
         'checklist',
         'No runs yet',
-        'Run a checklist and its verdicts, screenshots and activity land here as it goes.'
+        'Run a checklist and its verdicts, screenshots and activity appear here as it goes.'
       ),
       h(
         'div',

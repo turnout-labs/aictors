@@ -124,7 +124,7 @@
               title: 'Paste it into your coding agent to run this checklist again',
               onclick: (event) =>
                 sd.copy(
-                  '/aictors run ' + run.checklist + (resumable ? ' resume' : ''),
+                  '/aictors:run ' + run.checklist + (resumable ? ' resume' : ''),
                   event.currentTarget
                 ),
             },

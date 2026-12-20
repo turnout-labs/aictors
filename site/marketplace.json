@@ -5,13 +5,13 @@
     "email": "hello@turnoutlabs.ai"
   },
   "metadata": {
-    "description": "Aictors for Claude Code: AI persona user testing. Run checklists with an AI actor in a local Chrome and keep every run as files in your project."
+    "description": "Aictors for Claude Code: user testing with AI personas. An actor runs your checklists in Chrome on your computer, and every run is kept as files in your project."
   },
   "plugins": [
     {
       "name": "aictors",
       "source": { "source": "npm", "package": "aictors" },
-      "description": "AI persona user testing in Claude Code. An actor runs your checklist in a local Chrome, as your own Claude Code session, and brings back evidence for every check. Free, no account."
+      "description": "User testing with AI personas, in Claude Code. An actor works through your product in Chrome on your computer, played by Claude Code itself, and brings back evidence for every check. Free, no account."
     }
   ]
 }

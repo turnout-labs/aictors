@@ -1,6 +1,6 @@
 // Setting up a project from the Studio, without a model: find the dev server,
 // find the routes, draft an actor and checklists from templates, and check the
-// files before they are written. It matches what `/aictors setup` does in
+// files before they are written. It matches what `/aictors:setup` does in
 // Claude Code. A model-drafted version goes through setup-draft.ts; this module
 // makes no model call and starts no process.
 

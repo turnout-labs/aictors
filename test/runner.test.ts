@@ -193,7 +193,7 @@ test('Stop from the Studio ends the run without another model call', async () =>
   assert.ok(bodies.length <= 4, `stopped after ${bodies.length} calls`);
   const saved = await readJson(join(dir, '.aictors', 'runs', run.runId, 'run.json'), RunSchema);
   assert.equal(saved.status, 'stopped');
-  assert.match(saved.summary!, /Stopped from the Studio/);
+  assert.match(saved.summary!, /Stopped from Studio/);
   assert.match(done.report, /stopped/);
 });
 

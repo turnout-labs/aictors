@@ -511,7 +511,7 @@ test('a missing file says what exists, or how to make one', async () => {
   await rm(join(dir, '.aictors', 'aictors.json'));
   await assert.rejects(
     session.startRun({ checklist: 'checkout' }),
-    /aictors\.json: file not found\. Run \/aictors setup/
+    /aictors\.json: file not found\. Run \/aictors:setup/
   );
   // A file that is there but unreadable is not "not found".
   // A directory, not a chmod, so that this also holds when the tests run as root.

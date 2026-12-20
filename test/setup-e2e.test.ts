@@ -177,7 +177,7 @@ test('studio setup: the guided flow on an empty project, then the first checklis
     // 1. The app: found from package.json, and edited to the fixture site.
     const step = (name: string) =>
       page.locator('.step[data-state="current"]').filter({ hasText: name });
-    await step('Your app').waitFor();
+    await step('Your product').waitFor();
     assert.match(
       await page.locator('.facts-line').innerText(),
       new RegExp(`Next\\.js, pnpm dev, http://localhost:${devPort}`)
@@ -265,7 +265,7 @@ test('studio setup: the guided flow on an empty project, then the first checklis
       );
     }
     assert.match((await page.locator('.snippet pre').first().textContent()) ?? '', /## Aictors/);
-    await page.getByRole('button', { name: 'Run locally' }).click();
+    await page.getByRole('button', { name: 'Run in Studio' }).click();
     await page.waitForURL(/\/runs\//);
 
     // The run finishes on the scripted model, and the page shows its verdicts.
@@ -333,7 +333,7 @@ test('studio setup: files written by a coding agent are picked up while the setu
     await page.getByText('Vite, npm run dev').waitFor();
     // The paste-in prompts are there.
     await page.getByText('Set up with Claude Code or Codex instead').click();
-    await page.getByText('/aictors setup', { exact: true }).waitFor();
+    await page.getByText('/aictors:setup', { exact: true }).waitFor();
 
     // The agent writes the files; the open page leaves the setup by itself.
     const sd = join(project, '.aictors');

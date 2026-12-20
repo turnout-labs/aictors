@@ -84,7 +84,7 @@ const STOPPED =
 const NOT_JUDGED = 'Not judged before the run finished.';
 const PRIVATE_REFUSED =
   'Local and private addresses other than the app under test are not reachable.';
-const SETUP = 'Run /aictors setup to create one.';
+const SETUP = 'Run /aictors:setup to create one.';
 /** activity.jsonl is committed, so a page read is kept to its opening lines. */
 const LOG_TEXT_CHARS = 500;
 const LOG_TITLE_CHARS = 200;

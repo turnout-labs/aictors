@@ -1,47 +1,54 @@
 # Aictors Studio
 
-Studio is the local app: `npx aictors studio` opens it in your browser for one project. This page covers setup, the model connection, and how a Studio run works. Back to the [README](../README.md).
+Studio is the local app: `npx aictors studio` opens it in your browser for one project. This page covers the guided setup, the model connection and how a Studio run works. Back to the [README](../README.md).
 
 ```sh
 npx aictors                           # in a terminal: the same as `studio` in this folder
 npx aictors studio [dir]              # open Studio for a project (--port, --no-open)
-npx aictors run <checklist>           # run one from the terminal on your connection (--resume, --max-steps)
+npx aictors run <checklist>           # run a checklist from the terminal on your model connection (--resume, --max-steps)
 ```
 
 ## Guided setup
 
-A project with no `.aictors/` yet starts with a short guided setup on one page, which does what `/aictors setup` does in Claude Code:
+A project with no `.aictors/` folder yet starts with a short guided setup on one page. It does what `/aictors:setup` does in Claude Code:
 
-1. **Your app.** Studio reads `package.json` (the `dev`, `start` or `preview` script, a port flag, or the framework's default port) and shows, for example, "Next.js, `pnpm dev`, http://localhost:3000" with an edit field. It asks that one address whether the app is answering, and says plainly which command starts it if not.
-2. **What it found.** The pages, read from the project's files (`app/`, `pages/`, `src/routes/`, `config/routes.rb`, `urls.py`, `routes/web.php`, or folders with an `index.html`), and who the product is for, from the README and one line from you.
-3. **A draft.** With a model connection, one call drafts an actor and two to four checklists of 3 to 8 pass/fail checks (checked against the schemas, retried once if invalid, with the cost shown when known). Without one, templates for the sign-up, pricing, checkout and home pages you have, which you edit.
-4. **A preview.** Every file is shown, and editable, before anything is written: `aictors.json`, the actor, the checklists and the `.gitignore` line. Studio writes only these, only under `.aictors/`, and never through a symlink. It does not edit your `CLAUDE.md` or `.claude/settings.json`: it shows the two lines to add, with copy buttons.
-5. **A first run**, locally or in Claude Code.
+1. **Your product.** Studio works out where your product runs locally and shows it, for example "Next.js, `pnpm dev`, http://localhost:3000", with a field to change it. It checks that the address answers, and tells you which command starts it if not. (It reads `package.json`: the `dev`, `start` or `preview` script, a port flag, or the framework's default port.)
+2. **What Studio found.** The pages in the project, and who the product is for, taken from the README and one line from you. (Pages are read from `app/`, `pages/`, `src/routes/`, `config/routes.rb`, `urls.py`, `routes/web.php`, or folders with an `index.html`.)
+3. **A draft.** With a model connection, Studio drafts an actor and two to four checklists of 3 to 8 pass/fail checks in one call, and shows the cost when it is known. Without one, it starts you from templates for the sign-up, pricing, checkout and home pages you have, which you then edit.
+4. **A preview.** You see every file, and can edit it, before anything is saved: `aictors.json`, the actor, the checklists and the `.gitignore` line. Studio writes only these, only inside `.aictors/`, and never through a symlink. It does not edit your `CLAUDE.md` or `.claude/settings.json`: it shows the two lines to add, with copy buttons.
+5. **A first run**, in Studio or in Claude Code.
 
-On an Anthropic connection the draft step offers to research the audience on the web first: the model may search up to five times and folds what it learns into the actor's description and knowledge and into the checks. It sees the same context a normal draft does, and the searches are billed to your key. Other endpoints draft without it.
+On an Anthropic connection, the draft step offers to research your audience on the web first: the model may search up to five times and uses what it learns in the actor's description and knowledge and in the checks. The searches are billed to your key. Other connections draft without it.
 
-Your coding agent can do the same: the setup shows the prompt to paste for Claude Code or Codex, and Studio picks the files up when they appear. The editors check every field with the same schemas a run reads the files with and show what to fix beside the field.
+Your coding agent can do the setup instead: Studio shows the prompt to paste into Claude Code or Codex, and picks the files up when they appear.
 
-## Connection
+## Model connection
 
-Set it in Settings: Anthropic (default model `claude-opus-5-5`, or `ANTHROPIC_API_KEY` from the environment) or an OpenAI-compatible endpoint with its model and key (`OPENAI_API_KEY` works too; Ollama and LM Studio on this machine need none). OpenRouter is one of the presets.
+A Studio run needs an AI model to play the actor. Choose one in Settings:
 
-The key is kept in `~/.aictors/credentials.json`, readable by you only, never in the project, never in a log and never sent to the page, which hears only whether a key is set. Test connection makes one short call.
+- **Anthropic**, with your API key (the default model is `claude-opus-5-5`; `ANTHROPIC_API_KEY` from the environment works too).
+- **An OpenAI-compatible endpoint**, with its model and key (`OPENAI_API_KEY` works too). OpenAI, OpenRouter, Ollama and LM Studio are one click each, and Ollama and LM Studio on this computer need no key.
 
-Studio never uses a Claude subscription: see [the policy line](../README.md#the-policy-line).
+Your key is kept in `~/.aictors/credentials.json`, readable by you only. It is never saved in the project, never written to a log and never sent to the page, which is told only whether a key is set. **Test connection** makes one short call to check it works.
+
+Studio never uses a Claude subscription: see [which AI model it uses](../README.md#which-ai-model-it-uses).
 
 ## A Studio run
 
-A Studio run is the MCP run with a model on your connection in the agent's place: the same brief, browser tools, `evaluate_check` and `finish_run`, and the same files.
+A Studio run works the same way as a run from your coding agent, with the model on your connection playing the actor: the same brief, the same browser, the same checks and the same files.
 
-- It stops at 80 model calls or 3,000,000 tokens (the model is told to finish first).
-- It shows calls, tokens and, where the provider reports it or the price is known, the cost so far.
-- Stop ends it at the next step without another model call.
-- Screenshots reach the model only when it asks for one.
-- On Anthropic the prompt is cached and old page reads are cleared server side; on other endpoints old page reads are trimmed.
-- The viewer's key never goes to the model.
-- The system prompt and tool list are cached as a prefix shared by every run, so a run that starts soon after another reads them from the cache rather than paying for them again.
+What you see:
 
-A finished run's page has Download report: the findings by severity with their evidence and screenshots, and the journey drawn as a map of the pages visited, as one HTML file that opens offline.
+- **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded.
+- **Usage.** Model calls, tokens and the cost so far, where the provider reports it or the price is known.
+- **Stop.** Ends the run at the next step, without another model call.
+- **Download report.** On a finished run: the findings by severity with their evidence and screenshots, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
 
-Studio runs one run at a time, in a browser on this machine.
+Limits and costs:
+
+- A run stops at 80 model calls or 3,000,000 tokens (the model is told to finish first).
+- Screenshots are sent to the model only when it asks for one.
+- The instructions every run shares are cached, so a run that starts soon after another does not pay for them again. On Anthropic, old page reads are cleared on the server; on other endpoints they are trimmed.
+- The viewer's key is never sent to the model.
+
+Studio does one run at a time, in a browser on this computer.

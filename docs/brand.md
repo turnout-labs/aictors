@@ -4,7 +4,7 @@ Aictors is a trademark of Turnout Labs Ltd. This page is the source for how Aict
 
 ## The idea
 
-Actors work from a script. An Aictors run is one: an actor with a brief goes through a scene (your app), says what they think, and a director marks the page up in coloured pencil, a pass here, a fail there, with the evidence in the margin.
+Actors work from a script. An Aictors run is one: an actor with a brief goes through a scene (your product), says what they think, and a director marks the page up in coloured pencil, a pass here, a fail there, with the evidence in the margin.
 
 So the brand borrows from the screenplay and its revision pages, not from software dashboards:
 
@@ -84,7 +84,11 @@ Nothing loads a web font: the landing page's content security policy and the pac
 
 Plain and specific, in the second person, British English in docs and prose. Say what the product does, not how good it is.
 
+- Write for designers and design teams. Lead with what they see and learn, and keep how it works (MCP, ports, file formats) for the reference pages.
 - Name things the way the files do: actors, checklists, checks, runs, verdicts, evidence.
+- The thing under test is "your product", on "your computer". An actor is "an AI persona", and it "plays" a role: your coding agent or your model plays the actor.
+- Commands are written as they are typed: `/aictors:run <checklist>` in Claude Code, `npx aictors studio` in a terminal.
+- Sentence case everywhere: headings, buttons, labels.
 - A verdict always comes with its evidence: "Fail: Delivery £4.95 first appears on the payment step."
 - Buttons say what happens: "Run checklist", "Open report".
 - Errors say what went wrong and how to fix it, without apology.
