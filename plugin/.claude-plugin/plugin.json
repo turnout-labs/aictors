@@ -21,5 +21,8 @@
     "ux",
     "qa",
     "agents"
-  ]
+  ],
+  "network": {
+    "hosts": ["registry.npmjs.org"]
+  }
 }
