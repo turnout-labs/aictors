@@ -12,7 +12,7 @@ npx aictors doctor       # Node, Chrome, the viewer port, the project, and how l
 
 ```sh
 # Claude Code: the plugin starts the server for you
-claude plugin marketplace add turnout-labs/aictors
+claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 # then, in Claude Code: /aictors:setup, and /aictors:run <checklist>
 

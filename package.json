@@ -29,6 +29,8 @@
   },
   "files": [
     "dist",
+    ".claude-plugin/plugin.json",
+    "plugin",
     "README.md",
     "LICENSE"
   ],
@@ -42,7 +44,7 @@
     "changeset": "changeset",
     "version-packages": "changeset version && node scripts/sync-plugin-version.mjs && pnpm install --lockfile-only",
     "release": "pnpm build && node scripts/publish-npm.mjs",
-    "prepack": "pnpm run build"
+    "prepack": "pnpm run build && node scripts/npm-plugin.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

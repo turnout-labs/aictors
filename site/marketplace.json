@@ -1,0 +1,17 @@
+{
+  "name": "aictors",
+  "owner": {
+    "name": "Turnout Labs",
+    "email": "hello@turnoutlabs.ai"
+  },
+  "metadata": {
+    "description": "Aictors for Claude Code: AI persona user testing. Run checklists with an AI actor in a local Chrome and keep every run as files in your project."
+  },
+  "plugins": [
+    {
+      "name": "aictors",
+      "source": { "source": "npm", "package": "aictors" },
+      "description": "AI persona user testing in Claude Code. An actor runs your checklist in a local Chrome, as your own Claude Code session, and brings back evidence for every check. Free, no account."
+    }
+  ]
+}

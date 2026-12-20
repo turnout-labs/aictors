@@ -1312,7 +1312,7 @@
         {
           label: 'Install the Aictors plugin, once:',
           text: [
-            'claude plugin marketplace add turnout-labs/aictors',
+            'claude plugin marketplace add https://aictors.app/marketplace.json',
             'claude plugin install aictors@aictors',
           ].join('\n'),
         },

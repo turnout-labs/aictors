@@ -11,7 +11,7 @@ An actor, an AI user with a goal and a point of view, runs your checklist in a r
 **From your coding agent.** Install the Claude Code plugin, then ask for a run:
 
 ```sh
-claude plugin marketplace add turnout-labs/aictors
+claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 ```
 
