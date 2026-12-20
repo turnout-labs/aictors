@@ -1,6 +1,6 @@
 {
   "name": "aictors",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Aictors: AI persona user testing in your coding agent. Actors run your checklists in a local Chrome, from your coding agent over MCP or on your own model connection in Aictors Studio, and every run is kept as files in your project",
   "keywords": [
     "aictors",
