@@ -18,7 +18,18 @@ import {
   RunSchema,
   writeFileAtomic,
 } from '../src/files.ts';
+import { launchError } from '../src/launch-error.ts';
 import { isTrustedHost, LocalSession, rebase, withoutQuery } from '../src/run.ts';
+
+test('a browser that starts and exits is not reported as missing', () => {
+  const missing = new Error('Executable does not exist');
+  const exited = new Error('<launched> pid=123\nprivate profile path');
+  assert.match(launchError(missing, missing), /install chromium/);
+  for (const errors of [[exited, missing], [missing, exited], [new Error('spawn EPERM')]]) {
+    assert.match(launchError(...errors), /permissions/);
+    assert.doesNotMatch(launchError(...errors), /private|install/);
+  }
+});
 
 /** A page that shows `visible` and nothing else. */
 function fakeBrowser(visible: string[]) {

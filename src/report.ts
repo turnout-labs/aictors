@@ -12,7 +12,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { iconSvg, lockupSvg } from './brand.ts';
-import type { Run } from './files.ts';
+import { tallyRun, type Run } from './files.ts';
 
 /** One line of activity.jsonl, as much of it as the report reads. */
 export type ActivityLine = {
@@ -162,38 +162,35 @@ const STATUS_LABEL: Record<string, string> = {
 // face is a system stack. Dark follows the screen only, so a printed report
 // stays ink on paper.
 const CSS = `
-:root{color-scheme:light dark;
---background:oklch(0.975 0.006 265);--foreground:oklch(0.27 0.06 275);--card:oklch(1 0 0);--muted:oklch(0.955 0.01 262);--muted-foreground:oklch(0.46 0.04 275);--primary:oklch(0.27 0.06 275);--primary-foreground:oklch(0.985 0.004 265);--destructive:oklch(0.55 0.18 28);--border:oklch(0.9 0.014 262);--success:oklch(0.55 0.11 158);--success-ink:oklch(0.5 0.1 158);--warning:oklch(0.8 0.12 85);--warning-ink:oklch(0.52 0.11 75);--brand:#1d2340;
---font-sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-display:var(--font-sans);--font-mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace}
-@media screen and (prefers-color-scheme:dark){:root{
---background:oklch(0.2 0.035 275);--foreground:oklch(0.94 0.012 265);--card:oklch(0.235 0.038 275);--muted:oklch(0.28 0.04 275);--muted-foreground:oklch(0.74 0.03 268);--primary:oklch(0.89 0.045 248);--primary-foreground:oklch(0.27 0.06 275);--destructive:oklch(0.68 0.17 28);--border:oklch(0.94 0.012 265/0.12);--success:oklch(0.72 0.12 158);--success-ink:oklch(0.76 0.12 158);--warning:oklch(0.84 0.12 85);--warning-ink:oklch(0.84 0.12 85);--brand:#cfe0f5}}
+/* brand-tokens:start */:root{color-scheme:light dark;--ink:#1d2340;--ink-soft:#545b78;--paper:#ffffff;--desk:#f5f7fb;--night:#12162b;--rule:#dce1ec;--rev-blue:#cfe0f5;--rev-pink:#f7d3dd;--rev-yellow:#f6eca8;--rev-green:#d3ebc9;--rev-gold:#efd38a;--pass:#1f7a4d;--fail:#c8322b;--unsure:#946200;--pencil:#2f5fd0;--background:light-dark(var(--desk),var(--night));--foreground:light-dark(var(--ink),#e8ebf6);--card:light-dark(var(--paper),#1a1f38);--secondary:light-dark(#e8edf5,#23273d);--secondary-foreground:light-dark(var(--ink),#e8ebf6);--muted:light-dark(#ecf0f7,#23273d);--muted-foreground:light-dark(var(--ink-soft),#a3aac4);--accent:light-dark(var(--rev-blue),#25334c);--accent-foreground:light-dark(var(--ink),#e8ebf6);--primary:light-dark(var(--ink),var(--rev-blue));--primary-foreground:light-dark(#f9fafd,var(--ink));--destructive:light-dark(var(--fail),#ef675a);--border:light-dark(var(--rule),rgb(232 235 246 / 0.12));--input:light-dark(#8189a1,#828ba9);--primary-hover:color-mix(in oklab,var(--primary) 88%,white);--ring:light-dark(var(--pencil),#8fb0ff);--success:light-dark(#2a8558,#5abb88);--success-ink:light-dark(var(--pass),#68c894);--warning:light-dark(#e1b75c,#eec469);--warning-ink:light-dark(var(--unsure),#eec469);--shadow-paper:0 1px 2px light-dark(rgb(29 35 64 / 0.16),rgb(0 0 0 / 0.4)),0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45),rgb(0 0 0 / 0.7));--shadow-card:0 1px 2px light-dark(rgb(29 35 64 / 0.06),rgb(0 0 0 / 0.3)),0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12),rgb(0 0 0 / 0.3));--font-sans:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--font-display:var(--font-sans);--font-mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;--font-script:'Courier Prime','Courier New',Courier,ui-monospace,monospace;--tracking-display:-0.035em;--tracking-heading:-0.025em;--tracking-stamp:0.04em;--type-ui:400 0.875rem/1.5 var(--font-sans);--type-script:0.9375rem/1.5 var(--font-script);--space-1:0.25rem;--space-2:0.5rem;--space-3:0.75rem;--space-4:1rem;--space-6:1.5rem;--space-8:2rem;--control-sm:2rem;--control-md:2.5rem;--control-lg:2.875rem;--radius-page:4px;--radius-stamp:5px;--radius-md:6px;--radius-lg:10px;--stamp-tilt:-3deg;--ease-snap:cubic-bezier(0.23,1,0.32,1);--ease-glide:cubic-bezier(0.77,0,0.175,1);--ease-drawer:cubic-bezier(0.32,0.72,0,1);--duration-press:140ms;--duration-quick:180ms;--duration-base:250ms;--duration-slow:360ms;}.stamp{display:inline-block;flex:none;vertical-align:middle;font:800 0.6875rem/1 var(--font-sans);letter-spacing:var(--tracking-stamp);text-transform:uppercase;padding:5px 7px 4px;border:2px solid currentColor;border-radius:var(--radius-stamp);background:var(--card);}.run-sheet{background:var(--card);border:1px solid var(--border);border-block-start:var(--space-1) solid var(--rev-blue);border-radius:var(--radius-lg);box-shadow:var(--shadow-card);padding:clamp(var(--space-4),3vw,var(--space-6));font-variant-numeric:tabular-nums;}.run-sheet .stamp.lead{font-size:0.8125rem;padding:0.4rem 0.625rem;transform:rotate(var(--stamp-tilt));}.meter{display:flex;height:var(--space-2);border-radius:var(--radius-page);overflow:hidden;background:var(--muted);}.meter .passed{background:var(--success);}.meter .failed{background:var(--destructive);}.meter .error{background:var(--warning);}.page .rev{display:flex;align-items:center;gap:var(--space-3);font:600 0.75rem/1.5 var(--font-mono);color:var(--ink);overflow-wrap:anywhere;}.page .rev::before{content:'';flex:1;border-top:1px solid currentColor;opacity:0.3;}.page .stamp{transform:rotate(var(--stamp-tilt));background:var(--paper);}.btn.primary{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary);}.btn.primary:hover:not(:disabled){background:var(--primary-hover);color:var(--primary-foreground);}@media (prefers-reduced-motion:reduce){.btn:active{transform:none !important;}}@media print{:root{color-scheme:light;}}/* brand-tokens:end */
+*{box-sizing:border-box}
 body{font:15px/1.5 var(--font-sans);margin:0;background:var(--background);color:var(--foreground);-webkit-font-smoothing:antialiased}
-main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+main{overflow-wrap:anywhere;max-width:960px;margin:0 auto;padding:32px 20px 64px}
 header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;margin-bottom:32px;border-bottom:1px solid var(--border)}
-header .lockup{display:block;height:32px;color:var(--brand)}
-header span,dt,footer{font:12px var(--font-mono);color:var(--muted-foreground)}
+header .lockup{display:block;height:32px}
+header span,footer{font:12px var(--font-mono);color:var(--muted-foreground)}
 h1,h2,h3{font-weight:750;text-wrap:balance}
-h1,h2,dd{font-family:var(--font-display);letter-spacing:-0.03em}
-h1{font-weight:800}
-h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:32px 0 12px}
+h1,h2,dd{font-family:var(--font-display);letter-spacing:var(--tracking-heading)}
+h1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--space-3);font-weight:800;font-size:28px;line-height:1.15;margin:0}h2{font-size:18px;margin:32px 0 12px}
 .muted{color:var(--muted-foreground)}
-.pill{display:inline-block;vertical-align:middle;border:2px solid currentColor;border-radius:5px;padding:1px 7px;font:800 11px/1.6 var(--font-sans);letter-spacing:0.04em;text-transform:uppercase}
-.passed{color:var(--success-ink)}.failed{color:var(--destructive)}.error,.skipped,.inconclusive{color:var(--warning-ink)}.informational{color:var(--primary)}
-.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:16px;margin:12px 0}
-.card h3{font-size:15px;margin:0 0 6px}.card p{margin:6px 0}
-.card img{max-width:100%;border:1px solid var(--border);border-radius:4px;margin-top:8px}
-.map{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px}
+.run-sheet p{margin:var(--space-3) 0 0;max-width:76ch}.run-sheet .muted{font-size:14px}.run-sheet .meter{margin-block:var(--space-4)}
+.passed{color:var(--success-ink)}.failed{color:var(--destructive)}.skipped{color:var(--muted-foreground)}.error,.inconclusive{color:var(--warning-ink)}.informational{color:var(--primary)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--space-4);margin:var(--space-3) 0}
+.card h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2);font-size:16px;margin:0 0 6px}.card p{margin:6px 0}
+.card img{max-width:100%;border:1px solid var(--border);border-radius:var(--radius-page);margin-top:8px}
+.map{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:8px}
 .node{fill:var(--muted);stroke:var(--border)}.t{font:500 13px var(--font-sans);fill:var(--foreground)}.s,.n{font:11px var(--font-mono);fill:var(--muted-foreground)}
 .edge{fill:none;stroke:var(--muted-foreground);stroke-width:1.5}.edge.back{stroke-dasharray:4 3}.head{fill:var(--muted-foreground)}
 .badge{fill:var(--primary)}.b{font:600 11px var(--font-mono);fill:var(--primary-foreground);text-anchor:middle}
 ol.rail{list-style:none;margin:0;padding:0 0 0 20px;border-left:2px solid var(--border)}
 ol.rail li{margin:0 0 14px;position:relative}ol.rail li::before{content:"";position:absolute;left:-26px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--muted-foreground)}
-ol.rail li.check::before{background:var(--warning)}ol.rail li.check.passed::before{background:var(--success)}ol.rail li.check.failed::before{background:var(--destructive)}ol.rail li.check.informational::before{background:var(--primary)}
+ol.rail li.check::before{background:var(--warning)}ol.rail li.check.skipped::before{background:var(--muted-foreground)}ol.rail li.check.passed::before{background:var(--success)}ol.rail li.check.failed::before{background:var(--destructive)}ol.rail li.check.informational::before{background:var(--primary)}
 ol.rail li.check{color:var(--foreground)}
-ol.rail img{display:block;max-width:240px;border:1px solid var(--border);border-radius:4px;margin-top:6px}
-dl{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}dd{margin:0;font-size:18px}
+ol.rail img{display:block;max-width:min(100%,240px);border:1px solid var(--border);border-radius:var(--radius-page);margin-top:6px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:var(--space-4);margin:var(--space-4) 0 0}dt{font:500 13px/1.4 var(--font-sans)}dd{margin:0;font-size:20px;font-weight:700}
+@media(max-width:480px){main{padding:16px}header{margin-bottom:16px}h1{font-size:24px}}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
-@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.card,li{break-inside:avoid}}
+@media print{body{background:var(--paper);print-color-adjust:exact;-webkit-print-color-adjust:exact}.card,li{break-inside:avoid}}
 `;
 
 function duration(run: Run): string {
@@ -229,6 +226,15 @@ export async function buildReport(options: {
   const counts = new Map<string, number>();
   for (const r of run.results) counts.set(r.status, (counts.get(r.status) ?? 0) + 1);
   const outcome = run.score?.outcome ?? 'inconclusive';
+  const title =
+    typeof run.checklist_snapshot.name === 'string' ? run.checklist_snapshot.name : run.checklist;
+  const tally = tallyRun(run);
+  const meter = ['passed', 'failed', 'error']
+    .map((status) => {
+      const n = counts.get(status);
+      return n ? `<span class="${status}" style="flex:${n}"></span>` : '';
+    })
+    .join('');
 
   const findings: string[] = [];
   for (const status of STATUS_ORDER) {
@@ -238,7 +244,7 @@ export async function buildReport(options: {
     for (const r of group) {
       const check = checks.get(r.check);
       cards.push(
-        `<div class="card"><h3>${esc(check?.description ?? r.check)} <span class="pill ${status}">${STATUS_LABEL[status]}</span></h3>` +
+        `<div class="card"><h3>${esc(check?.description ?? r.check)} <span class="stamp ${status}">${STATUS_LABEL[status]}</span></h3>` +
           `<p>${esc(r.evidence)}</p>` +
           (r.locator?.text ? `<p class="muted">Cited: "${esc(r.locator.text)}"</p>` : '') +
           (await picture(r.screenshot, `Screenshot for ${r.check}`)) +
@@ -270,7 +276,7 @@ export async function buildReport(options: {
       const result = run.results.find((r) => r.check === key);
       if (result) {
         rail.push(
-          `<li class="check ${result.status}"><span class="pill ${result.status}">${STATUS_LABEL[result.status]}</span> ${esc(checks.get(key)?.description ?? key)}</li>`
+          `<li class="check ${result.status}"><span class="stamp ${result.status}">${STATUS_LABEL[result.status]}</span> ${esc(checks.get(key)?.description ?? key)}</li>`
         );
       }
     } else if (tool === 'finish_run' || tool === 'stop') {
@@ -280,23 +286,27 @@ export async function buildReport(options: {
 
   return `<!doctype html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(run.checklist)} - run ${esc(run.id)} - Aictors</title>
+<title>${esc(title)} - run ${esc(run.id)} - Aictors</title>
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(iconSvg())}"><style>${CSS}</style></head>
 <body><main>
 <header>${lockupSvg()}<span>Run report</span></header>
-<h1>${esc(run.checklist)} <span class="pill ${outcome}">${esc(outcome)}</span></h1>
+<section class="run-sheet" aria-label="Run summary">
+<h1>${esc(title)} <span class="stamp lead ${outcome}">${esc(outcome)}</span></h1>
 <p class="muted">Run ${esc(run.id)} · ${esc(options.actorName ?? run.actor)} · ${esc(run.url)}${run.runner.kind === 'local' ? ' · self-judged by the actor' : ''}</p>
-<dl><div><dt>Score</dt><dd>${run.score?.score == null ? '-' : esc(run.score.score)}${run.score?.unit ? ` ${esc(run.score.unit)}` : ''}</dd></div>
-<div><dt>Passed</dt><dd>${counts.get('passed') ?? 0} of ${run.checklist_snapshot.checks.length}</dd></div>
+<dl>${run.score?.score == null ? '' : `<div><dt>Score</dt><dd>${esc(run.score.score)}${run.score.unit ? ` ${esc(run.score.unit)}` : ''}</dd></div>`}
+<div><dt>Passed</dt><dd>${tally.passed} of ${tally.total}</dd></div>
 <div><dt>Failed</dt><dd>${counts.get('failed') ?? 0}</dd></div>
+${counts.has('error') ? `<div><dt>Not judged</dt><dd>${counts.get('error')}</dd></div>` : ''}
 <div><dt>Duration</dt><dd>${esc(duration(run))}</dd></div>
 <div><dt>Pages visited</dt><dd>${map.pages.length}</dd></div>
 <div><dt>Browser steps</dt><dd>${map.steps}</dd></div></dl>
-${run.summary ? `<div class="card"><h3>Summary</h3><p>${esc(run.summary)}</p></div>` : ''}
+${meter ? `<div class="meter" aria-hidden="true">${meter}</div>` : ''}
+${run.summary ? `<p>${esc(run.summary)}</p>` : ''}
+</section>
+${findings.join('')}
 <h2>Journey</h2>
 ${map.pages.length ? `<div class="map">${journeySvg(map)}</div>` : '<p class="muted">No pages were recorded for this run.</p>'}
 ${rail.length ? `<h2>Step by step</h2><ol class="rail">${rail.join('')}</ol>` : ''}
-${findings.join('')}
 <footer>Made with Aictors Studio · github.com/turnout-labs/aictors</footer>
 </main></body></html>`;
 }
