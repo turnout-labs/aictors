@@ -7,6 +7,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 
 import { ConfigSchema, projectDir, readJson, sdDir } from './files.ts';
+import { launchError } from './launch-error.ts';
 import { FIRST_PORT } from './ui-server.ts';
 
 /** The oldest Node that runs this package: `URL.parse` and type stripping. */
@@ -43,20 +44,18 @@ export async function doctor(
   say(nodeSupported(), `Node ${process.versions.node} (needs ${MIN_NODE.join('.')} or later)`);
 
   let browser = '';
+  const failures: unknown[] = [];
   for (const channel of ['chrome', undefined]) {
     try {
       const b = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
       browser = `${channel ? 'Google Chrome' : "Playwright's Chromium"} ${b.version()}`;
       await b.close();
       break;
-    } catch {
-      // Try the next one.
+    } catch (error) {
+      failures.push(error);
     }
   }
-  say(
-    Boolean(browser),
-    browser || 'No Chrome found: install Google Chrome, or run `npx playwright install chromium`'
-  );
+  say(Boolean(browser), browser || launchError(...failures));
 
   if (options.viewerPort) {
     lines.push(`ok   Viewer running on port ${options.viewerPort}`);

@@ -10,43 +10,88 @@
          script revision colours as tints, and verdicts in pencil colours.
          This page loads nothing from the network, so every face is a system
          stack; Courier is kept for script elements only. */
+      /* brand-tokens:start */
       :root {
         color-scheme: light dark;
-        --background: oklch(0.975 0.006 265);
-        --foreground: oklch(0.27 0.06 275);
-        --card: oklch(1 0 0);
-        --secondary: oklch(0.945 0.012 262);
-        --secondary-foreground: oklch(0.27 0.06 275);
-        --muted: oklch(0.955 0.01 262);
-        --muted-foreground: oklch(0.46 0.04 275);
-        --accent: oklch(0.9 0.04 248);
-        --accent-foreground: oklch(0.27 0.06 275);
-        --primary: oklch(0.27 0.06 275);
-        --primary-foreground: oklch(0.985 0.004 265);
-        --destructive: oklch(0.55 0.18 28);
-        --border: oklch(0.9 0.014 262);
-        --input: oklch(0.87 0.016 262);
-        --ring: oklch(0.52 0.17 262);
-        --success: oklch(0.55 0.11 158);
-        --success-ink: oklch(0.5 0.1 158);
-        --warning: oklch(0.8 0.12 85);
-        --warning-ink: oklch(0.52 0.11 75);
 
-        /* Script revision page colours: one per actor, never for status. */
+        /* 1. Brand */
+        --ink: #1d2340;
+        --ink-soft: #545b78;
+        --paper: #ffffff;
+        --desk: #f5f7fb;
+        --night: #12162b;
+        --rule: #dce1ec;
         --rev-blue: #cfe0f5;
         --rev-pink: #f7d3dd;
         --rev-yellow: #f6eca8;
         --rev-green: #d3ebc9;
         --rev-gold: #efd38a;
+        --pass: #1f7a4d;
+        --fail: #c8322b;
+        --unsure: #946200;
+        --pencil: #2f5fd0;
 
-        --radius-md: 0.375rem;
-        --radius-lg: 0.625rem;
+        /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+           color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+           all switch every token at once. Dark is the desk at night. */
+        --background: light-dark(var(--desk), var(--night));
+        --foreground: light-dark(var(--ink), #e8ebf6);
+        --card: light-dark(var(--paper), #1a1f38);
+        --secondary: light-dark(#e8edf5, #23273d);
+        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
+        --muted: light-dark(#ecf0f7, #23273d);
+        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
+        --accent: light-dark(var(--rev-blue), #25334c);
+        --accent-foreground: light-dark(var(--ink), #e8ebf6);
+        --primary: light-dark(var(--ink), var(--rev-blue));
+        --primary-foreground: light-dark(#f9fafd, var(--ink));
+        --destructive: light-dark(var(--fail), #ef675a);
+        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
+        --input: light-dark(#8189a1, #828ba9);
+        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
+        --ring: light-dark(var(--pencil), #8fb0ff);
+        --success: light-dark(#2a8558, #5abb88);
+        --success-ink: light-dark(var(--pass), #68c894);
+        --warning: light-dark(#e1b75c, #eec469);
+        --warning-ink: light-dark(var(--unsure), #eec469);
+        --shadow-paper:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
+          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
+        --shadow-card:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
+          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
 
+        /* 3. Type */
         --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
         --font-display: var(--font-sans);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
         --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        --tracking-display: -0.035em;
+        --tracking-heading: -0.025em;
+        --tracking-stamp: 0.04em;
 
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+        --type-script: 0.9375rem/1.5 var(--font-script);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
+
+        /* 3. Shape */
+        --radius-page: 4px;
+        --radius-stamp: 5px;
+        --radius-md: 6px;
+        --radius-lg: 10px;
+        --stamp-tilt: -3deg;
+
+        /* 3. Motion: answers an action, never an entrance */
         --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
         --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
         --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
@@ -54,51 +99,89 @@
         --duration-quick: 180ms;
         --duration-base: 250ms;
         --duration-slow: 360ms;
-
-        /* The primary button's light (.button-arc). */
-        --button-fill-lit: color-mix(in oklab, var(--primary) 88%, white);
-        --button-lamp: oklch(1 0 0 / 0.18);
-        --button-specular: oklch(1 0 0 / 0.2);
-        --button-specular-lit: oklch(1 0 0 / 0.34);
-        --button-shade: oklch(0.2 0.06 275 / 0.4);
-        --button-rim: oklch(0.2 0.06 275 / 0.6);
-        --button-shadow:
-          0 1px 1px oklch(0.27 0.06 275 / 0.16), 0 2px 5px -2px oklch(0.27 0.06 275 / 0.24);
-        --button-shadow-lit:
-          0 1px 1px oklch(0.27 0.06 275 / 0.18), 0 5px 12px -5px oklch(0.27 0.06 275 / 0.36);
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --background: oklch(0.2 0.035 275);
-          --foreground: oklch(0.94 0.012 265);
-          --card: oklch(0.235 0.038 275);
-          --secondary: oklch(0.28 0.04 275);
-          --secondary-foreground: oklch(0.94 0.012 265);
-          --muted: oklch(0.28 0.04 275);
-          --muted-foreground: oklch(0.74 0.03 268);
-          --accent: oklch(0.32 0.05 262);
-          --accent-foreground: oklch(0.94 0.012 265);
-          --primary: oklch(0.89 0.045 248);
-          --primary-foreground: oklch(0.27 0.06 275);
-          --destructive: oklch(0.68 0.17 28);
-          --border: oklch(0.94 0.012 265 / 0.12);
-          --input: oklch(0.94 0.012 265 / 0.14);
-          --ring: oklch(0.74 0.12 258);
-          --success: oklch(0.72 0.12 158);
-          --success-ink: oklch(0.76 0.12 158);
-          --warning: oklch(0.84 0.12 85);
-          --warning-ink: oklch(0.84 0.12 85);
-
-          --button-fill-lit: color-mix(in oklab, var(--primary) 90%, white);
-          --button-lamp: oklch(1 0 0 / 0.3);
-          --button-specular: oklch(1 0 0 / 0.4);
-          --button-specular-lit: oklch(1 0 0 / 0.6);
-          --button-shade: oklch(0.4 0.06 255 / 0.25);
-          --button-rim: oklch(1 0 0 / 0.12);
-          --button-shadow: 0 1px 1px oklch(0 0 0 / 0.5), 0 2px 6px -2px oklch(0 0 0 / 0.5);
-          --button-shadow-lit: 0 1px 1px oklch(0 0 0 / 0.5), 0 5px 14px -5px oklch(0 0 0 / 0.65);
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 800 0.6875rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        text-transform: uppercase;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-block-start: var(--space-1) solid var(--rev-blue);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.625rem;
+        transform: rotate(var(--stamp-tilt));
+      }
+      .meter {
+        display: flex;
+        height: var(--space-2);
+        border-radius: var(--radius-page);
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .page .rev {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: 600 0.75rem/1.5 var(--font-mono);
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .page .rev::before {
+        content: '';
+        flex: 1;
+        border-top: 1px solid currentColor;
+        opacity: 0.3;
+      }
+      .page .stamp {
+        transform: rotate(var(--stamp-tilt));
+        background: var(--paper);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
         }
       }
+      /* Printed reports stay on paper. */
+      @media print {
+        :root {
+          color-scheme: light;
+        }
+      }
+      /* brand-tokens:end */
 
       /* ── Base ─────────────────────────────────────────────── */
       * {
@@ -117,7 +200,7 @@
         flex-direction: column;
         background: var(--background);
         color: var(--foreground);
-        font: 400 14px/1.5 var(--font-sans);
+        font: var(--type-ui);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
       }
@@ -281,7 +364,7 @@
 
       /* ── Page header (PageHeader, PageTitle) ──────────────── */
       .page-header {
-        margin-bottom: 2rem;
+        margin-bottom: var(--space-8);
       }
       @media (min-width: 40rem) {
         .page-header {
@@ -316,7 +399,7 @@
         flex-wrap: wrap;
         align-items: flex-start;
         justify-content: space-between;
-        gap: 1rem 1.5rem;
+        gap: var(--space-4) var(--space-6);
       }
       .header-main {
         min-width: 0;
@@ -334,7 +417,7 @@
         font-family: var(--font-display);
         font-size: 1.875rem;
         font-weight: 800;
-        letter-spacing: -0.04em;
+        letter-spacing: var(--tracking-display);
         line-height: 1.1;
         overflow-wrap: anywhere;
       }
@@ -442,7 +525,7 @@
       }
       .badge.sm {
         padding: 1px 0.5rem;
-        font-size: 0.625rem;
+        font-size: 0.6875rem;
       }
       .badge.outline {
         border-color: var(--border);
@@ -477,19 +560,6 @@
         background: color-mix(in oklch, var(--primary) 8%, transparent);
         color: var(--primary);
       }
-      /* The `.stamp` motif pressed off square, in the colour it is given. */
-      .badge.stamp {
-        padding: 0.25rem 0.75rem;
-        border: 1.25px solid currentColor;
-        background: transparent;
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
-        font-weight: 400;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
-        transform: rotate(-1.5deg);
-        opacity: 0.9;
-      }
       .bulb {
         display: inline-block;
         width: 0.375rem;
@@ -509,7 +579,7 @@
       .btn {
         position: relative;
         display: inline-flex;
-        height: 2rem;
+        height: var(--control-sm);
         flex-shrink: 0;
         align-items: center;
         justify-content: center;
@@ -517,7 +587,7 @@
         padding: 0 0.75rem;
         border: 1px solid transparent;
         border-radius: var(--radius-md);
-        font: 500 0.8125rem/1 var(--font-sans);
+        font: 600 0.8125rem/1 var(--font-sans);
         letter-spacing: -0.003em;
         text-decoration: none;
         white-space: nowrap;
@@ -548,78 +618,13 @@
         color: var(--muted-foreground);
       }
       .btn.outline {
-        border-color: var(--border);
-        background: var(--background);
+        border-color: var(--input);
+        background: var(--card);
         color: var(--foreground);
       }
       .btn.outline:hover {
-        border-color: color-mix(in oklch, var(--foreground) 30%, transparent);
         background: var(--accent);
         color: var(--accent-foreground);
-      }
-      @media (prefers-color-scheme: dark) {
-        .btn.outline {
-          background: color-mix(in oklab, var(--input) 15%, transparent);
-        }
-        .btn.outline:hover {
-          background: color-mix(in oklab, var(--input) 30%, transparent);
-        }
-      }
-      /* Arc: the one light. A fill lit from the top left, a specular edge,
-         a shaded foot and a short cast. Hover brings the lamp up. */
-      .btn.primary {
-        isolation: isolate;
-        overflow: hidden;
-        background-color: var(--primary);
-        color: var(--primary-foreground);
-        box-shadow: var(--button-shadow);
-      }
-      .btn.primary::before {
-        content: '';
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        border-radius: inherit;
-        pointer-events: none;
-        background-image: radial-gradient(
-          130% 80% at 0% 0%,
-          var(--button-lamp) 0%,
-          color-mix(in oklab, var(--button-lamp) 88%, transparent) 10%,
-          color-mix(in oklab, var(--button-lamp) 56%, transparent) 25%,
-          color-mix(in oklab, var(--button-lamp) 22%, transparent) 50%,
-          color-mix(in oklab, var(--button-lamp) 6%, transparent) 65%,
-          transparent 80%
-        );
-        opacity: 0.4;
-        transition: opacity var(--duration-quick) ease;
-      }
-      .btn.primary::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        pointer-events: none;
-        box-shadow:
-          inset 1px 1px 0 var(--button-specular),
-          inset -1px -1px 0 var(--button-shade),
-          inset 0 0 0 1px var(--button-rim);
-        transition: box-shadow var(--duration-quick) ease;
-      }
-      @media (hover: hover) {
-        .btn.primary:hover {
-          background-color: var(--button-fill-lit);
-          box-shadow: var(--button-shadow-lit);
-        }
-        .btn.primary:hover::before {
-          opacity: 1;
-          transition: opacity var(--duration-quick) var(--ease-snap);
-        }
-        .btn.primary:hover::after {
-          box-shadow:
-            inset 1px 1px 0 var(--button-specular-lit),
-            inset -1px -1px 0 var(--button-shade),
-            inset 0 0 0 1px var(--button-rim);
-        }
       }
 
       /* ── Sections, groups and rows ────────────────────────── */
@@ -905,27 +910,20 @@
       }
 
       /* The run's score, as RunSummary draws it. */
-      .summary {
-        padding: 1rem;
-      }
-      @media (min-width: 40rem) {
-        .summary {
-          padding: 1.5rem;
-        }
-      }
       .summary-top {
         display: flex;
         flex-wrap: wrap;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
         gap: 0.75rem 1.5rem;
       }
       .figure {
         margin-top: 0.25rem;
-        font-family: var(--font-mono);
+        font-family: var(--font-display);
+        font-weight: 750;
         font-size: 2.25rem;
         line-height: 1;
-        letter-spacing: -0.012em;
+        letter-spacing: var(--tracking-heading);
         font-variant-numeric: tabular-nums lining-nums;
       }
       @media (min-width: 40rem) {
@@ -937,7 +935,8 @@
         color: var(--muted-foreground);
       }
       .summary-line {
-        margin-top: 0.5rem;
+        max-width: 64ch;
+        margin-top: var(--space-2);
         font-size: 0.875rem;
         color: var(--muted-foreground);
       }
@@ -948,21 +947,7 @@
         gap: 0.5rem;
       }
       .meter {
-        display: flex;
-        height: 0.5rem;
-        margin-top: 1.25rem;
-        overflow: hidden;
-        border-radius: 9999px;
-        background: var(--muted);
-      }
-      .meter .passed {
-        background: var(--success);
-      }
-      .meter .failed {
-        background: var(--destructive);
-      }
-      .meter .error {
-        background: var(--warning);
+        margin-top: var(--space-4);
       }
       .counts {
         display: flex;
@@ -1511,12 +1496,12 @@
           transform: rotate(-6deg) scale(1.35);
         }
         60% {
-          opacity: 0.9;
-          transform: rotate(-1.5deg) scale(0.97);
+          opacity: 1;
+          transform: rotate(var(--stamp-tilt)) scale(0.97);
         }
         100% {
-          opacity: 0.9;
-          transform: rotate(-1.5deg) scale(1);
+          opacity: 1;
+          transform: rotate(var(--stamp-tilt)) scale(1);
         }
       }
       @keyframes sd-chase {
@@ -2206,7 +2191,7 @@
         const share = (n) => (judged ? (n / judged) * 100 : 0) + '%';
         return h(
           'section',
-          { class: 'card summary', 'aria-label': 'Score' },
+          { class: 'run-sheet summary', 'aria-label': 'Score' },
           h(
             'div',
             { class: 'summary-top' },
@@ -2223,17 +2208,6 @@
                 weighted
                   ? inUnit(score.score, score.unit)
                   : [String(t.passed), h('span', { class: 'of' }, '/' + t.total)]
-              ),
-              // Unweighted, there is no score: say how the outcome was decided,
-              // in the words finish_run uses.
-              h(
-                'p',
-                { class: 'summary-line' },
-                !weighted
-                  ? 'No score: with no weighted checks, it passes only when every pass/fail check passes'
-                  : score.pass_threshold == null
-                    ? 'No pass threshold set'
-                    : 'Passes at ' + inUnit(score.pass_threshold, score.unit)
               )
             ),
             h(
@@ -2244,13 +2218,24 @@
                 'span',
                 {
                   class:
-                    'badge stamp tone-' +
+                    'stamp lead tone-' +
                     (state.outcome === 'inconclusive' ? 'error' : state.outcome) +
                     (fresh ? ' animate-stamp' : ''),
                 },
                 state.label
               )
             )
+          ),
+          // Unweighted, there is no score: say how the outcome was decided,
+          // in the words finish_run uses.
+          h(
+            'p',
+            { class: 'summary-line' },
+            !weighted
+              ? 'No score: with no weighted checks, it passes only when every pass/fail check passes'
+              : score.pass_threshold == null
+                ? 'No pass threshold set'
+                : 'Passes at ' + inUnit(score.pass_threshold, score.unit)
           ),
           h(
             'div',
@@ -2978,7 +2963,7 @@
           );
         const shots = run.results.filter((r) => r.screenshot).length;
 
-        // Highlights first, then the score, then one view at a time: the
+        // Score first, then the highlights, then one view at a time: the
         // checks, the journey, the screenshots and the raw tool calls, as the
         // web report's tabs are.
         return [
@@ -2988,8 +2973,8 @@
             { class: 'stack' },
             live,
             studio.runExtras && studio.runExtras(run),
-            !running && highlightsCard(run, journey),
             summaryCard(run, fresh),
+            !running && highlightsCard(run, journey),
             tabbed(run, [
               {
                 id: 'results',

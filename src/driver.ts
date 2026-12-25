@@ -27,6 +27,8 @@ import {
   type Request,
 } from 'playwright-core';
 
+import { launchError } from './launch-error.ts';
+
 /**
  * Time the browser spent waiting on the page during a step: a navigation (goto,
  * back, forward) or a load state. Fixed pauses (`waitForTimeout`, the toolset's
@@ -279,10 +281,8 @@ export class PlaywrightDriver implements LocalDriver {
       }
       try {
         context = await chromium.launchPersistentContext(options.profileDir, settings);
-      } catch {
-        throw new Error(
-          `Could not start Chrome (${(chromeError as Error).message.split('\n')[0]}). Install Google Chrome, or run \`npx playwright install chromium\`.`
-        );
+      } catch (chromiumError) {
+        throw new Error(launchError(chromeError, chromiumError), { cause: chromiumError });
       }
     }
     const driver = new PlaywrightDriver(context);

@@ -1,0 +1,1527 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Aictors design kit</title>
+    <meta
+      name="claude:search"
+      content="The Aictors design kit: brand colours, revision tints, verdict colours, type, shape, motion and the components used on the website, in Aictors Studio and in marketing. Each part is shown on the light desk and the dark desk, with the token names to use. A design system reference and component library, like a brand book or style guide."
+    />
+    <style>
+      /* Tokens: a copy of docs/brand/tokens.css, kept by `pnpm brand:sync`. */
+      /* brand-tokens:start */
+      :root {
+        color-scheme: light dark;
+
+        /* 1. Brand */
+        --ink: #1d2340;
+        --ink-soft: #545b78;
+        --paper: #ffffff;
+        --desk: #f5f7fb;
+        --night: #12162b;
+        --rule: #dce1ec;
+        --rev-blue: #cfe0f5;
+        --rev-pink: #f7d3dd;
+        --rev-yellow: #f6eca8;
+        --rev-green: #d3ebc9;
+        --rev-gold: #efd38a;
+        --pass: #1f7a4d;
+        --fail: #c8322b;
+        --unsure: #946200;
+        --pencil: #2f5fd0;
+
+        /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+           color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+           all switch every token at once. Dark is the desk at night. */
+        --background: light-dark(var(--desk), var(--night));
+        --foreground: light-dark(var(--ink), #e8ebf6);
+        --card: light-dark(var(--paper), #1a1f38);
+        --secondary: light-dark(#e8edf5, #23273d);
+        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
+        --muted: light-dark(#ecf0f7, #23273d);
+        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
+        --accent: light-dark(var(--rev-blue), #25334c);
+        --accent-foreground: light-dark(var(--ink), #e8ebf6);
+        --primary: light-dark(var(--ink), var(--rev-blue));
+        --primary-foreground: light-dark(#f9fafd, var(--ink));
+        --destructive: light-dark(var(--fail), #ef675a);
+        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
+        --input: light-dark(#8189a1, #828ba9);
+        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
+        --ring: light-dark(var(--pencil), #8fb0ff);
+        --success: light-dark(#2a8558, #5abb88);
+        --success-ink: light-dark(var(--pass), #68c894);
+        --warning: light-dark(#e1b75c, #eec469);
+        --warning-ink: light-dark(var(--unsure), #eec469);
+        --shadow-paper:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
+          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
+        --shadow-card:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
+          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
+
+        /* 3. Type */
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: var(--font-sans);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        --tracking-display: -0.035em;
+        --tracking-heading: -0.025em;
+        --tracking-stamp: 0.04em;
+
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+        --type-script: 0.9375rem/1.5 var(--font-script);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
+
+        /* 3. Shape */
+        --radius-page: 4px;
+        --radius-stamp: 5px;
+        --radius-md: 6px;
+        --radius-lg: 10px;
+        --stamp-tilt: -3deg;
+
+        /* 3. Motion: answers an action, never an entrance */
+        --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+        --duration-press: 140ms;
+        --duration-quick: 180ms;
+        --duration-base: 250ms;
+        --duration-slow: 360ms;
+      }
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 800 0.6875rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        text-transform: uppercase;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-block-start: var(--space-1) solid var(--rev-blue);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.625rem;
+        transform: rotate(var(--stamp-tilt));
+      }
+      .meter {
+        display: flex;
+        height: var(--space-2);
+        border-radius: var(--radius-page);
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .page .rev {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: 600 0.75rem/1.5 var(--font-mono);
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .page .rev::before {
+        content: '';
+        flex: 1;
+        border-top: 1px solid currentColor;
+        opacity: 0.3;
+      }
+      .page .stamp {
+        transform: rotate(var(--stamp-tilt));
+        background: var(--paper);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
+        }
+      }
+      /* Printed reports stay on paper. */
+      @media print {
+        :root {
+          color-scheme: light;
+        }
+      }
+      /* brand-tokens:end */
+
+      :root[data-theme='light'],
+      .light {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'],
+      .dark {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--foreground);
+        font: 16px/1.55 var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+      code {
+        font: 0.875em var(--font-mono);
+      }
+      .wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        text-wrap: balance;
+        font-weight: 800;
+      }
+      h1 {
+        font-size: clamp(2.5rem, 6vw, 4rem);
+        line-height: 1;
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: clamp(1.75rem, 3.2vw, 2.25rem);
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+        margin-bottom: 8px;
+      }
+      h3 {
+        font-size: 1rem;
+        font-weight: 650;
+        letter-spacing: var(--tracking-heading);
+        margin-bottom: 12px;
+      }
+      p {
+        margin: 0 0 12px;
+        text-wrap: pretty;
+      }
+      .soft {
+        color: var(--muted-foreground);
+      }
+      .small {
+        font-size: 13px;
+      }
+
+      /* Bar */
+      header.bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+      }
+      .lockup {
+        flex: none;
+        height: 28px;
+      }
+      nav.scroll {
+        display: flex;
+        gap: 18px;
+        overflow-x: auto;
+        font-size: 15px;
+      }
+      nav.scroll a {
+        flex: none;
+        color: var(--muted-foreground);
+        text-decoration: none;
+      }
+      nav.scroll a:hover {
+        color: var(--foreground);
+      }
+
+      /* Hero */
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: 56px;
+        align-items: center;
+        padding: 40px 0 88px;
+      }
+      .lede {
+        font-size: 1.1875rem;
+        color: var(--muted-foreground);
+        margin: 20px 0 28px;
+        max-width: 32em;
+      }
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 40px;
+        }
+      }
+
+      /* Sections */
+      section {
+        padding: 64px 0;
+        border-top: 1px solid var(--border);
+      }
+      .intro {
+        max-width: 40em;
+        margin-bottom: 32px;
+        color: var(--muted-foreground);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 220px)), 1fr));
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .panel {
+        background: var(--background);
+        color: var(--foreground);
+        padding: 24px;
+        display: grid;
+        gap: 20px;
+        align-content: start;
+      }
+      .panel > .tag {
+        font-size: 12px;
+        color: var(--muted-foreground);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      /* Swatches */
+      .swatch {
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: var(--card);
+      }
+      .swatch .chip {
+        height: 88px;
+        background: var(--c);
+      }
+      .swatch div:last-child {
+        padding: 10px 12px 12px;
+        font-size: 14px;
+      }
+      .swatch b {
+        display: block;
+        font-weight: 650;
+      }
+      .swatch code {
+        color: var(--muted-foreground);
+      }
+      .rev .chip {
+        height: 120px;
+        border-bottom: 1px solid var(--border);
+      }
+      .tokens {
+        display: grid;
+        gap: 8px;
+        font-size: 13px;
+      }
+      .tokens div {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .tokens i {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: var(--radius-md);
+        background: var(--c);
+        border: 1px solid var(--border);
+      }
+
+      /* Type */
+      .spec {
+        display: grid;
+        grid-template-columns: 11em minmax(0, 1fr);
+        gap: 8px 24px;
+        align-items: baseline;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .spec:last-child {
+        border-bottom: 0;
+      }
+      .spec .meta {
+        font-size: 13px;
+        color: var(--muted-foreground);
+      }
+      .spec .meta b {
+        display: block;
+        color: var(--foreground);
+        font-weight: 650;
+      }
+      @media (max-width: 640px) {
+        .spec {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .t-display {
+        font: 800 clamp(2.25rem, 5vw, 3.5rem) / 1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+      }
+      .t-h2 {
+        font: 800 2rem/1.1 var(--font-display);
+        letter-spacing: -0.035em;
+      }
+      .t-h3 {
+        font: 650 1.125rem/1.3 var(--font-sans);
+        letter-spacing: var(--tracking-heading);
+      }
+      .t-body {
+        font: 400 1rem/1.6 var(--font-sans);
+        max-width: 36em;
+      }
+      .t-ui {
+        font: var(--type-ui);
+      }
+      .t-script {
+        font: 700 15px/1.5 var(--font-script);
+        text-transform: uppercase;
+      }
+      .t-code {
+        font: 13px/1.5 var(--font-mono);
+      }
+
+      /* Components */
+      .btn {
+        display: inline-flex;
+        white-space: nowrap;
+        text-decoration: none;
+        align-items: center;
+        gap: 8px;
+        min-height: var(--control-md);
+        padding: 0 var(--space-4);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--input);
+        background: var(--card);
+        color: var(--foreground);
+        font: 600 14px var(--font-sans);
+        cursor: pointer;
+        transition: transform var(--duration-press) var(--ease-snap);
+      }
+      .btn:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .btn:active {
+        transform: translateY(1px);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        pointer-events: none;
+      }
+      .btn.ghost:not(:hover) {
+        background: transparent;
+        border-color: transparent;
+      }
+      .btn.danger {
+        color: var(--destructive);
+      }
+      .btn.danger:hover {
+        background: var(--card);
+        color: var(--destructive);
+        border-color: currentColor;
+      }
+      .btn.lg {
+        min-height: var(--control-lg);
+        padding: 0 20px;
+        font-size: 16px;
+      }
+      .btn.sm {
+        min-height: var(--control-sm);
+        padding: 0 var(--space-3);
+        font-size: 13px;
+        border-radius: var(--radius-md);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn {
+          transition: none;
+        }
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      input,
+      select,
+      textarea {
+        font: 400 16px/1.4 var(--font-sans);
+        color: var(--foreground);
+        background: var(--card);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        padding: 8px 12px;
+        min-height: var(--control-md);
+        width: 100%;
+      }
+      input[aria-invalid='true'] {
+        border-color: var(--destructive);
+      }
+      .hint {
+        font-size: 13px;
+        font-weight: 400;
+        color: var(--muted-foreground);
+      }
+      .hint.err {
+        color: var(--destructive);
+      }
+
+      .pass {
+        color: var(--success-ink);
+      }
+      .fail {
+        color: var(--destructive);
+      }
+      .unsure {
+        color: var(--warning-ink);
+      }
+
+      .actor {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 12px 4px 4px;
+        border-radius: 999px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        font-size: 14px;
+        font-weight: 600;
+      }
+      .actor i {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: var(--c);
+        display: grid;
+        place-items: center;
+        font: 700 11px var(--font-sans);
+        font-style: normal;
+        color: var(--ink);
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        box-shadow: var(--shadow-card);
+      }
+      .card + .card {
+        margin-top: 0;
+      }
+      .check {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 4px 14px;
+        align-items: start;
+        padding: 14px 0;
+        border-top: 1px solid var(--border);
+        font-size: 14px;
+      }
+      .check:first-of-type {
+        border-top: 0;
+        padding-top: 4px;
+      }
+      .check b {
+        font-weight: 650;
+      }
+      .check .ev {
+        grid-column: 2;
+        color: var(--muted-foreground);
+      }
+      .runhead {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .runhead b {
+        font-weight: 650;
+      }
+      .meter {
+        margin: var(--space-3) 0;
+      }
+      pre.code {
+        margin: 0;
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        background: var(--muted);
+        font: 13px/1.6 var(--font-mono);
+        overflow-x: auto;
+      }
+      .appbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--background);
+        font-size: 14px;
+      }
+      .appbar svg {
+        width: 22px;
+        height: 22px;
+      }
+      .appbar b {
+        white-space: nowrap;
+        font-weight: 650;
+        letter-spacing: -0.012em;
+      }
+      .appbar a {
+        color: var(--muted-foreground);
+        text-decoration: none;
+      }
+      .appbar a[aria-current] {
+        color: var(--foreground);
+        font-weight: 600;
+        background: var(--accent);
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-md);
+      }
+      .appbar .btn {
+        margin-left: auto;
+      }
+      .panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .measure {
+        height: var(--space-6);
+        background: var(--primary);
+        margin-bottom: var(--space-2);
+      }
+      .asset {
+        display: grid;
+        gap: var(--space-4);
+        justify-items: start;
+        padding: var(--space-6);
+        background: var(--card);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+      .asset img {
+        height: 52px;
+        max-width: 100%;
+      }
+      .package {
+        margin-top: var(--space-6);
+      }
+      .package pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .package h3 {
+        margin: 0;
+      }
+      @media (max-width: 520px) {
+        header.bar {
+          flex-wrap: wrap;
+        }
+        nav.scroll {
+          flex-wrap: wrap;
+          gap: var(--space-3);
+        }
+        .panel {
+          padding: var(--space-4);
+        }
+        .check {
+          grid-template-columns: 1fr;
+          justify-items: start;
+        }
+        .check .ev {
+          grid-column: 1;
+        }
+        .script .page {
+          padding: 22px 18px;
+        }
+        .script .page .note,
+        .script .page .line {
+          margin-inline: 0;
+        }
+      }
+
+      /* The script page: the one bold thing. Always paper-coloured. */
+      .script {
+        position: relative;
+        margin: 18px 18px 0 0;
+      }
+      .script::before,
+      .script::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-page);
+        box-shadow: 0 1px 2px rgb(29 35 64 / 0.12);
+      }
+      .script::before {
+        background: var(--rev-pink);
+        transform: translate(18px, -18px) rotate(2.2deg);
+      }
+      .script::after {
+        background: var(--rev-yellow);
+        transform: translate(9px, -9px) rotate(1deg);
+      }
+      .page {
+        color-scheme: light;
+        position: relative;
+        z-index: 1;
+        background: var(--rev-blue);
+        color: var(--ink);
+        border-radius: var(--radius-page);
+        padding: 28px 32px 30px 46px;
+        font: var(--type-script);
+        box-shadow: var(--shadow-paper);
+      }
+      .page p {
+        margin: 0 0 14px;
+      }
+      .page .slug {
+        font-weight: 700;
+      }
+      .page .cue {
+        margin: 0 0 0 38%;
+        font-weight: 700;
+      }
+      .page .line {
+        margin: 0 12% 14px 22%;
+      }
+      .page .note {
+        color: var(--ink);
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        margin: -4px 0 16px 22%;
+        font: 600 14px/1.45 var(--font-sans);
+      }
+      .page .note.pass .stamp {
+        color: var(--pass);
+      }
+      .page .note.fail .stamp {
+        color: var(--fail);
+      }
+      .ring {
+        background: linear-gradient(
+          transparent 74%,
+          color-mix(in srgb, var(--fail) 28%, transparent) 74%
+        );
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+
+      /* Marketing */
+      .social {
+        container-type: inline-size;
+        aspect-ratio: 1200 / 630;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: var(--ink);
+        color: #fff;
+        position: relative;
+      }
+      .social .in {
+        position: absolute;
+        inset: 0;
+        padding: 6cqw;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: 4cqw;
+        align-items: center;
+      }
+      .social .mark {
+        display: flex;
+        align-items: center;
+        gap: 1.4cqw;
+        font: 800 3cqw/1 var(--font-sans);
+        letter-spacing: -0.04em;
+        color: var(--rev-blue);
+        margin-bottom: 4cqw;
+      }
+      .social .mark svg {
+        width: 4cqw;
+        height: 4cqw;
+      }
+      .social h3 {
+        font: 800 6cqw/1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        margin: 0 0 2.4cqw;
+        color: #fff;
+      }
+      .social p {
+        font-size: 2cqw;
+        color: #a3aac4;
+        margin: 0;
+      }
+      .social .sheet {
+        color-scheme: light;
+        background: var(--rev-blue);
+        color: var(--ink);
+        border-radius: 0.4cqw;
+        padding: 3cqw 3cqw 3cqw 4cqw;
+        font: 1.55cqw/1.5 var(--font-script);
+        transform: rotate(1.5deg);
+        box-shadow: 0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.6);
+        display: grid;
+        gap: 1.4cqw;
+      }
+      .social .sheet b {
+        font-weight: 700;
+      }
+      .social .sheet .stamp {
+        font-size: 1.2cqw;
+        padding: 0.6cqw 0.8cqw 0.5cqw;
+        border-width: 0.22cqw;
+        background: var(--paper);
+        margin-right: 1cqw;
+      }
+      .tile {
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        min-height: 220px;
+        display: grid;
+        align-content: space-between;
+        gap: 24px;
+        background: var(--c);
+        color: var(--ink);
+      }
+      .tile h3 {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        margin: 0;
+      }
+      .tile p {
+        margin: 0;
+        color: var(--ink-soft);
+      }
+      .tile .n {
+        font: 700 14px var(--font-script);
+      }
+      .slide {
+        container-type: inline-size;
+        aspect-ratio: 16 / 9;
+        border-radius: var(--radius-lg);
+        background: var(--desk);
+        color: var(--ink);
+        border: 1px solid var(--rule);
+        padding: 6cqw;
+        display: grid;
+        align-content: space-between;
+      }
+      .slide .n {
+        font: 700 1.8cqw var(--font-script);
+        color: var(--ink-soft);
+      }
+      .slide h3 {
+        font: 800 6cqw/1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        margin: 0;
+        max-width: 14em;
+      }
+      .slide svg {
+        width: 5cqw;
+        height: 5cqw;
+        justify-self: end;
+      }
+
+      /* Rules */
+      .do {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+        gap: 16px;
+      }
+      .do ul {
+        margin: 0;
+        padding-left: 20px;
+      }
+      .do li {
+        margin-bottom: 6px;
+      }
+      .do .card h3 {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px 10px 0;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 650;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      footer {
+        padding: 40px 0 64px;
+        border-top: 1px solid var(--border);
+        font-size: 14px;
+        color: var(--muted-foreground);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="glyph" viewBox="0 0 256 256">
+        <path
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28zM40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z"
+        />
+      </symbol>
+      <symbol id="icon" viewBox="0 0 256 256">
+        <rect width="256" height="256" rx="56" fill="#1d2340" />
+        <g transform="translate(40 40) scale(0.6875)">
+          <path
+            fill="#cfe0f5"
+            fill-rule="evenodd"
+            d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28z"
+          />
+          <path fill="#ffffff" d="M40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z" />
+        </g>
+      </symbol>
+    </svg>
+
+    <div class="wrap">
+      <header class="bar">
+        <svg class="lockup" viewBox="0 0 880 256" role="img" aria-label="Aictors">
+          <use href="#glyph" width="256" height="256" />
+          <text
+            x="268"
+            y="176"
+            fill="currentColor"
+            font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif"
+            font-size="168"
+            font-weight="800"
+            letter-spacing="-8"
+          >
+            aictors
+          </text>
+        </svg>
+        <nav class="scroll" aria-label="Sections">
+          <a href="#identity">Identity</a>
+          <a href="#colour">Colour</a>
+          <a href="#type">Type</a>
+          <a href="#shape">Spacing and shape</a>
+          <a href="#components">Components</a>
+          <a href="#marketing">Marketing</a>
+          <a href="#voice">Voice</a>
+          <a href="#use">Using it</a>
+        </nav>
+      </header>
+
+      <div class="hero">
+        <div>
+          <h1>Plain desk, marked&#8209;up script.</h1>
+          <p class="lede">
+            The Aictors kit: the tokens, type and components behind the website, Aictors Studio, run
+            reports and anything we put out. Everything stays quiet and navy so the one bold thing,
+            a script page marked up in pencil, carries the brand.
+          </p>
+          <div class="row">
+            <a class="btn primary lg" href="#components">See the components</a>
+            <a class="btn lg" href="#use">Use the tokens</a>
+          </div>
+        </div>
+        <div class="script" aria-label="Example: a run written as a script page">
+          <div class="page">
+            <p class="rev">REV. BLUE · RUN 3 · CHECKOUT</p>
+            <p class="slug">1&nbsp;&nbsp;INT. CHECKOUT, PAYMENT STEP</p>
+            <p>Priya, 34, on a phone, adds the trainers and heads for payment.</p>
+            <p class="cue">PRIYA</p>
+            <p class="line">Where did <span class="ring">£4.95 delivery</span> come from?</p>
+            <p class="note fail">
+              <span class="stamp">Fail</span> Delivery first appears on the payment step.
+            </p>
+            <p class="cue">PRIYA</p>
+            <p class="line">Apple Pay. Good, that was quick.</p>
+            <p class="note pass"><span class="stamp">Pass</span> Paid in two taps.</p>
+          </div>
+        </div>
+      </div>
+
+      <section id="identity">
+        <h2>Identity and package</h2>
+        <p class="intro">
+          The check is the actor’s face. Give it half a glyph of space on each side. Use the tile at
+          16px and above, the full name at 20px and above. Select a mark to open its source.
+        </p>
+        <div class="grid" style="--min: 230px">
+          <a class="asset light" href="aictors-lockup-ink.svg"
+            ><img src="aictors-lockup-ink.svg" alt="Aictors" />Ink lockup · SVG</a
+          >
+          <a class="asset dark" href="aictors-lockup-paper.svg"
+            ><img src="aictors-lockup-paper.svg" alt="Aictors" />Paper lockup · SVG</a
+          >
+          <a class="asset light" href="aictors-icon.svg"
+            ><img src="aictors-icon.svg" alt="" />Browser icon · SVG</a
+          >
+          <a class="asset dark" href="aictors-icon-512.png"
+            ><img src="aictors-icon-512.png" alt="" />Plugin icon · 512px PNG</a
+          >
+        </div>
+        <div class="pair package">
+          <div class="panel light">
+            <h3 class="row">
+              <img src="aictors-icon.svg" width="36" height="36" alt="" /> Aictors
+            </h3>
+            <div>
+              AI persona user testing, inside your coding agent. Find out where an AI test user gets
+              stuck.
+            </div>
+            <pre class="code">npx aictors studio</pre>
+            <span class="soft small"
+              >README · Keep the name selectable and the first command easy to copy.</span
+            >
+          </div>
+          <div class="panel dark">
+            <h3>Terminal</h3>
+            <pre class="code">
+npx aictors run checkout
+
+Failed:
+- [delivery] £4.95 first appears on the payment step.</pre>
+            <span class="soft small"
+              >CLI excerpt · Keep the check key and observation together, even in a plain text
+              log.</span
+            >
+          </div>
+        </div>
+      </section>
+
+      <section id="colour">
+        <h2>Colour</h2>
+        <p class="intro">
+          Navy ink on a cool desk. The screenplay revision colours are identity: one per actor or
+          run, never a status. Verdict colours are for verdicts and errors only.
+        </p>
+        <h3>Brand</h3>
+        <div class="grid" id="brand-swatches"></div>
+        <h3 style="margin-top: 32px">Revision tints</h3>
+        <p class="soft small">
+          White, blue, pink, yellow, green, goldenrod: the order a script is revised in. Text on a
+          tint is always Ink.
+        </p>
+        <div class="grid" id="rev-swatches" style="--min: 160px"></div>
+        <h3 style="margin-top: 32px">Semantic tokens</h3>
+        <p class="soft small">
+          What interfaces use. Each holds a light and a dark value, so a panel switches by setting
+          <code>color-scheme</code>.
+        </p>
+        <div class="pair">
+          <div class="panel light">
+            <span class="tag">Light: the desk</span>
+            <div class="tokens" data-tokens></div>
+          </div>
+          <div class="panel dark">
+            <span class="tag">Dark: the desk at night</span>
+            <div class="tokens" data-tokens></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="type">
+        <h2>Type</h2>
+        <p class="intro">
+          One system sans for everything, heavy and tight for display. Courier only where content is
+          script-shaped. Nothing loads a web font.
+        </p>
+        <div class="spec">
+          <div class="meta"><b>Display</b>800, -0.04em, 1.0</div>
+          <div class="t-display">Test the checkout</div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Heading</b>800, -0.035em, 1.1</div>
+          <div class="t-h2">Every check comes back with evidence</div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Subheading</b>650, -0.025em</div>
+          <div class="t-h3">Checkout, mobile, first-time buyer</div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Body</b>16 to 17px, 1.6, under 80 characters</div>
+          <div class="t-body">
+            An actor with a brief goes through your app in a real Chrome, says what they think, and
+            brings back a verdict and a screenshot for every check.
+          </div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Interface</b>14px in Studio, 15px in reports</div>
+          <div class="t-ui">3 checks · 2 passed · 1 failed · 1 min 12 s</div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Script</b>Courier, scene headings and dialogue only</div>
+          <div class="t-script">1&nbsp;&nbsp;INT. CHECKOUT, PAYMENT STEP</div>
+        </div>
+        <div class="spec">
+          <div class="meta"><b>Code</b>system mono, commands and paths</div>
+          <div class="t-code">npx aictors run checkout</div>
+        </div>
+      </section>
+
+      <section id="shape">
+        <h2>Spacing, shape and motion</h2>
+        <p class="intro">
+          Use a 4px unit. Keep labels close to their fields and leave more space between decisions.
+        </p>
+        <div class="grid" style="--min: 150px; margin-bottom: var(--space-8)">
+          <div class="card">
+            <div class="measure" style="width: var(--space-1)"></div>
+            <code>--space-1</code>
+            <div class="soft small">4px · Label</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-2)"></div>
+            <code>--space-2</code>
+            <div class="soft small">8px · Icon gap</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-3)"></div>
+            <code>--space-3</code>
+            <div class="soft small">12px · Actions</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-4)"></div>
+            <code>--space-4</code>
+            <div class="soft small">16px · Card inset</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-6)"></div>
+            <code>--space-6</code>
+            <div class="soft small">24px · Panel inset</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-8)"></div>
+            <code>--space-8</code>
+            <div class="soft small">32px · Section</div>
+          </div>
+        </div>
+        <p class="intro">
+          Small radii, navy-tinted shadows only on paper that sits on the desk, and motion that
+          answers an action. No entrance animations; reduced motion turns it off.
+        </p>
+        <div class="grid" style="--min: 200px">
+          <div class="card" style="border-radius: var(--radius-page)">
+            <h3>Page, 4px</h3>
+            <p class="soft small"><code>--radius-page</code> Script pages.</p>
+          </div>
+          <div class="card" style="border-radius: var(--radius-stamp)">
+            <h3>Stamp, 5px</h3>
+            <p class="soft small"><code>--radius-stamp</code> Lead verdicts tilt -3°.</p>
+          </div>
+          <div class="card" style="border-radius: var(--radius-md)">
+            <h3>Control, 6px</h3>
+            <p class="soft small"><code>--radius-md</code> Inputs, small buttons.</p>
+          </div>
+          <div class="card">
+            <h3>Card, 10px</h3>
+            <p class="soft small"><code>--radius-lg</code> Cards, buttons, panels.</p>
+          </div>
+        </div>
+        <div class="scroll" style="margin-top: 24px">
+          <table>
+            <thead>
+              <tr>
+                <th>Token</th>
+                <th>Value</th>
+                <th>For</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>--duration-press</code></td>
+                <td>140ms</td>
+                <td>Button press</td>
+              </tr>
+              <tr>
+                <td><code>--duration-quick</code></td>
+                <td>180ms</td>
+                <td>Hover, colour changes</td>
+              </tr>
+              <tr>
+                <td><code>--duration-base</code></td>
+                <td>250ms</td>
+                <td>Menus, popovers</td>
+              </tr>
+              <tr>
+                <td><code>--duration-slow</code></td>
+                <td>360ms</td>
+                <td>Drawers</td>
+              </tr>
+              <tr>
+                <td><code>--ease-snap</code></td>
+                <td>cubic-bezier(0.23, 1, 0.32, 1)</td>
+                <td>Most things</td>
+              </tr>
+              <tr>
+                <td><code>--ease-drawer</code></td>
+                <td>cubic-bezier(0.32, 0.72, 0, 1)</td>
+                <td>Sheets and drawers</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="components">
+        <h2>Components</h2>
+        <p class="intro">
+          The pieces Studio, reports and the site share, on both desks. Buttons say what happens; a
+          verdict always comes with its evidence.
+        </p>
+        <div class="pair" id="component-pair"></div>
+      </section>
+
+      <section id="marketing">
+        <h2>Marketing</h2>
+        <p class="intro">
+          Social cards, slides and feature tiles use the same parts at a bigger size: the navy tile,
+          the revision colours as flat fields, and a script page as the picture.
+        </p>
+        <h3>Social card, 1200 × 630</h3>
+        <div class="social">
+          <div class="in">
+            <div>
+              <div class="mark">
+                <svg><use href="#icon" /></svg>
+                aictors
+              </div>
+              <h3>Find friction with AI test users.</h3>
+              <p>AI personas run your checklist in Chrome, from your coding agent.</p>
+            </div>
+            <div class="sheet">
+              <b>1&nbsp;&nbsp;INT. SIGN UP, EMAIL STEP</b>
+              <span>Sam, 61, is not sure what a "workspace" is.</span>
+              <span
+                ><span class="stamp fail" style="color: var(--fail)">Fail</span>Jargon on step
+                one.</span
+              >
+              <span
+                ><span class="stamp pass" style="color: var(--pass)">Pass</span>Confirmed in one
+                tap.</span
+              >
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px">Feature tiles</h3>
+        <div class="grid" style="--min: 240px">
+          <div class="tile" style="--c: var(--rev-blue)">
+            <span class="n">1</span>
+            <div>
+              <h3>Write the checklist</h3>
+              <p>Plain sentences, kept as files in your project.</p>
+            </div>
+          </div>
+          <div class="tile" style="--c: var(--rev-pink)">
+            <span class="n">2</span>
+            <div>
+              <h3>Cast an actor</h3>
+              <p>A persona with a brief, a device and a patience level.</p>
+            </div>
+          </div>
+          <div class="tile" style="--c: var(--rev-yellow)">
+            <span class="n">3</span>
+            <div>
+              <h3>Read the verdicts</h3>
+              <p>Pass, fail or unsure, each with a screenshot.</p>
+            </div>
+          </div>
+        </div>
+        <h3 style="margin-top: 32px">Slide</h3>
+        <div class="grid" style="--min: 320px">
+          <div class="slide">
+            <span class="n">SCENE 3</span>
+            <h3>Every run is kept as files in your project.</h3>
+            <svg><use href="#icon" /></svg>
+          </div>
+          <div
+            class="slide dark"
+            style="background: var(--night); color: #fff; border-color: var(--night)"
+          >
+            <span class="n" style="color: #a3aac4">SCENE 4</span>
+            <h3>Free and open source.</h3>
+            <svg><use href="#icon" /></svg>
+          </div>
+        </div>
+        <div class="do" style="margin-top: 32px">
+          <div class="card">
+            <h3><span class="stamp pass">Do</span></h3>
+            <ul>
+              <li>Lead with one script page or one real screenshot.</li>
+              <li>Use revision colours as flat, full-bleed fields.</li>
+              <li>Keep the icon on its navy tile; the lockup in one colour.</li>
+              <li>Show a verdict with its evidence.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3><span class="stamp fail">Don't</span></h3>
+            <ul>
+              <li>Use green paper to mean pass, or pink to mean fail.</li>
+              <li>Set headlines or labels in Courier.</li>
+              <li>Add gradients, glows or outlines to the glyph.</li>
+              <li>Claim results: say what the product does.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="voice">
+        <h2>Voice</h2>
+        <p class="intro">
+          Plain and specific, second person, British English. Name things the way the files do:
+          actors, checklists, checks, runs, verdicts, evidence. No em dashes.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Write</th>
+                <th>Not</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Run checklist</td>
+                <td>Get started</td>
+              </tr>
+              <tr>
+                <td>Fail: Delivery £4.95 first appears on the payment step.</td>
+                <td>Oops! Something looks off.</td>
+              </tr>
+              <tr>
+                <td>Chrome did not start. Run <code>npx aictors doctor</code>.</td>
+                <td>Sorry, an unexpected error occurred.</td>
+              </tr>
+              <tr>
+                <td>An AI user runs your checklist in a real Chrome.</td>
+                <td>Revolutionary AI-powered testing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="use">
+        <h2>Using it</h2>
+        <p class="intro">
+          <code>docs/brand/tokens.css</code> is the source. Pages that cannot load a stylesheet
+          carry a copy between <code>brand-tokens</code> markers;
+          <code>pnpm brand:sync</code> rewrites them and <code>pnpm test</code> fails while one
+          differs.
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Surface</th>
+                <th>File</th>
+                <th>How</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Website</td>
+                <td><code>site/index.html</code></td>
+                <td>Synced copy</td>
+              </tr>
+              <tr>
+                <td>Aictors Studio and the viewer</td>
+                <td><code>src/ui.html</code></td>
+                <td>Synced copy</td>
+              </tr>
+              <tr>
+                <td>Run reports</td>
+                <td><code>src/report.ts</code></td>
+                <td>Synced, minified</td>
+              </tr>
+              <tr>
+                <td>Marketing and docs</td>
+                <td><code>docs/brand/kit.html</code></td>
+                <td>This page; hex values below for design tools</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre class="code" style="margin-top: 20px">
+.panel { background: var(--background); color: var(--foreground); }
+.panel.dark { color-scheme: dark; } /* every token switches */
+.run { background: var(--rev-pink); color: var(--ink); } /* identity, not status */</pre>
+      </section>
+    </div>
+    <footer>
+      <div class="wrap">
+        Aictors is a trademark of Turnout Labs Ltd. Source: <code>docs/brand.md</code>.
+      </div>
+    </footer>
+
+    <script>
+      {
+        const brand = [
+          ['Ink', '--ink', '#1D2340', 'Text, primary buttons, the icon tile'],
+          ['Ink soft', '--ink-soft', '#545B78', 'Secondary text'],
+          ['Paper', '--paper', '#FFFFFF', 'Cards, stamps'],
+          ['Desk', '--desk', '#F5F7FB', 'Light background'],
+          ['Night', '--night', '#12162B', 'Dark background'],
+          ['Rule', '--rule', '#DCE1EC', 'Borders'],
+          ['Pass', '--pass', '#1F7A4D', 'Pass verdicts'],
+          ['Fail', '--fail', '#C8322B', 'Fail verdicts, errors'],
+          ['Unsure', '--unsure', '#946200', 'Not judged, warnings'],
+          ['Pencil', '--pencil', '#2F5FD0', 'Focus rings, links'],
+        ];
+        const rev = [
+          ['Blue', '--rev-blue', '#CFE0F5'],
+          ['Pink', '--rev-pink', '#F7D3DD'],
+          ['Yellow', '--rev-yellow', '#F6ECA8'],
+          ['Green', '--rev-green', '#D3EBC9'],
+          ['Goldenrod', '--rev-gold', '#EFD38A'],
+        ];
+        const semantic = [
+          'background',
+          'foreground',
+          'card',
+          'muted',
+          'muted-foreground',
+          'accent',
+          'primary',
+          'primary-foreground',
+          'border',
+          'input',
+          'primary-hover',
+          'ring',
+          'destructive',
+          'success-ink',
+          'warning-ink',
+        ];
+        const sw = ([name, v, hex, use], cls = '') =>
+          `<div class="swatch ${cls}"><div class="chip" style="--c: var(${v})"></div><div><b>${name}</b><code>${v} · ${hex}</code>${use ? `<div class="soft small">${use}</div>` : ''}</div></div>`;
+        document.getElementById('brand-swatches').innerHTML = brand.map((b) => sw(b)).join('');
+        document.getElementById('rev-swatches').innerHTML = rev.map((r) => sw(r, 'rev')).join('');
+        for (const el of document.querySelectorAll('[data-tokens]'))
+          el.innerHTML = semantic
+            .map((t) => `<div><i style="--c: var(--${t})"></i><code>--${t}</code></div>`)
+            .join('');
+
+        const components = (scheme) => `
+          <div class="panel ${scheme}">
+            <span class="tag">${scheme === 'light' ? 'Light' : 'Dark'}</span>
+            <div class="appbar">
+              <svg style="color: var(--primary)"><use href="#glyph" /></svg>
+              <b>Aictors Studio</b>
+              <a href="#components" aria-current="page">Runs</a>
+              <a href="#components">Checklists</a>
+              <a href="#components">Actors</a>
+              <button class="btn primary sm" type="button">Run checklist</button>
+            </div>
+            <div class="row">
+              <button class="btn" type="button" disabled>Save changes</button>
+              <button class="btn" type="button">Open report</button>
+              <button class="btn ghost" type="button">Cancel</button>
+              <button class="btn danger" type="button">Delete run</button>
+            </div>
+            <div class="row">
+              <span class="stamp pass">Pass</span>
+              <span class="stamp fail">Fail</span>
+              <span class="stamp unsure">Inconclusive</span>
+              <span class="actor"><i style="--c: var(--rev-blue)">PR</i>Priya</span>
+              <span class="actor"><i style="--c: var(--rev-pink)">SA</i>Sam</span>
+            </div>
+            <div class="run-sheet">
+              <div class="runhead"><b>Checkout, run 3</b><span class="stamp lead fail">Failed</span></div>
+              <div class="soft small">1 passed · 1 failed · 1 not judged · 1 min 12 s</div>
+              <div class="meter" aria-hidden="true"><span class="passed" style="flex: 1"></span><span class="failed" style="flex: 1"></span><span class="error" style="flex: 1"></span></div>
+              <div class="check"><span class="stamp pass">Pass</span><b>Can pay with Apple Pay</b><span class="ev">Paid in two taps from the basket.</span></div>
+              <div class="check"><span class="stamp fail">Fail</span><b>Delivery cost shown before payment</b><span class="ev">£4.95 first appears on the payment step.</span></div>
+              <div class="check"><span class="stamp unsure">Not judged</span><b>Order email arrives</b><span class="ev">No inbox was connected for this run.</span></div>
+            </div>
+            <label for="url-${scheme}">Start URL
+              <input id="url-${scheme}" value="http://localhost:3000/shop" />
+              <span class="hint">Where the actor opens Chrome.</span>
+            </label>
+            <label for="actor-${scheme}">Actor
+              <select id="actor-${scheme}"><option>Priya, 34, on a phone</option><option>Sam, 61, on a laptop</option></select>
+            </label>
+            <label for="goal-${scheme}">Goal
+              <input id="goal-${scheme}" aria-invalid="true" aria-describedby="error-${scheme}" value="" placeholder="Buy the trainers" />
+              <span class="hint err" id="error-${scheme}">Give the actor a goal, for example "Buy the trainers".</span>
+            </label>
+            <pre class="code">npx aictors run checkout</pre>
+          </div>`;
+        document.getElementById('component-pair').innerHTML =
+          components('light') + components('dark');
+      }
+    </script>
+  </body>
+</html>

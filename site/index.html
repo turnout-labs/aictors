@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -38,12 +38,17 @@
       }
     </script>
     <style>
-      /* Aictors brand tokens: docs/brand.md is the source. */
+      /* Aictors brand tokens: docs/brand/tokens.css is the source. */
+      /* brand-tokens:start */
       :root {
+        color-scheme: light dark;
+
+        /* 1. Brand */
         --ink: #1d2340;
         --ink-soft: #545b78;
         --paper: #ffffff;
         --desk: #f5f7fb;
+        --night: #12162b;
         --rule: #dce1ec;
         --rev-blue: #cfe0f5;
         --rev-pink: #f7d3dd;
@@ -52,38 +57,169 @@
         --rev-gold: #efd38a;
         --pass: #1f7a4d;
         --fail: #c8322b;
+        --unsure: #946200;
         --pencil: #2f5fd0;
 
-        --bg: var(--desk);
-        --fg: var(--ink);
-        --fg-soft: var(--ink-soft);
-        --line: var(--rule);
-        --code: #e9eef7;
+        /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+           color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+           all switch every token at once. Dark is the desk at night. */
+        --background: light-dark(var(--desk), var(--night));
+        --foreground: light-dark(var(--ink), #e8ebf6);
+        --card: light-dark(var(--paper), #1a1f38);
+        --secondary: light-dark(#e8edf5, #23273d);
+        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
+        --muted: light-dark(#ecf0f7, #23273d);
+        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
+        --accent: light-dark(var(--rev-blue), #25334c);
+        --accent-foreground: light-dark(var(--ink), #e8ebf6);
+        --primary: light-dark(var(--ink), var(--rev-blue));
+        --primary-foreground: light-dark(#f9fafd, var(--ink));
+        --destructive: light-dark(var(--fail), #ef675a);
+        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
+        --input: light-dark(#8189a1, #828ba9);
+        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
+        --ring: light-dark(var(--pencil), #8fb0ff);
+        --success: light-dark(#2a8558, #5abb88);
+        --success-ink: light-dark(var(--pass), #68c894);
+        --warning: light-dark(#e1b75c, #eec469);
+        --warning-ink: light-dark(var(--unsure), #eec469);
+        --shadow-paper:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
+          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
+        --shadow-card:
+          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
+          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
 
-        --sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-        color-scheme: light dark;
+        /* 3. Type */
+        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: var(--font-sans);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
+        --tracking-display: -0.035em;
+        --tracking-heading: -0.025em;
+        --tracking-stamp: 0.04em;
+
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+        --type-script: 0.9375rem/1.5 var(--font-script);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
+
+        /* 3. Shape */
+        --radius-page: 4px;
+        --radius-stamp: 5px;
+        --radius-md: 6px;
+        --radius-lg: 10px;
+        --stamp-tilt: -3deg;
+
+        /* 3. Motion: answers an action, never an entrance */
+        --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+        --duration-press: 140ms;
+        --duration-quick: 180ms;
+        --duration-base: 250ms;
+        --duration-slow: 360ms;
       }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #12162b;
-          --fg: #e8ebf6;
-          --fg-soft: #a3aac4;
-          --line: #2a3050;
-          --code: #1a1f38;
-          --pencil: #8fb0ff;
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 800 0.6875rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        text-transform: uppercase;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-block-start: var(--space-1) solid var(--rev-blue);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.625rem;
+        transform: rotate(var(--stamp-tilt));
+      }
+      .meter {
+        display: flex;
+        height: var(--space-2);
+        border-radius: var(--radius-page);
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .page .rev {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: 600 0.75rem/1.5 var(--font-mono);
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .page .rev::before {
+        content: '';
+        flex: 1;
+        border-top: 1px solid currentColor;
+        opacity: 0.3;
+      }
+      .page .stamp {
+        transform: rotate(var(--stamp-tilt));
+        background: var(--paper);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
         }
       }
+      /* Printed reports stay on paper. */
+      @media print {
+        :root {
+          color-scheme: light;
+        }
+      }
+      /* brand-tokens:end */
 
       * {
         box-sizing: border-box;
       }
       body {
         margin: 0;
-        background: var(--bg);
-        color: var(--fg);
-        font: 17px/1.6 var(--sans);
+        background: var(--background);
+        color: var(--foreground);
+        font: 17px/1.6 var(--font-sans);
         -webkit-font-smoothing: antialiased;
       }
       a {
@@ -91,13 +227,13 @@
         text-underline-offset: 0.2em;
       }
       a:focus-visible {
-        outline: 2px solid var(--pencil);
+        outline: 2px solid var(--ring);
         outline-offset: 3px;
         border-radius: 6px;
       }
       code,
       pre {
-        font-family: var(--mono);
+        font-family: var(--font-mono);
         font-size: 0.875rem;
       }
       .wrap {
@@ -116,24 +252,18 @@
       .brand {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-weight: 800;
-        font-size: 1.25rem;
-        letter-spacing: -0.03em;
-        text-decoration: none;
       }
       .brand svg {
-        width: 30px;
-        height: 30px;
+        height: 32px;
       }
       nav a {
         margin-left: 22px;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         text-decoration: none;
         font-size: 0.9375rem;
       }
       nav a:hover {
-        color: var(--fg);
+        color: var(--foreground);
       }
 
       /* Hero */
@@ -148,13 +278,13 @@
         font-size: clamp(2.5rem, 5.6vw, 4.25rem);
         font-weight: 800;
         line-height: 1;
-        letter-spacing: -0.045em;
+        letter-spacing: var(--tracking-display);
         margin: 0 0 24px;
         text-wrap: balance;
       }
       .lede {
         font-size: 1.1875rem;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         margin: 0 0 32px;
         max-width: 32em;
         text-wrap: pretty;
@@ -162,25 +292,25 @@
       .ctas {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: var(--space-3);
       }
       .btn {
         display: inline-flex;
         align-items: center;
-        height: 46px;
+        min-height: var(--control-lg);
         padding: 0 20px;
-        border-radius: 10px;
-        border: 1.5px solid var(--fg);
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--input);
+        background: var(--card);
         font-weight: 650;
         text-decoration: none;
-        transition: transform 120ms ease;
+        transition: transform var(--duration-press) var(--ease-snap);
+      }
+      .btn:hover {
+        background: var(--accent);
       }
       .btn:active {
         transform: translateY(1px);
-      }
-      .btn.primary {
-        background: var(--fg);
-        color: var(--bg);
       }
 
       /* The script: one run written as a screenplay page and marked up in
@@ -194,7 +324,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: 4px;
+        border-radius: var(--radius-page);
         box-shadow: 0 1px 2px rgb(29 35 64 / 0.12);
       }
       .script::before {
@@ -206,25 +336,21 @@
         transform: translate(9px, -9px) rotate(1deg);
       }
       .page {
+        color-scheme: light;
         position: relative;
         z-index: 1;
         background: var(--rev-blue);
         color: var(--ink);
-        border-radius: 4px;
+        border-radius: var(--radius-page);
         padding: 30px 36px 34px 48px;
-        font: 14.5px/1.5 var(--script);
-        box-shadow:
-          0 1px 2px rgb(29 35 64 / 0.16),
-          0 18px 40px -18px rgb(29 35 64 / 0.45);
+        font: var(--type-script);
+        box-shadow: var(--shadow-paper);
       }
       .page p {
         margin: 0;
       }
       .page .rev {
-        text-align: right;
-        font-size: 12px;
-        color: var(--ink-soft);
-        margin-bottom: 18px;
+        margin-bottom: var(--space-4);
       }
       .page .slug {
         display: flex;
@@ -250,30 +376,24 @@
         margin: 0 14% 14px 22%;
       }
       .page .note {
+        color: var(--ink);
         display: flex;
         gap: 10px;
         align-items: baseline;
         margin: -4px 0 16px 22%;
-        font: italic 600 13.5px/1.4 var(--sans);
+        font: 600 14px/1.45 var(--font-sans);
       }
-      .stamp {
-        flex: none;
-        font: normal 800 11px/1 var(--sans);
-        letter-spacing: 0.04em;
-        padding: 5px 7px 4px;
-        border: 2px solid currentColor;
-        border-radius: 5px;
-        transform: rotate(-3deg);
-        background: var(--paper);
-      }
-      .note.pass {
+      .note.pass .stamp {
         color: var(--pass);
       }
-      .note.fail {
+      .note.fail .stamp {
         color: var(--fail);
       }
       .ring {
-        background: linear-gradient(transparent 74%, rgb(200 50 43 / 0.28) 74%);
+        background: linear-gradient(
+          transparent 74%,
+          color-mix(in srgb, var(--fail) 28%, transparent) 74%
+        );
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
       }
@@ -281,7 +401,7 @@
       /* Sections */
       section {
         padding: 72px 0;
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
       }
       h2 {
         font-size: clamp(1.75rem, 3.2vw, 2.375rem);
@@ -291,7 +411,7 @@
         margin: 0 0 12px;
       }
       .sub {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         max-width: 38em;
         margin: 0 0 40px;
       }
@@ -308,24 +428,24 @@
         grid-template-columns: 56px 1fr 56px;
         gap: 8px;
         padding: 22px 0;
-        border-bottom: 1px dashed var(--line);
+        border-bottom: 1px dashed var(--border);
       }
       ol.scenes .n {
-        font: 700 1rem/1.4 var(--script);
-        color: var(--fg-soft);
+        font: 700 1rem/1.4 var(--font-script);
+        color: var(--muted-foreground);
       }
       ol.scenes .n:last-child {
         text-align: right;
       }
       ol.scenes h3 {
         margin: 0 0 4px;
-        font: 700 1rem/1.4 var(--script);
+        font: 700 1rem/1.4 var(--font-script);
         letter-spacing: 0;
         text-transform: uppercase;
       }
       ol.scenes p {
         margin: 0;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         max-width: 36em;
       }
 
@@ -344,19 +464,20 @@
         min-width: 0;
       }
       .ways p {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         margin: 0 0 18px;
       }
       pre {
         margin: 0;
         padding: 18px 20px;
-        background: var(--code);
-        border-radius: 10px;
-        overflow-x: auto;
+        background: var(--muted);
+        border-radius: var(--radius-lg);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
         line-height: 1.7;
       }
       pre .c {
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
       }
 
       dl.points {
@@ -375,14 +496,14 @@
       }
       dl.points dd {
         margin: 0;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         font-size: 0.9688rem;
       }
 
       footer {
-        border-top: 1px solid var(--line);
+        border-top: 1px solid var(--border);
         padding: 28px 0 40px;
-        color: var(--fg-soft);
+        color: var(--muted-foreground);
         font-size: 0.875rem;
       }
       footer .wrap {
@@ -412,7 +533,7 @@
       @media (max-width: 520px) {
         .page {
           padding: 22px 18px 24px 30px;
-          font-size: 12.5px;
+          font-size: 14px;
         }
         .slug .n {
           margin-left: -20px;
@@ -450,22 +571,19 @@
     <div class="wrap">
       <header class="bar">
         <a class="brand" href="/" aria-label="Aictors home">
-          <svg viewBox="0 0 256 256" aria-hidden="true">
-            <rect width="256" height="256" rx="56" fill="#1d2340" />
-            <g transform="translate(40 40) scale(0.6875)">
-              <path
-                fill="#cfe0f5"
-                fill-rule="evenodd"
-                d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28z"
-              />
-              <path fill="#ffffff" d="M40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z" />
-            </g>
+          <svg viewBox="0 0 880 256" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28zM40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z"
+            />
+            <text x="268" y="176" font-size="168" font-weight="800" letter-spacing="-8">
+              aictors
+            </text>
           </svg>
-          aictors
         </a>
         <nav>
           <a class="hide-sm" href="#how">How it works</a>
-          <a class="hide-sm" href="#start">Get started</a>
+          <a class="hide-sm" href="#start">Set up Aictors</a>
           <a href="https://github.com/turnout-labs/aictors">GitHub</a>
         </nav>
       </header>
@@ -480,14 +598,14 @@
               verdict, the evidence and a screenshot for every check on your checklist.
             </p>
             <div class="ctas">
-              <a class="btn primary" href="#start">Get started</a>
+              <a class="btn primary" href="#start">Set up Aictors</a>
               <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
           </div>
 
           <div class="script">
             <div class="page">
-              <p class="rev">checklists/checkout.json, run 4</p>
+              <p class="rev">CHECKOUT · RUN 4</p>
               <p class="slug">
                 <span class="n">1</span><span>INT. CHECKOUT, LOCALHOST:3000 - DAY</span>
               </p>
