@@ -6,7 +6,7 @@ argument-hint: "<checklist> [resume]"
 
 # Aictors Studio: run
 
-`/aictors:run <checklist> [resume]`, one of the Studio skills (`/aictors:setup`, `/aictors:run`, `/aictors:open` and `/aictors:doctor`). Local runs use the person's own Claude plan: this session is the actor, and the plugin's `local` MCP server (`npx aictors@0.1.1 mcp`) only drives a local Chrome, writes files and serves the viewer. Nothing else calls a model, and no account is needed. Say so before the first run in a session.
+`/aictors:run <checklist> [resume]`, one of the Studio skills (`/aictors:setup`, `/aictors:run`, `/aictors:open` and `/aictors:doctor`). Local runs use the person's own Claude plan: this session is the actor, and the plugin's `local` MCP server (`npx aictors@0.1.2 mcp`) only drives a local Chrome, writes files and serves the viewer. Nothing else calls a model, and no account is needed. Say so before the first run in a session.
 
 Where the `local` server's tools are missing, run `/aictors:doctor`. With no `.aictors/aictors.json`, offer `/aictors:setup` first. To fix a field `start_run` names, the file format is in the `setup` skill's [files.md](../setup/files.md) (`../setup/files.md` from this skill's folder).
 

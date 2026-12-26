@@ -1,5 +1,15 @@
 # aictors
 
+## 0.1.2
+
+### Patch Changes
+
+- [#12](https://github.com/turnout-labs/aictors/pull/12) [`d1ddf5d`](https://github.com/turnout-labs/aictors/commit/d1ddf5d2aa89e4ea21a6760e4c8a5d979d77229c) Thanks [@mrprkr](https://github.com/mrprkr)! - Show findings and scored checks together in run reports, align Studio and reports with the shared design kit, and explain how to recover when Chrome and Chromium both fail to launch.
+
+- [#10](https://github.com/turnout-labs/aictors/pull/10) [`9c3a40d`](https://github.com/turnout-labs/aictors/commit/9c3a40db3a6dff2351d30c5fa40de482d6d08cf6) Thanks [@mrprkr](https://github.com/mrprkr)! - Rewrite the wording in Studio, the viewer and the documentation for designers and design teams, in one voice: "your product" on "your computer", an actor that "plays" a role, and sentence case throughout. Studio and the viewer now show the Claude Code commands as they are typed, `/aictors:run <checklist>` and `/aictors:setup`.
+
+- [#17](https://github.com/turnout-labs/aictors/pull/17) [`cc3e70d`](https://github.com/turnout-labs/aictors/commit/cc3e70d4f2c88ddee895d496b778bee02b99241e) Thanks [@mrprkr](https://github.com/mrprkr)! - Studio's form fields use the shared design tokens: the same height and spacing as other controls, readable placeholder text, and the standard focus ring.
+
 ## 0.1.1
 
 ### Patch Changes
