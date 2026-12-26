@@ -312,6 +312,19 @@
       .btn:active {
         transform: translateY(1px);
       }
+      /* The GitHub action in the bar: the standard action size, not the hero's. */
+      .btn.gh {
+        gap: var(--space-2);
+        min-height: var(--control-md);
+        padding: 0 var(--space-4);
+        color: var(--foreground);
+        font-size: 0.9375rem;
+      }
+      .btn.gh svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+      }
 
       /* The script: one run written as a screenplay page and marked up in
          pencil, on the revision pages of earlier runs. */
