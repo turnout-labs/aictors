@@ -1,4 +1,4 @@
-# Aictors
+# <img src="https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/brand/aictors-icon-512.png" alt="" width="36" height="36"> Aictors
 
 [![CI](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml/badge.svg)](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml) [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](./LICENSE)
 
@@ -29,7 +29,7 @@ In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/a
 
 Both keep everything in the same `.aictors/` folder in your project, so a run your agent starts shows up in Studio, and every run is a file you can commit and share with your team.
 
-<img src="docs/images/how-it-fits.svg" alt="Diagram: your coding agent (npx aictors mcp) and Aictors Studio (npx aictors studio) both read and write the .aictors/ folder in your project, and both drive Chrome on your computer. In the agent, your agent plays the actor; in Studio, your model connection does.">
+<img src="https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/images/how-it-fits.svg" alt="Diagram: your coding agent (npx aictors mcp) and Aictors Studio (npx aictors studio) both read and write the .aictors/ folder in your project, and both drive Chrome on your computer. In the agent, your agent plays the actor; in Studio, your model connection does.">
 
 ## The loop
 
@@ -105,6 +105,8 @@ Node 22.18 or later, and Google Chrome (or Playwright's Chromium, from `npx play
 ## Contributing
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](./CONTRIBUTING.md), and report security problems privately as [SECURITY.md](./SECURITY.md) describes.
+
+For visual changes, see the [brand guide and design kit](docs/brand.md).
 
 ## Licence
 

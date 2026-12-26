@@ -25,4 +25,4 @@ export const lockupSvg = (): string =>
 
 /** The app icon, for a tab's favicon. */
 export const iconSvg = (): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${BRAND.ink}"/><g transform="translate(40 40) scale(0.6875)"><path fill-rule="evenodd" fill="${BRAND.revBlue}" d="${HEAD}"/><path fill="${BRAND.paper}" d="${SHOULDERS}"/></g></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${BRAND.ink}"/><g transform="translate(40 40) scale(0.6875)"><path fill="${BRAND.revBlue}" fill-rule="evenodd" d="${HEAD}"/><path fill="${BRAND.paper}" d="${SHOULDERS}"/></g></svg>`;
