@@ -1,6 +1,6 @@
 {
   "name": "aictors",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Aictors: user testing with AI personas. Actors work through your product in Chrome on your computer, in Aictors Studio on your own model connection or from your coding agent over MCP, and every run is kept as files in your project",
   "keywords": [
     "aictors",
