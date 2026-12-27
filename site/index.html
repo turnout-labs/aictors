@@ -513,6 +513,131 @@
         font-size: 0.9688rem;
       }
 
+      /* Diagram and worked example */
+      .fits {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-width: 880px;
+      }
+      .fits .box {
+        fill: var(--card);
+        stroke: var(--border);
+        stroke-width: 1.5;
+      }
+      .fits .hub {
+        fill: var(--accent);
+        stroke: var(--foreground);
+        stroke-width: 2;
+      }
+      .fits .h {
+        font: 600 17px var(--font-sans);
+        fill: var(--foreground);
+      }
+      .fits .p,
+      .fits .l {
+        font: 400 14px var(--font-sans);
+        fill: var(--muted-foreground);
+      }
+      .fits .l {
+        font-size: 12px;
+      }
+      .fits .m {
+        font: 400 13px var(--font-mono);
+        fill: var(--foreground);
+      }
+      .fits .hm {
+        font: 600 17px var(--font-mono);
+        fill: var(--foreground);
+      }
+      .fits .line {
+        stroke: var(--muted-foreground);
+        stroke-width: 1.5;
+        fill: none;
+      }
+      .fits .head {
+        fill: var(--muted-foreground);
+      }
+      .example {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 40px;
+        align-items: start;
+      }
+      .example > div {
+        min-width: 0;
+      }
+      .example h3 + p {
+        color: var(--muted-foreground);
+        margin: 0 0 18px;
+      }
+      .run-sheet header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+      .run-sheet h4 {
+        margin: 0;
+        font-size: 1.0625rem;
+        letter-spacing: -0.02em;
+      }
+      .run-sheet .meter {
+        margin-bottom: var(--space-4);
+      }
+      .run-sheet ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .run-sheet li {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-top: 1px dashed var(--border);
+        font-size: 0.9375rem;
+      }
+      .run-sheet li .stamp {
+        align-self: start;
+        min-width: 3.5rem;
+        text-align: center;
+      }
+      .run-sheet li.pass .stamp {
+        color: var(--success-ink);
+      }
+      .run-sheet li.fail .stamp {
+        color: var(--destructive);
+      }
+      .run-sheet li.info .stamp {
+        color: var(--muted-foreground);
+      }
+      .run-sheet li span + span {
+        color: var(--muted-foreground);
+        overflow-wrap: anywhere;
+      }
+      .run-sheet li b {
+        display: block;
+        color: var(--foreground);
+        font-weight: 650;
+      }
+      .install {
+        margin-top: var(--space-6);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3) var(--space-4);
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+      }
+      .install code {
+        padding: 6px 10px;
+        background: var(--muted);
+        border-radius: var(--radius-md);
+        color: var(--foreground);
+      }
+
       footer {
         border-top: 1px solid var(--border);
         padding: 28px 0 40px;
@@ -532,6 +657,7 @@
       @media (max-width: 900px) {
         .hero,
         .ways,
+        .example,
         dl.points {
           grid-template-columns: 1fr;
         }
@@ -596,7 +722,9 @@
         </a>
         <nav>
           <a class="hide-sm" href="#how">How it works</a>
+          <a class="hide-sm" href="#example">Example</a>
           <a class="hide-sm" href="#start">Set up Aictors</a>
+          <a class="hide-sm" href="https://www.npmjs.com/package/aictors">npm</a>
           <a class="btn gh" href="https://github.com/turnout-labs/aictors">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path
@@ -621,6 +749,10 @@
               <a class="btn primary" href="#start">Set up Aictors</a>
               <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
+            <p class="install">
+              <code>npx aictors studio</code>
+              <a href="https://www.npmjs.com/package/aictors">aictors on npm</a>
+            </p>
           </div>
 
           <div class="script">
@@ -693,6 +825,142 @@
               <span class="n" aria-hidden="true">3</span>
             </li>
           </ol>
+
+          <svg
+            class="fits"
+            viewBox="0 0 880 330"
+            role="img"
+            aria-labelledby="fits-t fits-d"
+            style="margin-top: 48px"
+          >
+            <title id="fits-t">How Aictors fits together</title>
+            <desc id="fits-d">
+              Your coding agent (through npx aictors mcp) and Aictors Studio (through npx aictors
+              studio) both read and write the same .aictors/ folder in your project, and both drive
+              Chrome on your computer.
+            </desc>
+            <defs>
+              <marker
+                id="fits-a"
+                viewBox="0 0 10 10"
+                refX="9"
+                refY="5"
+                markerWidth="8"
+                markerHeight="8"
+                orient="auto-start-reverse"
+              >
+                <path class="head" d="M0 0L10 5L0 10z" />
+              </marker>
+            </defs>
+            <rect class="box" x="20" y="30" width="250" height="120" rx="10" />
+            <text class="h" x="40" y="64">Your coding agent</text>
+            <text class="p" x="40" y="90">Claude Code, Codex or any</text>
+            <text class="p" x="40" y="109">MCP client</text>
+            <text class="m" x="40" y="134">npx aictors mcp</text>
+            <rect class="hub" x="315" y="30" width="250" height="120" rx="10" />
+            <text class="hm" x="335" y="64">.aictors/</text>
+            <text class="p" x="335" y="90">Actors, checklists and runs,</text>
+            <text class="p" x="335" y="109">with every screenshot</text>
+            <text class="m" x="335" y="134">files in your project</text>
+            <rect class="box" x="610" y="30" width="250" height="120" rx="10" />
+            <text class="h" x="630" y="64">Aictors Studio</text>
+            <text class="p" x="630" y="90">Setup, editing, live view</text>
+            <text class="p" x="630" y="109">and results</text>
+            <text class="m" x="630" y="134">npx aictors studio</text>
+            <path
+              class="line"
+              d="M274 90H311"
+              marker-start="url(#fits-a)"
+              marker-end="url(#fits-a)"
+            />
+            <path
+              class="line"
+              d="M569 90H606"
+              marker-start="url(#fits-a)"
+              marker-end="url(#fits-a)"
+            />
+            <text class="l" x="440" y="174" text-anchor="middle">
+              Both read and write the same files
+            </text>
+            <rect class="box" x="20" y="230" width="840" height="76" rx="10" />
+            <text class="h" x="440" y="264" text-anchor="middle">Chrome on your computer</text>
+            <text class="p" x="440" y="288" text-anchor="middle">
+              The actor works through your product, one fresh profile per run
+            </text>
+            <path class="line" d="M145 154V226" marker-end="url(#fits-a)" />
+            <path class="line" d="M735 154V226" marker-end="url(#fits-a)" />
+            <text class="l" x="155" y="208">your agent plays the actor</text>
+            <text class="l" x="725" y="208" text-anchor="end">your model plays the actor</text>
+          </svg>
+        </section>
+
+        <section id="example">
+          <h2>An example, start to finish</h2>
+          <p class="sub">
+            A checklist is a small file in <code>.aictors/checklists/</code>. Run it and the actor
+            brings back a result like the one on the right, with a screenshot behind every line.
+          </p>
+          <div class="example">
+            <div>
+              <h3>The checklist</h3>
+              <p>Maya buys the cheapest mug as a guest and stops at payment.</p>
+              <pre><span class="c">// .aictors/checklists/checkout.json</span>
+{
+  "name": "Checkout",
+  "actor": "first-time-shopper",
+  "url": "http://localhost:3000",
+  "instructions": "Buy the cheapest mug as a guest. Stop at the payment step.",
+  "checks": [
+    { "key": "guest-checkout",
+      "description": "Guest checkout needs no account",
+      "type": "pass_fail", "on_failure": "stop" },
+    { "key": "shipping-early",
+      "description": "Shipping cost is shown before payment",
+      "type": "pass_fail" },
+    { "key": "order-total",
+      "description": "Record the order total",
+      "type": "informational" }
+  ]
+}</pre>
+              <p class="install">
+                <code>npx aictors run checkout</code>
+              </p>
+            </div>
+            <div>
+              <h3>The result</h3>
+              <p>Each pass cites what was on the page. Each failure says what the actor saw.</p>
+              <div class="run-sheet" role="group" aria-label="Example run result">
+                <header>
+                  <h4>Checkout, run 4</h4>
+                  <span class="stamp lead" style="color: var(--destructive)">1 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 50%"></span>
+                  <span class="failed" style="width: 50%"></span>
+                </div>
+                <ul>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>Guest checkout needs no account</b>Cites the “Continue as guest”
+                      button.</span
+                    >
+                  </li>
+                  <li class="fail">
+                    <span class="stamp">Fail</span>
+                    <span
+                      ><b>Shipping cost is shown before payment</b>“Delivery £4.95” first appears on
+                      the payment step. Screenshot 3.</span
+                    >
+                  </li>
+                  <li class="info">
+                    <span class="stamp">Note</span>
+                    <span><b>Record the order total</b>£16.45 including delivery.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section id="start">
@@ -730,6 +998,11 @@ claude plugin install aictors@aictors
 npx -y aictors mcp</pre>
             </div>
           </div>
+          <p class="install">
+            <span>Published on npm as</span>
+            <a href="https://www.npmjs.com/package/aictors"><code>aictors</code></a>
+            <span>Node 22.18 or later and Google Chrome.</span>
+          </p>
         </section>
 
         <section>
