@@ -6,72 +6,57 @@
     <title>Aictors Studio</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style>
-      /* Aictors brand tokens (docs/brand.md). Navy ink on cool paper, the
-         script revision colours as tints, and verdicts in pencil colours.
-         This page loads nothing from the network, so every face is a system
-         stack; Courier is kept for script elements only. */
+      /* Aictors brand tokens (docs/brand.md). Graphite and aluminium, no
+         accent colour, square corners and one steel surface, shared with
+         Turnout Labs. Nothing may load a font, so every face falls back to
+         a system stack. */
       /* brand-tokens:start */
       :root {
         color-scheme: light dark;
 
-        /* 1. Brand */
-        --ink: #1d2340;
-        --ink-soft: #545b78;
-        --paper: #ffffff;
-        --desk: #f5f7fb;
-        --night: #12162b;
-        --rule: #dce1ec;
-        --rev-blue: #cfe0f5;
-        --rev-pink: #f7d3dd;
-        --rev-yellow: #f6eca8;
-        --rev-green: #d3ebc9;
-        --rev-gold: #efd38a;
-        --pass: #1f7a4d;
-        --fail: #c8322b;
-        --unsure: #946200;
-        --pencil: #2f5fd0;
+        /* 1. Brand: the metals of Turnout Labs. No accent colour. */
+        --graphite: #151615;
+        --steel: #4b504f;
+        --mist: #adb2b1;
+        --aluminium: #d5d8d7;
+        --white: #f4f5f4;
+        --fail: #b42318;
 
         /* 2. Semantic: what interfaces use. light-dark() picks by the element's
            color-scheme, so the OS setting, [data-theme] or a forced-dark panel
-           all switch every token at once. Dark is the desk at night. */
-        --background: light-dark(var(--desk), var(--night));
-        --foreground: light-dark(var(--ink), #e8ebf6);
-        --card: light-dark(var(--paper), #1a1f38);
-        --secondary: light-dark(#e8edf5, #23273d);
-        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
-        --muted: light-dark(#ecf0f7, #23273d);
-        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
-        --accent: light-dark(var(--rev-blue), #25334c);
-        --accent-foreground: light-dark(var(--ink), #e8ebf6);
-        --primary: light-dark(var(--ink), var(--rev-blue));
-        --primary-foreground: light-dark(#f9fafd, var(--ink));
-        --destructive: light-dark(var(--fail), #ef675a);
-        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
-        --input: light-dark(#8189a1, #828ba9);
-        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
-        --ring: light-dark(var(--pencil), #8fb0ff);
-        --success: light-dark(#2a8558, #5abb88);
-        --success-ink: light-dark(var(--pass), #68c894);
-        --warning: light-dark(#e1b75c, #eec469);
-        --warning-ink: light-dark(var(--unsure), #eec469);
-        --shadow-paper:
-          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
-          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
-        --shadow-card:
-          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
-          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
+           all switch every token at once. */
+        --background: light-dark(var(--white), var(--graphite));
+        --foreground: light-dark(var(--graphite), var(--white));
+        --panel: light-dark(var(--aluminium), var(--graphite));
+        --card: light-dark(#fcfcfc, #1d1f1e);
+        --secondary: light-dark(#e6e8e7, #262827);
+        --secondary-foreground: var(--foreground);
+        --muted: light-dark(#e6e8e7, #262827);
+        --muted-foreground: light-dark(var(--steel), var(--mist));
+        --accent: light-dark(#e0e3e2, #303332);
+        --accent-foreground: var(--foreground);
+        --primary: light-dark(var(--graphite), var(--white));
+        --primary-foreground: light-dark(var(--white), var(--graphite));
+        --primary-hover: light-dark(#363938, var(--aluminium));
+        --destructive: light-dark(var(--fail), #f2786f);
+        --border: light-dark(#cdd1d0, #363938);
+        --input: light-dark(#6c7271, #858b8a);
+        --ring: var(--foreground);
+        --success: var(--foreground);
+        --success-ink: var(--foreground);
+        --warning: light-dark(#8b918f, #858b8a);
+        --warning-ink: var(--muted-foreground);
 
         /* 3. Type */
-        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --font-display: var(--font-sans);
+        --font-sans:
+          'Funnel Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Funnel Display', var(--font-sans);
         --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-        --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --tracking-display: -0.035em;
-        --tracking-heading: -0.025em;
-        --tracking-stamp: 0.04em;
+        --tracking-display: -0.03em;
+        --tracking-heading: -0.02em;
+        --tracking-stamp: 0;
 
         --type-ui: 400 0.875rem/1.5 var(--font-sans);
-        --type-script: 0.9375rem/1.5 var(--font-script);
 
         /* Shared rhythm and controls */
         --space-1: 0.25rem;
@@ -84,12 +69,11 @@
         --control-md: 2.5rem;
         --control-lg: 2.875rem;
 
-        /* 3. Shape */
-        --radius-page: 4px;
-        --radius-stamp: 5px;
-        --radius-md: 6px;
-        --radius-lg: 10px;
-        --stamp-tilt: -3deg;
+        /* 3. Shape: square, cut from sheet. Only dots and spinners are round. */
+        --radius-page: 0;
+        --radius-stamp: 0;
+        --radius-md: 0;
+        --radius-lg: 0;
 
         /* 3. Motion: answers an action, never an entrance */
         --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
@@ -105,32 +89,28 @@
         display: inline-block;
         flex: none;
         vertical-align: middle;
-        font: 800 0.6875rem/1 var(--font-sans);
+        font: 500 0.8125rem/1 var(--font-sans);
         letter-spacing: var(--tracking-stamp);
-        text-transform: uppercase;
-        padding: 5px 7px 4px;
-        border: 2px solid currentColor;
+        padding: 5px 8px;
+        border: 1px solid currentColor;
         border-radius: var(--radius-stamp);
         background: var(--card);
       }
       .run-sheet {
         background: var(--card);
         border: 1px solid var(--border);
-        border-block-start: var(--space-1) solid var(--rev-blue);
         border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-card);
         padding: clamp(var(--space-4), 3vw, var(--space-6));
         font-variant-numeric: tabular-nums;
       }
       .run-sheet .stamp.lead {
-        font-size: 0.8125rem;
-        padding: 0.4rem 0.625rem;
-        transform: rotate(var(--stamp-tilt));
+        font-size: 0.9375rem;
+        padding: 0.4375rem 0.75rem;
       }
       .meter {
         display: flex;
-        height: var(--space-2);
-        border-radius: var(--radius-page);
+        height: var(--space-1);
+        gap: 2px;
         overflow: hidden;
         background: var(--muted);
       }
@@ -143,23 +123,24 @@
       .meter .error {
         background: var(--warning);
       }
-      .page .rev {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        font: 600 0.75rem/1.5 var(--font-mono);
-        color: var(--ink);
-        overflow-wrap: anywhere;
+      .stamp::first-letter {
+        text-transform: uppercase;
       }
-      .page .rev::before {
-        content: '';
-        flex: 1;
-        border-top: 1px solid currentColor;
-        opacity: 0.3;
+      /* A failed verdict is solid, so it is found without relying on red. */
+      .stamp.failed,
+      .stamp.fail {
+        background: var(--destructive);
+        border-color: var(--destructive);
+        color: var(--card);
       }
-      .page .stamp {
-        transform: rotate(var(--stamp-tilt));
-        background: var(--paper);
+      /* The one texture: folded steel, cropped to its box and never stretched. */
+      .steel {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
       .btn.primary {
         background: var(--primary);
@@ -175,7 +156,13 @@
           transform: none !important;
         }
       }
-      /* Printed reports stay on paper. */
+      /* Texture is decoration: drop it when someone asks for more contrast. */
+      @media (prefers-contrast: more) {
+        .steel {
+          display: none;
+        }
+      }
+      /* Printed reports stay light. */
       @media print {
         :root {
           color-scheme: light;
@@ -289,8 +276,18 @@
         }
       }
       .bar {
+        position: relative;
         border-bottom: 1px solid var(--border);
-        background: var(--background);
+        background: var(--panel);
+      }
+      /* Steel along the bar, under the words, which stay on its shallow side. */
+      .bar .steel {
+        inset-inline-start: auto;
+        width: min(45%, 44rem);
+        background: url('/steel.svg') right bottom / cover no-repeat;
+      }
+      .bar .container {
+        position: relative;
       }
       .bar .container {
         display: flex;
@@ -304,13 +301,13 @@
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
-        font-weight: 600;
+        font-weight: 500;
         letter-spacing: -0.012em;
         white-space: nowrap;
       }
-      /* The lockup takes the text colour: ink in light, paper in dark. */
+      /* The lockup takes the text colour: graphite in light, white in dark. */
       .product .lockup {
-        height: 1.75rem;
+        height: 1.375rem;
       }
       .bar nav {
         display: flex;
@@ -330,7 +327,7 @@
       }
       .bar nav a[aria-current='page'] {
         color: var(--foreground);
-        background: var(--accent);
+        box-shadow: inset 0 -1px currentColor;
       }
       main {
         flex: 1;
@@ -416,7 +413,7 @@
       .page-title {
         font-family: var(--font-display);
         font-size: 1.875rem;
-        font-weight: 800;
+        font-weight: 400;
         letter-spacing: var(--tracking-display);
         line-height: 1.1;
         overflow-wrap: anywhere;
@@ -464,7 +461,7 @@
         gap: 0.25rem;
         padding: 0.125rem 0.625rem;
         border: 1px solid var(--border);
-        border-radius: 9999px;
+        border-radius: 0;
         font-size: 0.6875rem;
         color: var(--muted-foreground);
         text-decoration: none;
@@ -504,7 +501,7 @@
         gap: 0.25rem;
         padding: 0.125rem 0.625rem;
         border: 1px solid transparent;
-        border-radius: 9999px;
+        border-radius: 0;
         font-size: 0.6875rem;
         font-weight: 500;
         line-height: 1.4;
@@ -587,7 +584,7 @@
         padding: 0 0.75rem;
         border: 1px solid transparent;
         border-radius: var(--radius-md);
-        font: 600 0.8125rem/1 var(--font-sans);
+        font: 500 0.8125rem/1 var(--font-sans);
         letter-spacing: -0.003em;
         text-decoration: none;
         white-space: nowrap;
@@ -778,7 +775,7 @@
           padding-block: 0;
           border-bottom: 1px solid var(--border);
           font-size: 0.6875rem;
-          font-weight: 600;
+          font-weight: 500;
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--muted-foreground);
@@ -920,7 +917,7 @@
       .figure {
         margin-top: 0.25rem;
         font-family: var(--font-display);
-        font-weight: 750;
+        font-weight: 400;
         font-size: 2.25rem;
         line-height: 1;
         letter-spacing: var(--tracking-heading);
@@ -1052,7 +1049,7 @@
       .progress {
         height: 2px;
         overflow: hidden;
-        border-radius: 9999px;
+        border-radius: 0;
         background: var(--muted);
       }
       .progress > span {
@@ -1429,7 +1426,7 @@
         justify-content: center;
         margin: 0 auto 1.25rem;
         border: 1px solid var(--border);
-        border-radius: 9999px;
+        border-radius: 0;
         background: color-mix(in oklch, var(--muted) 60%, transparent);
         color: var(--muted-foreground);
       }
@@ -1439,7 +1436,7 @@
       }
       .empty h2 {
         font-family: var(--font-display);
-        font-weight: 750;
+        font-weight: 400;
         font-size: 1.125rem;
         letter-spacing: -0.035em;
         line-height: 1.1;
@@ -1497,11 +1494,11 @@
         }
         60% {
           opacity: 1;
-          transform: rotate(var(--stamp-tilt)) scale(0.97);
+          transform: scale(0.97);
         }
         100% {
           opacity: 1;
-          transform: rotate(var(--stamp-tilt)) scale(1);
+          transform: scale(1);
         }
       }
       @keyframes sd-chase {
@@ -1543,6 +1540,7 @@
   </head>
   <body>
     <header class="bar">
+      <div class="steel" aria-hidden="true"></div>
       <div class="container">
         <span class="product"><!--lockup--><span>Studio</span></span>
         <nav aria-label="Viewer">

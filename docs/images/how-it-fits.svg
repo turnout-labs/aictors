@@ -2,25 +2,25 @@
   <title id="t">How Aictors Studio fits together</title>
   <desc id="d">Your coding agent (through npx aictors mcp) and Aictors Studio (through npx aictors studio) both read and write the same .aictors/ folder in your project, and both drive Chrome on your computer.</desc>
   <style>
-    .bg { fill: #F5F7FB; }
-    .box { fill: #FFFFFF; stroke: #DCE1EC; stroke-width: 1.5; }
-    .hub { fill: #CFE0F5; stroke: #1D2340; stroke-width: 2; }
-    .h { font: 600 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #1D2340; }
-    .p { font: 400 14px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
-    .m { font: 400 13px ui-monospace, 'SF Mono', Menlo, monospace; fill: #1D2340; }
-    .hm { font: 600 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #1D2340; }
-    .l { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
-    .line { stroke: #545B78; stroke-width: 1.5; fill: none; }
-    .head { fill: #545B78; }
+    .bg { fill: #F4F5F4; }
+    .box { fill: #FCFCFC; stroke: #CDD1D0; stroke-width: 1.5; }
+    .hub { fill: #D5D8D7; stroke: #151615; stroke-width: 2; }
+    .h { font: 500 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #151615; }
+    .p { font: 400 14px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #4B504F; }
+    .m { font: 400 13px ui-monospace, 'SF Mono', Menlo, monospace; fill: #151615; }
+    .hm { font: 500 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #151615; }
+    .l { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #4B504F; }
+    .line { stroke: #4B504F; stroke-width: 1.5; fill: none; }
+    .head { fill: #4B504F; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #12162B; }
-      .box { fill: #1D2340; stroke: rgb(235 239 242 / .13); }
-      .hub { fill: #1D2340; stroke: #8FB0FF; }
-      .h, .m { fill: #E8EBF6; }
-      .p, .l { fill: #A3AAC4; }
-      .hm { fill: #8FB0FF; }
-      .line { stroke: #A3AAC4; }
-      .head { fill: #A3AAC4; }
+      .bg { fill: #151615; }
+      .box { fill: #1D1F1E; stroke: #363938; }
+      .hub { fill: #363938; stroke: #F4F5F4; }
+      .h, .m { fill: #F4F5F4; }
+      .p, .l { fill: #ADB2B1; }
+      .hm { fill: #F4F5F4; }
+      .line { stroke: #ADB2B1; }
+      .head { fill: #ADB2B1; }
     }
   </style>
   <defs>
@@ -28,21 +28,21 @@
       <path class="head" d="M0 0L10 5L0 10z"/>
     </marker>
   </defs>
-  <rect class="bg" width="880" height="330" rx="12"/>
+  <rect class="bg" width="880" height="330"/>
 
-  <rect class="box" x="20" y="30" width="250" height="120" rx="10"/>
+  <rect class="box" x="20" y="30" width="250" height="120"/>
   <text class="h" x="40" y="64">Your coding agent</text>
   <text class="p" x="40" y="90">Claude Code, Codex or any</text>
   <text class="p" x="40" y="109">MCP client</text>
   <text class="m" x="40" y="134">npx aictors mcp</text>
 
-  <rect class="hub" x="315" y="30" width="250" height="120" rx="10"/>
+  <rect class="hub" x="315" y="30" width="250" height="120"/>
   <text class="hm" x="335" y="64">.aictors/</text>
   <text class="p" x="335" y="90">Actors, checklists and runs,</text>
   <text class="p" x="335" y="109">with every screenshot</text>
   <text class="m" x="335" y="134">files in your project</text>
 
-  <rect class="box" x="610" y="30" width="250" height="120" rx="10"/>
+  <rect class="box" x="610" y="30" width="250" height="120"/>
   <text class="h" x="630" y="64">Aictors Studio</text>
   <text class="p" x="630" y="90">Setup, editing, live view</text>
   <text class="p" x="630" y="109">and results</text>
@@ -52,7 +52,7 @@
   <path class="line" d="M569 90H606" marker-start="url(#a)" marker-end="url(#a)"/>
   <text class="l" x="440" y="174" text-anchor="middle">Both read and write the same files</text>
 
-  <rect class="box" x="20" y="230" width="840" height="76" rx="10"/>
+  <rect class="box" x="20" y="230" width="840" height="76"/>
   <text class="h" x="440" y="264" text-anchor="middle">Chrome on your computer</text>
   <text class="p" x="440" y="288" text-anchor="middle">The actor works through your product, one fresh profile per run</text>
 
