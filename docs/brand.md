@@ -29,22 +29,23 @@ Spend the boldness on the script page. Everything around it stays plain: one san
 
 ## Marks
 
-The glyph is a persona, a head over shoulders, with a check mark in place of a face: an AI user who brings back a verdict.
+The glyph is the word "Ai", with the i drawn as a profile icon: its dot is a head and its stem is a pair of shoulders. It says both halves of the product at once, AI and the persona it plays. In the lockup the glyph is the start of the name, and "ctors" completes it.
 
-| File                                                                | Use                                                                                        |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `docs/brand/aictors-icon.svg`, `site/favicon.svg`                   | App icon and favicon: the glyph on a navy tile, head in revision blue, shoulders in white. |
-| `docs/brand/aictors-icon-512.png`, `plugin/.claude-plugin/icon.png` | The icon as a 512px PNG, for the plugin and anywhere SVG is not accepted.                  |
-| `docs/brand/aictors-glyph-ink.svg`, `-paper.svg`                    | The glyph alone in one colour: ink on light grounds, white on dark.                        |
-| `docs/brand/aictors-lockup-ink.svg`, `-paper.svg`                   | Glyph and wordmark. The wordmark is `aictors`, lowercase, heavy, tightly set.              |
+| File                                                                | Use                                                                                   |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `docs/brand/aictors-icon.svg`, `site/favicon.svg`                   | App icon and favicon: the glyph on a navy tile, A in white, persona in revision blue. |
+| `docs/brand/aictors-icon-512.png`, `plugin/.claude-plugin/icon.png` | The icon as a 512px PNG, for the plugin and anywhere SVG is not accepted.             |
+| `docs/brand/aictors-glyph-ink.svg`, `-paper.svg`                    | The glyph alone in one colour: ink on light grounds, white on dark.                   |
+| `docs/brand/aictors-lockup-ink.svg`, `-paper.svg`                   | The full name, Aictors: the glyph followed by "ctors", outlined from Inter ExtraBold. |
 
 Rules:
 
 - Do not redraw the glyph, change its proportions, outline it, add effects or put it in another shape.
+- The lockup already contains the glyph. Do not set the glyph beside the lockup, or the full name directly after the bare glyph.
 - One colour per lockup. The two-colour treatment belongs to the icon only.
 - Keep clear space around a mark of at least half the glyph's height.
 - The minimum size is 16px for the icon and 20px high for the lockup.
-- In running text the name is **Aictors**, capitalised. The lowercase `aictors` is the wordmark and the package and command name.
+- In running text the name is **Aictors**, capitalised. The lowercase `aictors` is the package and command name.
 
 ## Colour
 
@@ -56,7 +57,7 @@ Rules:
 | Desk               | `#F5F7FB` | Page background in light mode.                                |
 | Rule               | `#DCE1EC` | Borders and dividers.                                         |
 | Night              | `#12162B` | Page background in dark mode, the desk at night.              |
-| Revision blue      | `#CFE0F5` | The current run, the icon's head, the main tint.              |
+| Revision blue      | `#CFE0F5` | The current run, the icon's persona, the main tint.           |
 | Revision pink      | `#F7D3DD` | Tint.                                                         |
 | Revision yellow    | `#F6ECA8` | Tint.                                                         |
 | Revision green     | `#D3EBC9` | Tint.                                                         |

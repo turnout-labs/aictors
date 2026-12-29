@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { iconSvg } from '../src/brand.ts';
+import { iconSvg, lockupSvg } from '../src/brand.ts';
 
 test('the site and plugin ship the same marks as Studio and the kit', () => {
   for (const path of ['docs/brand/aictors-icon.svg', 'site/favicon.svg']) {
@@ -12,6 +12,20 @@ test('the site and plugin ship the same marks as Studio and the kit', () => {
     readFileSync('plugin/.claude-plugin/icon.png'),
     readFileSync('docs/brand/aictors-icon-512.png')
   );
+});
+
+test('the site and kit draw the same lockup as Studio', () => {
+  const paths = [...lockupSvg().matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(paths.length, 2);
+  for (const path of [
+    'docs/brand/aictors-lockup-ink.svg',
+    'docs/brand/aictors-lockup-paper.svg',
+    'docs/brand/kit.html',
+    'site/index.html',
+  ]) {
+    const text = readFileSync(path, 'utf8');
+    for (const d of paths) assert.ok(text.includes(`d="${d}"`), path);
+  }
 });
 
 test('script evidence and verdict text have at least 4.5:1 contrast', () => {
