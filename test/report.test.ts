@@ -89,7 +89,10 @@ test('buildReport: findings first by severity, pictures inlined, run text escape
 
 test('buildReport: carries the Aictors lockup and favicon, loading nothing', async () => {
   const html = await buildReport({ run, activity, readImage: async () => null });
-  assert.match(html, /<header><svg class="lockup"[^>]*aria-label="Aictors"/);
+  assert.match(
+    html,
+    /<header><svg [^>]*class="steel"[\s\S]*?<\/svg><svg class="lockup"[^>]*aria-label="Aictors"/
+  );
   assert.match(html, /<link rel="icon" href="data:image\/svg\+xml,/);
   assert.doesNotMatch(html, /url\((?!#)|@import|@font-face/);
 });

@@ -6,72 +6,70 @@
     <title>Aictors design kit</title>
     <meta
       name="claude:search"
-      content="The Aictors design kit: brand colours, revision tints, verdict colours, type, shape, motion and the components used on the website, in Aictors Studio and in marketing. Each part is shown on the light desk and the dark desk, with the token names to use. A design system reference and component library, like a brand book or style guide."
+      content="The Aictors design kit: colours, type, steel, shape, motion and the components used on the website, in Aictors Studio and in marketing. Each part is shown on the light desk and the dark desk, with the token names to use. A design system reference and component library, like a brand book or style guide."
     />
     <style>
+      @font-face {
+        font-family: 'Funnel Display';
+        src: url('../../site/fonts/funnel-display.woff2') format('woff2');
+        font-weight: 300 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Funnel Sans';
+        src: url('../../site/fonts/funnel-sans.woff2') format('woff2');
+        font-weight: 300 800;
+        font-display: swap;
+      }
+
       /* Tokens: a copy of docs/brand/tokens.css, kept by `pnpm brand:sync`. */
       /* brand-tokens:start */
       :root {
         color-scheme: light dark;
 
-        /* 1. Brand */
-        --ink: #1d2340;
-        --ink-soft: #545b78;
-        --paper: #ffffff;
-        --desk: #f5f7fb;
-        --night: #12162b;
-        --rule: #dce1ec;
-        --rev-blue: #cfe0f5;
-        --rev-pink: #f7d3dd;
-        --rev-yellow: #f6eca8;
-        --rev-green: #d3ebc9;
-        --rev-gold: #efd38a;
-        --pass: #1f7a4d;
-        --fail: #c8322b;
-        --unsure: #946200;
-        --pencil: #2f5fd0;
+        /* 1. Brand: the metals of Turnout Labs. No accent colour. */
+        --graphite: #151615;
+        --steel: #4b504f;
+        --mist: #adb2b1;
+        --aluminium: #d5d8d7;
+        --white: #f4f5f4;
+        --fail: #b42318;
 
         /* 2. Semantic: what interfaces use. light-dark() picks by the element's
            color-scheme, so the OS setting, [data-theme] or a forced-dark panel
-           all switch every token at once. Dark is the desk at night. */
-        --background: light-dark(var(--desk), var(--night));
-        --foreground: light-dark(var(--ink), #e8ebf6);
-        --card: light-dark(var(--paper), #1a1f38);
-        --secondary: light-dark(#e8edf5, #23273d);
-        --secondary-foreground: light-dark(var(--ink), #e8ebf6);
-        --muted: light-dark(#ecf0f7, #23273d);
-        --muted-foreground: light-dark(var(--ink-soft), #a3aac4);
-        --accent: light-dark(var(--rev-blue), #25334c);
-        --accent-foreground: light-dark(var(--ink), #e8ebf6);
-        --primary: light-dark(var(--ink), var(--rev-blue));
-        --primary-foreground: light-dark(#f9fafd, var(--ink));
-        --destructive: light-dark(var(--fail), #ef675a);
-        --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
-        --input: light-dark(#8189a1, #828ba9);
-        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
-        --ring: light-dark(var(--pencil), #8fb0ff);
-        --success: light-dark(#2a8558, #5abb88);
-        --success-ink: light-dark(var(--pass), #68c894);
-        --warning: light-dark(#e1b75c, #eec469);
-        --warning-ink: light-dark(var(--unsure), #eec469);
-        --shadow-paper:
-          0 1px 2px light-dark(rgb(29 35 64 / 0.16), rgb(0 0 0 / 0.4)),
-          0 18px 40px -18px light-dark(rgb(29 35 64 / 0.45), rgb(0 0 0 / 0.7));
-        --shadow-card:
-          0 1px 2px light-dark(rgb(29 35 64 / 0.06), rgb(0 0 0 / 0.3)),
-          0 4px 12px -6px light-dark(rgb(29 35 64 / 0.12), rgb(0 0 0 / 0.3));
+           all switch every token at once. */
+        --background: light-dark(var(--white), var(--graphite));
+        --foreground: light-dark(var(--graphite), var(--white));
+        --panel: light-dark(var(--aluminium), var(--graphite));
+        --card: light-dark(#fcfcfc, #1d1f1e);
+        --secondary: light-dark(#e6e8e7, #262827);
+        --secondary-foreground: var(--foreground);
+        --muted: light-dark(#e6e8e7, #262827);
+        --muted-foreground: light-dark(var(--steel), var(--mist));
+        --accent: light-dark(#e0e3e2, #303332);
+        --accent-foreground: var(--foreground);
+        --primary: light-dark(var(--graphite), var(--white));
+        --primary-foreground: light-dark(var(--white), var(--graphite));
+        --primary-hover: light-dark(#363938, var(--aluminium));
+        --destructive: light-dark(var(--fail), #f2786f);
+        --border: light-dark(#cdd1d0, #363938);
+        --input: light-dark(#6c7271, #858b8a);
+        --ring: var(--foreground);
+        --success: var(--foreground);
+        --success-ink: var(--foreground);
+        --warning: light-dark(#8b918f, #858b8a);
+        --warning-ink: var(--muted-foreground);
 
         /* 3. Type */
-        --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-        --font-display: var(--font-sans);
+        --font-sans:
+          'Funnel Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Funnel Display', var(--font-sans);
         --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-        --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --tracking-display: -0.035em;
-        --tracking-heading: -0.025em;
-        --tracking-stamp: 0.04em;
+        --tracking-display: -0.03em;
+        --tracking-heading: -0.02em;
+        --tracking-stamp: 0;
 
         --type-ui: 400 0.875rem/1.5 var(--font-sans);
-        --type-script: 0.9375rem/1.5 var(--font-script);
 
         /* Shared rhythm and controls */
         --space-1: 0.25rem;
@@ -84,12 +82,11 @@
         --control-md: 2.5rem;
         --control-lg: 2.875rem;
 
-        /* 3. Shape */
-        --radius-page: 4px;
-        --radius-stamp: 5px;
-        --radius-md: 6px;
-        --radius-lg: 10px;
-        --stamp-tilt: -3deg;
+        /* 3. Shape: square, cut from sheet. Only dots and spinners are round. */
+        --radius-page: 0;
+        --radius-stamp: 0;
+        --radius-md: 0;
+        --radius-lg: 0;
 
         /* 3. Motion: answers an action, never an entrance */
         --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
@@ -105,32 +102,28 @@
         display: inline-block;
         flex: none;
         vertical-align: middle;
-        font: 800 0.6875rem/1 var(--font-sans);
+        font: 500 0.8125rem/1 var(--font-sans);
         letter-spacing: var(--tracking-stamp);
-        text-transform: uppercase;
-        padding: 5px 7px 4px;
-        border: 2px solid currentColor;
+        padding: 5px 8px;
+        border: 1px solid currentColor;
         border-radius: var(--radius-stamp);
         background: var(--card);
       }
       .run-sheet {
         background: var(--card);
         border: 1px solid var(--border);
-        border-block-start: var(--space-1) solid var(--rev-blue);
         border-radius: var(--radius-lg);
-        box-shadow: var(--shadow-card);
         padding: clamp(var(--space-4), 3vw, var(--space-6));
         font-variant-numeric: tabular-nums;
       }
       .run-sheet .stamp.lead {
-        font-size: 0.8125rem;
-        padding: 0.4rem 0.625rem;
-        transform: rotate(var(--stamp-tilt));
+        font-size: 0.9375rem;
+        padding: 0.4375rem 0.75rem;
       }
       .meter {
         display: flex;
-        height: var(--space-2);
-        border-radius: var(--radius-page);
+        height: var(--space-1);
+        gap: 2px;
         overflow: hidden;
         background: var(--muted);
       }
@@ -143,23 +136,24 @@
       .meter .error {
         background: var(--warning);
       }
-      .page .rev {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        font: 600 0.75rem/1.5 var(--font-mono);
-        color: var(--ink);
-        overflow-wrap: anywhere;
+      .stamp::first-letter {
+        text-transform: uppercase;
       }
-      .page .rev::before {
-        content: '';
-        flex: 1;
-        border-top: 1px solid currentColor;
-        opacity: 0.3;
+      /* A failed verdict is solid, so it is found without relying on red. */
+      .stamp.failed,
+      .stamp.fail {
+        background: var(--destructive);
+        border-color: var(--destructive);
+        color: var(--card);
       }
-      .page .stamp {
-        transform: rotate(var(--stamp-tilt));
-        background: var(--paper);
+      /* The one texture: folded steel, cropped to its box and never stretched. */
+      .steel {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
       }
       .btn.primary {
         background: var(--primary);
@@ -175,7 +169,13 @@
           transform: none !important;
         }
       }
-      /* Printed reports stay on paper. */
+      /* Texture is decoration: drop it when someone asks for more contrast. */
+      @media (prefers-contrast: more) {
+        .steel {
+          display: none;
+        }
+      }
+      /* Printed reports stay light. */
       @media print {
         :root {
           color-scheme: light;
@@ -222,9 +222,10 @@
       h1,
       h2,
       h3 {
+        font-family: var(--font-display);
         margin: 0;
         text-wrap: balance;
-        font-weight: 800;
+        font-weight: 400;
       }
       h1 {
         font-size: clamp(2.5rem, 6vw, 4rem);
@@ -234,12 +235,12 @@
       h2 {
         font-size: clamp(1.75rem, 3.2vw, 2.25rem);
         line-height: 1.1;
-        letter-spacing: -0.035em;
+        letter-spacing: var(--tracking-display);
         margin-bottom: 8px;
       }
       h3 {
-        font-size: 1rem;
-        font-weight: 650;
+        font-size: 1.375rem;
+        font-weight: 500;
         letter-spacing: var(--tracking-heading);
         margin-bottom: 12px;
       }
@@ -360,7 +361,7 @@
       }
       .swatch b {
         display: block;
-        font-weight: 650;
+        font-weight: 500;
       }
       .swatch code {
         color: var(--muted-foreground);
@@ -407,7 +408,7 @@
       .spec .meta b {
         display: block;
         color: var(--foreground);
-        font-weight: 650;
+        font-weight: 500;
       }
       @media (max-width: 640px) {
         .spec {
@@ -415,15 +416,15 @@
         }
       }
       .t-display {
-        font: 800 clamp(2.25rem, 5vw, 3.5rem) / 1 var(--font-display);
+        font: 400 clamp(2.25rem, 5vw, 3.5rem) / 1 var(--font-display);
         letter-spacing: var(--tracking-display);
       }
       .t-h2 {
-        font: 800 2rem/1.1 var(--font-display);
-        letter-spacing: -0.035em;
+        font: 400 2rem/1.1 var(--font-display);
+        letter-spacing: var(--tracking-display);
       }
       .t-h3 {
-        font: 650 1.125rem/1.3 var(--font-sans);
+        font: 500 1.125rem/1.3 var(--font-sans);
         letter-spacing: var(--tracking-heading);
       }
       .t-body {
@@ -432,10 +433,6 @@
       }
       .t-ui {
         font: var(--type-ui);
-      }
-      .t-script {
-        font: 700 15px/1.5 var(--font-script);
-        text-transform: uppercase;
       }
       .t-code {
         font: 13px/1.5 var(--font-mono);
@@ -454,7 +451,7 @@
         border: 1px solid var(--input);
         background: var(--card);
         color: var(--foreground);
-        font: 600 14px var(--font-sans);
+        font: 500 14px var(--font-sans);
         cursor: pointer;
         transition: transform var(--duration-press) var(--ease-snap);
       }
@@ -501,7 +498,7 @@
         display: grid;
         gap: 6px;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 500;
       }
       input,
       select,
@@ -542,22 +539,21 @@
         align-items: center;
         gap: 8px;
         padding: 4px 12px 4px 4px;
-        border-radius: 999px;
+        border-radius: 0;
         background: var(--card);
         border: 1px solid var(--border);
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 500;
       }
       .actor i {
         width: 26px;
         height: 26px;
-        border-radius: 50%;
         background: var(--c);
         display: grid;
         place-items: center;
-        font: 700 11px var(--font-sans);
+        font: 400 11px var(--font-sans);
         font-style: normal;
-        color: var(--ink);
+        color: var(--graphite);
       }
 
       .card {
@@ -584,7 +580,7 @@
         padding-top: 4px;
       }
       .check b {
-        font-weight: 650;
+        font-weight: 500;
       }
       .check .ev {
         grid-column: 2;
@@ -599,7 +595,7 @@
         margin-bottom: 8px;
       }
       .runhead b {
-        font-weight: 650;
+        font-weight: 500;
       }
       .meter {
         margin: var(--space-3) 0;
@@ -629,7 +625,7 @@
       }
       .appbar b {
         white-space: nowrap;
-        font-weight: 650;
+        font-weight: 500;
         letter-spacing: -0.012em;
       }
       .appbar a {
@@ -638,7 +634,7 @@
       }
       .appbar a[aria-current] {
         color: var(--foreground);
-        font-weight: 600;
+        font-weight: 500;
         background: var(--accent);
         padding: var(--space-1) var(--space-2);
         border-radius: var(--radius-md);
@@ -696,81 +692,68 @@
         .check .ev {
           grid-column: 1;
         }
-        .script .page {
-          padding: 22px 18px;
-        }
-        .script .page .note,
-        .script .page .line {
-          margin-inline: 0;
-        }
       }
 
-      /* The script page: the one bold thing. Always paper-coloured. */
-      .script {
+      /* Steel: once a page, from edge to edge. */
+      .hero {
         position: relative;
-        margin: 18px 18px 0 0;
+        isolation: isolate;
+        padding-block: 72px;
       }
-      .script::before,
-      .script::after {
+      .hero + section {
+        border-top: 0;
+      }
+      .hero::before {
         content: '';
         position: absolute;
-        inset: 0;
-        border-radius: var(--radius-page);
-        box-shadow: 0 1px 2px rgb(29 35 64 / 0.12);
+        z-index: -1;
+        inset: 0 calc(50% - 50vw);
+        background:
+          linear-gradient(90deg, var(--panel) 12%, transparent 62%),
+          url('aictors-steel.svg') left bottom / cover no-repeat;
+        border-block: 1px solid var(--border);
       }
-      .script::before {
-        background: var(--rev-pink);
-        transform: translate(18px, -18px) rotate(2.2deg);
+
+      /* One run, as the actor saw it, on the steel. */
+      .record {
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
       }
-      .script::after {
-        background: var(--rev-yellow);
-        transform: translate(9px, -9px) rotate(1deg);
-      }
-      .page {
-        color-scheme: light;
-        position: relative;
-        z-index: 1;
-        background: var(--rev-blue);
-        color: var(--ink);
-        border-radius: var(--radius-page);
-        padding: 28px 32px 30px 46px;
-        font: var(--type-script);
-        box-shadow: var(--shadow-paper);
-      }
-      .page p {
-        margin: 0 0 14px;
-      }
-      .page .slug {
-        font-weight: 700;
-      }
-      .page .cue {
-        margin: 0 0 0 38%;
-        font-weight: 700;
-      }
-      .page .line {
-        margin: 0 12% 14px 22%;
-      }
-      .page .note {
-        color: var(--ink);
+      .record header {
         display: flex;
-        gap: 10px;
         align-items: baseline;
-        margin: -4px 0 16px 22%;
-        font: 600 14px/1.45 var(--font-sans);
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding-bottom: var(--space-4);
+        border-bottom: 1px solid var(--border);
       }
-      .page .note.pass .stamp {
-        color: var(--pass);
+      .record h2 {
+        font-size: 1.625rem;
+        margin: 0;
+        letter-spacing: var(--tracking-heading);
       }
-      .page .note.fail .stamp {
-        color: var(--fail);
+      .record header span,
+      .record .who {
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
       }
-      .ring {
-        background: linear-gradient(
-          transparent 74%,
-          color-mix(in srgb, var(--fail) 28%, transparent) 74%
-        );
-        box-decoration-break: clone;
-        -webkit-box-decoration-break: clone;
+      .record p {
+        margin: var(--space-4) 0 0;
+      }
+      .record blockquote {
+        margin: var(--space-6) 0 0;
+        font: 400 1.25rem/1.4 var(--font-display);
+        letter-spacing: -0.01em;
+      }
+      .record .note {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: var(--space-3);
+        align-items: start;
+        margin-top: var(--space-3);
+        font-size: 0.9375rem;
+        line-height: 1.5;
       }
 
       /* Marketing */
@@ -779,7 +762,7 @@
         aspect-ratio: 1200 / 630;
         border-radius: var(--radius-lg);
         overflow: hidden;
-        background: var(--ink);
+        background: var(--graphite);
         color: #fff;
         position: relative;
       }
@@ -796,9 +779,9 @@
         display: flex;
         align-items: center;
         gap: 1.4cqw;
-        font: 800 3cqw/1 var(--font-sans);
-        letter-spacing: -0.04em;
-        color: var(--rev-blue);
+        font: 400 3cqw/1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        color: var(--white);
         margin-bottom: 4cqw;
       }
       .social .mark svg {
@@ -806,36 +789,32 @@
         height: 4cqw;
       }
       .social h3 {
-        font: 800 6cqw/1 var(--font-display);
+        font: 400 6cqw/1 var(--font-display);
         letter-spacing: var(--tracking-display);
         margin: 0 0 2.4cqw;
         color: #fff;
       }
       .social p {
         font-size: 2cqw;
-        color: #a3aac4;
+        color: var(--mist);
         margin: 0;
       }
       .social .sheet {
         color-scheme: light;
-        background: var(--rev-blue);
-        color: var(--ink);
-        border-radius: 0.4cqw;
+        background: var(--white);
+        color: var(--graphite);
         padding: 3cqw 3cqw 3cqw 4cqw;
-        font: 1.55cqw/1.5 var(--font-script);
-        transform: rotate(1.5deg);
-        box-shadow: 0 2cqw 4cqw -2cqw rgb(0 0 0 / 0.6);
+        font: 1.55cqw/1.5 var(--font-sans);
         display: grid;
         gap: 1.4cqw;
       }
       .social .sheet b {
-        font-weight: 700;
+        font-weight: 400;
       }
       .social .sheet .stamp {
         font-size: 1.2cqw;
-        padding: 0.6cqw 0.8cqw 0.5cqw;
-        border-width: 0.22cqw;
-        background: var(--paper);
+        padding: 0.55cqw 0.8cqw;
+        border-width: 0.1cqw;
         margin-right: 1cqw;
       }
       .tile {
@@ -846,46 +825,46 @@
         align-content: space-between;
         gap: 24px;
         background: var(--c);
-        color: var(--ink);
+        color: var(--on, var(--graphite));
       }
       .tile h3 {
         font-size: 1.5rem;
-        font-weight: 800;
+        font-weight: 400;
         letter-spacing: -0.03em;
         line-height: 1.1;
         margin: 0;
       }
       .tile p {
         margin: 0;
-        color: var(--ink-soft);
+        color: inherit;
       }
       .tile .n {
-        font: 700 14px var(--font-script);
+        font: 400 14px var(--font-sans);
       }
       .slide {
         container-type: inline-size;
         aspect-ratio: 16 / 9;
         border-radius: var(--radius-lg);
-        background: var(--desk);
-        color: var(--ink);
-        border: 1px solid var(--rule);
-        padding: 6cqw;
+        background: var(--white);
+        color: var(--graphite);
+        border: 1px solid #cdd1d0;
+        padding: 6%;
         display: grid;
         align-content: space-between;
       }
       .slide .n {
-        font: 700 1.8cqw var(--font-script);
-        color: var(--ink-soft);
+        font: 400 4cqw var(--font-sans);
+        color: var(--steel);
       }
       .slide h3 {
-        font: 800 6cqw/1 var(--font-display);
+        font: 400 8cqw/1 var(--font-display);
         letter-spacing: var(--tracking-display);
         margin: 0;
         max-width: 14em;
       }
       .slide svg {
-        width: 5cqw;
-        height: 5cqw;
+        width: 9cqw;
+        height: 9cqw;
         justify-self: end;
       }
 
@@ -920,7 +899,7 @@
         vertical-align: top;
       }
       th {
-        font-weight: 650;
+        font-weight: 500;
       }
       .scroll {
         overflow-x: auto;
@@ -939,33 +918,38 @@
         <path
           fill="currentColor"
           fill-rule="evenodd"
-          d="M8.8 228L65.7 71.6A66.3 66.3 0 0 1 190.3 71.6L247.2 228H207.5L197.2 199.7A73.7 73.7 0 0 0 58.8 199.7L48.5 228zM128 65.3a29 29 0 1 0 0 58a29 29 0 1 0 0-58z"
+          d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
         />
       </symbol>
       <symbol id="icon" viewBox="0 0 256 256">
-        <rect width="256" height="256" rx="56" fill="#1d2340" />
+        <path fill="#151615" d="M0 0H256V256H0z" />
         <path
-          fill="#ffffff"
+          fill="#f4f5f4"
           fill-rule="evenodd"
-          transform="translate(35.8 32.6) scale(0.72)"
-          d="M8.8 228L65.7 71.6A66.3 66.3 0 0 1 190.3 71.6L247.2 228H207.5L197.2 199.7A73.7 73.7 0 0 0 58.8 199.7L48.5 228zM128 65.3a29 29 0 1 0 0 58a29 29 0 1 0 0-58z"
+          transform="translate(43.5 43.5) scale(0.66)"
+          d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
         />
       </symbol>
     </svg>
 
     <div class="wrap">
       <header class="bar">
-        <svg class="lockup" viewBox="0 0 990 256" role="img" aria-label="Aictors">
-          <use href="#glyph" width="256" height="256" />
+        <svg class="lockup" viewBox="16 0 1273 256" role="img" aria-label="Aictors">
           <path
             fill="currentColor"
-            d="M305.7,228h-37.6v-137.4h37.6zM286.9,68.4v0c-6.1,0 -11.1,-2 -15.1,-6.1c-4,-4.1 -6,-9.2 -6,-15.2v0c0,-5.9 2,-10.9 6,-15.1c4,-4.2 9,-6.3 15.1,-6.3v0c6.3,0 11.3,2.1 15.2,6.3c3.9,4.2 5.8,9.2 5.8,15.1v0c0,6.1 -1.9,11.1 -5.8,15.2c-3.9,4.1 -9,6.1 -15.2,6.1zM406.9,230.8v0c-14,0 -26.6,-3.1 -37.8,-9.4c-11.2,-6.3 -20,-14.8 -26.5,-25.6c-6.4,-10.8 -9.7,-22.9 -9.7,-36.4v0c0,-13.7 3.2,-25.9 9.7,-36.7c6.4,-10.8 15.3,-19.4 26.6,-25.7c11.3,-6.4 23.8,-9.5 37.7,-9.5v0c10.8,0 20.8,2 29.9,6c9.1,4 17,9.7 23.6,17.1v0l-23.9,24.2c-3.6,-4 -7.9,-7 -12.9,-9.1c-5,-2.1 -10.6,-3.1 -16.6,-3.1v0c-6.8,0 -12.9,1.6 -18.4,4.7c-5.4,3.1 -9.7,7.4 -12.8,12.8c-3.1,5.4 -4.7,11.8 -4.7,19.2v0c0,7.2 1.6,13.6 4.7,19.2c3.1,5.6 7.4,10 12.8,13.1c5.4,3.1 11.5,4.7 18.4,4.7v0c6.3,0 11.9,-1.1 16.9,-3.3c5,-2.2 9.3,-5.4 12.9,-9.5v0l24.2,24.2c-7,7.6 -15.1,13.4 -24.2,17.4c-9.1,4 -19.1,6 -29.9,6zM540.7,228h-37.3v-104.7h-32.1v-32.7h32.1v-57.2h37.3v57.2h32.1v32.7h-32.1zM658.4,230.8v0c-13.8,0 -26.3,-3.2 -37.4,-9.5c-11.1,-6.4 -19.9,-15 -26.5,-25.9c-6.5,-10.9 -9.8,-23.1 -9.8,-36.6v0c0,-13.5 3.2,-25.6 9.7,-36.3c6.4,-10.7 15.3,-19.3 26.5,-25.6c11.2,-6.4 23.6,-9.5 37.3,-9.5v0c14,0 26.6,3.2 37.7,9.5c11.1,6.4 19.9,14.9 26.3,25.6c6.4,10.7 9.7,22.8 9.7,36.3v0c0,13.5 -3.2,25.7 -9.7,36.6c-6.4,10.9 -15.2,19.5 -26.3,25.9c-11.1,6.4 -23.6,9.5 -37.4,9.5zM658.1,196.1v0c7,0 13.2,-1.6 18.6,-4.7c5.4,-3.1 9.6,-7.5 12.5,-13.1c2.9,-5.6 4.4,-12 4.4,-19.2v0c0,-7.2 -1.5,-13.6 -4.6,-19.1c-3,-5.5 -7.2,-9.8 -12.5,-12.9c-5.3,-3.1 -11.5,-4.7 -18.5,-4.7v0c-6.8,0 -12.9,1.6 -18.2,4.7c-5.3,3.1 -9.5,7.4 -12.5,12.9c-3,5.5 -4.6,11.9 -4.6,19.1v0c0,7.2 1.5,13.6 4.6,19.2c3,5.6 7.2,10 12.5,13.1c5.3,3.1 11.4,4.7 18.2,4.7zM796.4,228h-37.3v-137.4h37.3v12.2c0,-0.2 0.1,-0.4 0.3,-0.6v0c8.2,-9.7 19.9,-14.5 35.3,-14.5v0c6.6,0 12.6,1.1 17.9,3.3c5.3,2.2 10.1,5.7 14.5,10.7v0l-23.3,26.7c-2.1,-2.3 -4.6,-4 -7.5,-5.1c-2.9,-1.1 -6.3,-1.7 -10.1,-1.7v0c-8,0 -14.5,2.5 -19.5,7.5c-5,5 -7.5,12.7 -7.5,22.9v0zM925.3,231.1v0c-7.8,0 -15.4,-1 -22.9,-3.1c-7.5,-2.1 -14.4,-5 -20.6,-8.7c-6.3,-3.7 -11.7,-8.2 -16.2,-13.5v0l22.2,-22.5c4.7,5.3 10.2,9.3 16.5,11.9c6.3,2.7 13.2,4 20.8,4v0c6.1,0 10.7,-0.9 13.8,-2.6c3.1,-1.7 4.7,-4.3 4.7,-7.7v0c0,-3.8 -1.7,-6.7 -5,-8.8c-3.3,-2.1 -7.6,-3.8 -12.9,-5.3c-5.3,-1.4 -10.9,-3 -16.6,-4.8c-5.8,-1.8 -11.3,-4.2 -16.6,-7.1c-5.3,-2.9 -9.6,-7 -12.9,-12.2c-3.3,-5.2 -5,-12 -5,-20.3v0c0,-8.7 2.1,-16.3 6.4,-22.8c4.3,-6.4 10.4,-11.5 18.4,-15.1c8,-3.6 17.4,-5.4 28.2,-5.4v0c11.4,0 21.7,2 30.9,6c9.2,4 16.8,10 22.9,17.9v0l-22.5,22.5c-4.2,-5.1 -8.9,-8.8 -14.1,-11.1c-5.2,-2.3 -10.9,-3.4 -16.9,-3.4v0c-5.5,0 -9.7,0.9 -12.7,2.6c-2.9,1.7 -4.4,4.1 -4.4,7.1v0c0,3.4 1.7,6.1 5,8c3.3,1.9 7.6,3.6 12.9,5c5.3,1.4 10.9,3 16.6,4.8c5.8,1.8 11.3,4.3 16.5,7.5c5.2,3.2 9.5,7.5 12.8,12.8c3.3,5.3 5,12.1 5,20.5v0c0,13.5 -4.8,24.1 -14.5,32c-9.7,7.9 -22.9,11.8 -39.5,11.8z"
+            fill-rule="evenodd"
+            d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
+          />
+          <path
+            fill="currentColor"
+            d="M341.0 232L312 232L401.1 24.0L433.7 24.0L522.6 232L493.0 232L466.3 169.9L367.5 169.9L341.0 232ZM416.8 51.7L377.0 144.7L457.3 144.7L418.1 51.7L416.8 51.7ZM569.0 232L540.3 232L540.3 77.9L569.0 77.9L569.0 232ZM554.7 56.9L554.7 56.9Q547.5 56.9 542.3 51.7Q537.2 46.6 537.2 39.4L537.2 39.4Q537.2 32.2 542.3 27.1Q547.5 21.9 554.7 21.9L554.7 21.9Q561.9 21.9 567.0 27.1Q572.1 32.2 572.1 39.4L572.1 39.4Q572.1 46.6 567.0 51.7Q561.9 56.9 554.7 56.9ZM674.8 235.1L674.8 235.1Q651.5 235.1 634.0 225.2Q616.6 215.3 606.9 197.3Q597.3 179.4 597.3 155.0L597.3 155.0Q597.3 130.6 606.8 112.6Q616.3 94.6 633.8 84.7Q651.2 74.8 674.8 74.8L674.8 74.8Q703.1 74.8 722.0 88.8Q740.8 102.8 746.7 129.0L746.7 129.0L717.7 129.0Q713.4 114.1 702.7 107.1Q692.0 100.0 674.8 100.0L674.8 100.0Q652.0 100.0 639.0 114.4Q626.1 128.8 626.1 155.0L626.1 155.0Q626.1 180.9 639.0 195.4Q652.0 209.9 674.8 209.9L674.8 209.9Q710.5 209.9 718.8 178.3L718.8 178.3L747.8 178.3Q742.1 205.8 723.1 220.4Q704.1 235.1 674.8 235.1ZM852.3 232L805.3 232Q793.0 232 786.2 225.7Q779.4 219.4 779.4 206.8L779.4 206.8L779.4 100.0L750.6 100.0L750.6 77.9L779.6 77.9L779.6 31.7L807.9 31.7L807.9 77.9L848.2 77.9L848.2 100.0L808.1 100.0L808.1 209.4L852.3 209.4L852.3 232ZM943.4 235.1L943.4 235.1Q919.6 235.1 901.7 225.2Q883.9 215.3 874.1 197.3Q864.4 179.4 864.4 155.0L864.4 155.0Q864.4 130.6 874.1 112.6Q883.9 94.6 901.7 84.7Q919.6 74.8 943.4 74.8L943.4 74.8Q968.1 74.8 985.7 84.6Q1003.3 94.4 1012.9 112.3Q1022.5 130.3 1022.5 155.0L1022.5 155.0Q1022.5 179.4 1012.9 197.5Q1003.3 215.6 985.6 225.3Q967.8 235.1 943.4 235.1ZM943.4 209.9L943.4 209.9Q967.3 209.9 980.6 195.4Q993.8 180.9 993.8 155.0L993.8 155.0Q993.8 128.8 980.6 114.4Q967.3 100.0 943.4 100.0L943.4 100.0Q919.8 100.0 906.5 114.5Q893.1 129.0 893.1 155.0L893.1 155.0Q893.1 180.9 906.5 195.4Q919.8 209.9 943.4 209.9ZM1087.2 232L1058.7 232L1058.7 107.7L1043.9 107.7L1043.9 77.9L1074.7 77.9L1074.7 106.7L1085.5 106.7Q1091.9 92.6 1105.4 84.6Q1118.8 76.6 1137.1 76.6L1137.1 76.6L1149.6 76.6L1149.6 101.3L1135.5 101.3Q1112.4 101.3 1099.8 114.9Q1087.2 128.5 1087.2 151.6L1087.2 151.6L1087.2 232ZM1225.1 235.1L1225.1 235.1Q1193.0 235.1 1174.6 221.7Q1156.1 208.4 1154.3 184.5L1154.3 184.5L1182.8 184.5Q1184.6 198.6 1195.1 205.3Q1205.6 212.0 1226.2 212.0L1226.2 212.0Q1262.1 212.0 1262.1 189.4L1262.1 189.4Q1262.1 180.1 1256.6 175.1Q1251.1 170.1 1238.0 167.8L1238.0 167.8L1204.3 161.6Q1161.5 153.7 1161.5 120.8L1161.5 120.8Q1161.5 99.5 1177.6 87.2Q1193.8 74.8 1221.8 74.8L1221.8 74.8Q1250.8 74.8 1267.9 87.4Q1285.0 100.0 1287.3 122.9L1287.3 122.9L1259.3 122.9Q1256.7 110.0 1247.4 103.9Q1238.0 97.7 1221.0 97.7L1221.0 97.7Q1205.4 97.7 1196.8 103.1Q1188.2 108.5 1188.2 118.8L1188.2 118.8Q1188.2 126.7 1193.7 131.2Q1199.2 135.7 1211.5 138.0L1211.5 138.0L1245.2 144.4Q1267.8 148.5 1278.3 159.1Q1288.8 169.6 1288.8 187.3L1288.8 187.3Q1288.8 209.9 1272.4 222.5Q1256.0 235.1 1225.1 235.1Z"
           />
         </svg>
         <nav class="scroll" aria-label="Sections">
           <a href="#identity">Identity</a>
           <a href="#colour">Colour</a>
           <a href="#type">Type</a>
+          <a href="#steel">Steel</a>
           <a href="#shape">Spacing and shape</a>
           <a href="#components">Components</a>
           <a href="#marketing">Marketing</a>
@@ -976,47 +960,48 @@
 
       <div class="hero">
         <div>
-          <h1>Plain desk, marked&#8209;up script.</h1>
+          <h1>One ink, one&nbsp;sheet of steel.</h1>
           <p class="lede">
             The Aictors kit: the tokens, type and components behind the website, Aictors Studio, run
-            reports and anything we put out. Everything stays quiet and navy so the one bold thing,
-            a script page marked up in pencil, carries the brand.
+            reports and anything we put out. It is the Turnout Labs system, with a mark of its own.
           </p>
           <div class="row">
             <a class="btn primary lg" href="#components">See the components</a>
             <a class="btn lg" href="#use">Use the tokens</a>
           </div>
         </div>
-        <div class="script" aria-label="Example: a run written as a script page">
-          <div class="page">
-            <p class="rev">REV. BLUE · RUN 3 · CHECKOUT</p>
-            <p class="slug">1&nbsp;&nbsp;INT. CHECKOUT, PAYMENT STEP</p>
-            <p>Priya, 34, on a phone, adds the trainers and heads for payment.</p>
-            <p class="cue">PRIYA</p>
-            <p class="line">Where did <span class="ring">£4.95 delivery</span> come from?</p>
-            <p class="note fail">
-              <span class="stamp">Fail</span> Delivery first appears on the payment step.
-            </p>
-            <p class="cue">PRIYA</p>
-            <p class="line">Apple Pay. Good, that was quick.</p>
-            <p class="note pass"><span class="stamp">Pass</span> Paid in two taps.</p>
-          </div>
+        <div class="record" role="group" aria-label="Example: part of a run">
+          <header>
+            <h2>Checkout</h2>
+            <span>Run 4</span>
+          </header>
+          <p class="who">Maya, 34. First-time buyer, on her phone at lunch.</p>
+          <blockquote>“Where’s the basket? There, top right.”</blockquote>
+          <p class="note">
+            <span class="stamp">Pass</span><span>Cites “Basket (2)” in the header.</span>
+          </p>
+          <blockquote>“Delivery is £4.95? Why am I only seeing that now?”</blockquote>
+          <p class="note">
+            <span class="stamp fail">Fail</span
+            ><span>“Delivery £4.95” first appears on the payment step. Screenshot 3.</span>
+          </p>
         </div>
       </div>
 
       <section id="identity">
         <h2>Identity and package</h2>
         <p class="intro">
-          The space inside the A is a person: the counter is the head, the gap between the legs is
-          the shoulders. Give it half a glyph of space on each side. Use the tile at 16px and above,
-          the full name at 20px and above. Select a mark to open its source.
+          The mark is a symmetrical A, and the space inside it is a person: the counter is the head,
+          the gap between the legs is the shoulders. It takes one ink. Leave half its height clear
+          on every side. Use the icon at 16px and above, the lockup at 20px high and above. Select a
+          file to open it.
         </p>
         <div class="grid" style="--min: 230px">
-          <a class="asset light" href="aictors-lockup-ink.svg"
-            ><img src="aictors-lockup-ink.svg" alt="Aictors" />Ink lockup · SVG</a
+          <a class="asset light" href="aictors-lockup-graphite.svg"
+            ><img src="aictors-lockup-graphite.svg" alt="Aictors" />Graphite lockup · SVG</a
           >
-          <a class="asset dark" href="aictors-lockup-paper.svg"
-            ><img src="aictors-lockup-paper.svg" alt="Aictors" />Paper lockup · SVG</a
+          <a class="asset dark" href="aictors-lockup-white.svg"
+            ><img src="aictors-lockup-white.svg" alt="Aictors" />White lockup · SVG</a
           >
           <a class="asset light" href="aictors-icon.svg"
             ><img src="aictors-icon.svg" alt="" />Browser icon · SVG</a
@@ -1057,17 +1042,11 @@ Failed:
       <section id="colour">
         <h2>Colour</h2>
         <p class="intro">
-          Navy ink on a cool desk. The screenplay revision colours are identity: one per actor or
-          run, never a status. Verdict colours are for verdicts and errors only.
+          Metals and greys, with no accent. Red appears only on failures and errors, always beside
+          words.
         </p>
         <h3>Brand</h3>
         <div class="grid" id="brand-swatches"></div>
-        <h3 style="margin-top: 32px">Revision tints</h3>
-        <p class="soft small">
-          White, blue, pink, yellow, green, goldenrod: the order a script is revised in. Text on a
-          tint is always Ink.
-        </p>
-        <div class="grid" id="rev-swatches" style="--min: 160px"></div>
         <h3 style="margin-top: 32px">Semantic tokens</h3>
         <p class="soft small">
           What interfaces use. Each holds a light and a dark value, so a panel switches by setting
@@ -1075,11 +1054,11 @@ Failed:
         </p>
         <div class="pair">
           <div class="panel light">
-            <span class="tag">Light: the desk</span>
+            <span class="tag">Light</span>
             <div class="tokens" data-tokens></div>
           </div>
           <div class="panel dark">
-            <span class="tag">Dark: the desk at night</span>
+            <span class="tag">Dark</span>
             <div class="tokens" data-tokens></div>
           </div>
         </div>
@@ -1088,19 +1067,20 @@ Failed:
       <section id="type">
         <h2>Type</h2>
         <p class="intro">
-          One system sans for everything, heavy and tight for display. Courier only where content is
-          script-shaped. Nothing loads a web font.
+          Funnel Display for headlines and names, Funnel Sans for everything else. Size carries the
+          hierarchy, not weight. The website loads both; Studio and reports load nothing, so they
+          fall back to the system sans.
         </p>
         <div class="spec">
-          <div class="meta"><b>Display</b>800, -0.04em, 1.0</div>
+          <div class="meta"><b>Display</b>400, -0.03em, 1.05</div>
           <div class="t-display">Test the checkout</div>
         </div>
         <div class="spec">
-          <div class="meta"><b>Heading</b>800, -0.035em, 1.1</div>
+          <div class="meta"><b>Heading</b>400, -0.03em, 1.1</div>
           <div class="t-h2">Every check comes back with evidence</div>
         </div>
         <div class="spec">
-          <div class="meta"><b>Subheading</b>650, -0.025em</div>
+          <div class="meta"><b>Subheading</b>500, -0.02em</div>
           <div class="t-h3">Checkout, mobile, first-time buyer</div>
         </div>
         <div class="spec">
@@ -1115,13 +1095,19 @@ Failed:
           <div class="t-ui">3 checks · 2 passed · 1 failed · 1 min 12 s</div>
         </div>
         <div class="spec">
-          <div class="meta"><b>Script</b>Courier, scene headings and dialogue only</div>
-          <div class="t-script">1&nbsp;&nbsp;INT. CHECKOUT, PAYMENT STEP</div>
-        </div>
-        <div class="spec">
           <div class="meta"><b>Code</b>system mono, commands and paths</div>
           <div class="t-code">npx aictors run checkout</div>
         </div>
+      </section>
+
+      <section id="steel">
+        <h2>Steel</h2>
+        <p class="intro">
+          The one texture, shared with Turnout Labs: a sheet of metal folded along curves that leave
+          a single tip. It is drawn as vectors, follows light and dark, and appears once on a page.
+          Words sit on the left, where the folds are shallow.
+        </p>
+        <img src="aictors-steel.svg" alt="" style="display: block; width: 100%; height: auto" />
       </section>
 
       <section id="shape">
@@ -1162,27 +1148,9 @@ Failed:
           </div>
         </div>
         <p class="intro">
-          Small radii, navy-tinted shadows only on paper that sits on the desk, and motion that
-          answers an action. No entrance animations; reduced motion turns it off.
+          Square corners and hairline borders, with no shadows: panels are cut from sheet. Only dots
+          and spinners are round. Motion answers an action, and reduced motion turns it off.
         </p>
-        <div class="grid" style="--min: 200px">
-          <div class="card" style="border-radius: var(--radius-page)">
-            <h3>Page, 4px</h3>
-            <p class="soft small"><code>--radius-page</code> Script pages.</p>
-          </div>
-          <div class="card" style="border-radius: var(--radius-stamp)">
-            <h3>Stamp, 5px</h3>
-            <p class="soft small"><code>--radius-stamp</code> Lead verdicts tilt -3°.</p>
-          </div>
-          <div class="card" style="border-radius: var(--radius-md)">
-            <h3>Control, 6px</h3>
-            <p class="soft small"><code>--radius-md</code> Inputs, small buttons.</p>
-          </div>
-          <div class="card">
-            <h3>Card, 10px</h3>
-            <p class="soft small"><code>--radius-lg</code> Cards, buttons, panels.</p>
-          </div>
-        </div>
         <div class="scroll" style="margin-top: 24px">
           <table>
             <thead>
@@ -1231,8 +1199,8 @@ Failed:
       <section id="components">
         <h2>Components</h2>
         <p class="intro">
-          The pieces Studio, reports and the site share, on both desks. Buttons say what happens; a
-          verdict always comes with its evidence.
+          The pieces Studio, reports and the site share, in light and dark. Buttons say what
+          happens; a verdict always comes with its evidence.
         </p>
         <div class="pair" id="component-pair"></div>
       </section>
@@ -1240,51 +1208,45 @@ Failed:
       <section id="marketing">
         <h2>Marketing</h2>
         <p class="intro">
-          Social cards, slides and feature tiles use the same parts at a bigger size: the navy tile,
-          the revision colours as flat fields, and a script page as the picture.
+          Social cards, slides and feature tiles use the same parts at a bigger size: graphite,
+          white and aluminium as flat fields, and one result as the picture.
         </p>
         <h3>Social card, 1200 × 630</h3>
         <div class="social">
           <div class="in">
             <div>
               <div class="mark">
-                <svg><use href="#icon" /></svg>
-                aictors
+                <svg><use href="#glyph" /></svg>
+                Aictors
               </div>
               <h3>Find friction with AI test users.</h3>
               <p>AI personas run your checklist in Chrome, from your coding agent.</p>
             </div>
             <div class="sheet">
-              <b>1&nbsp;&nbsp;INT. SIGN UP, EMAIL STEP</b>
+              <b>Sign up, email step</b>
               <span>Sam, 61, is not sure what a "workspace" is.</span>
-              <span
-                ><span class="stamp fail" style="color: var(--fail)">Fail</span>Jargon on step
-                one.</span
-              >
-              <span
-                ><span class="stamp pass" style="color: var(--pass)">Pass</span>Confirmed in one
-                tap.</span
-              >
+              <span><span class="stamp fail">Fail</span>Jargon on step one.</span>
+              <span><span class="stamp">Pass</span>Confirmed in one tap.</span>
             </div>
           </div>
         </div>
         <h3 style="margin-top: 32px">Feature tiles</h3>
         <div class="grid" style="--min: 240px">
-          <div class="tile" style="--c: var(--rev-blue)">
+          <div class="tile" style="--c: var(--aluminium)">
             <span class="n">1</span>
             <div>
               <h3>Write the checklist</h3>
               <p>Plain sentences, kept as files in your project.</p>
             </div>
           </div>
-          <div class="tile" style="--c: var(--rev-pink)">
+          <div class="tile" style="--c: var(--steel); --on: var(--white)">
             <span class="n">2</span>
             <div>
               <h3>Cast an actor</h3>
               <p>A persona with a brief, a device and a patience level.</p>
             </div>
           </div>
-          <div class="tile" style="--c: var(--rev-yellow)">
+          <div class="tile" style="--c: var(--graphite); --on: var(--white)">
             <span class="n">3</span>
             <div>
               <h3>Read the verdicts</h3>
@@ -1295,15 +1257,15 @@ Failed:
         <h3 style="margin-top: 32px">Slide</h3>
         <div class="grid" style="--min: 320px">
           <div class="slide">
-            <span class="n">SCENE 3</span>
+            <span class="n">3</span>
             <h3>Every run is kept as files in your project.</h3>
             <svg><use href="#icon" /></svg>
           </div>
           <div
             class="slide dark"
-            style="background: var(--night); color: #fff; border-color: var(--night)"
+            style="background: var(--graphite); color: var(--white); border-color: var(--graphite)"
           >
-            <span class="n" style="color: #a3aac4">SCENE 4</span>
+            <span class="n" style="color: var(--mist)">4</span>
             <h3>Free and open source.</h3>
             <svg><use href="#icon" /></svg>
           </div>
@@ -1312,18 +1274,18 @@ Failed:
           <div class="card">
             <h3><span class="stamp pass">Do</span></h3>
             <ul>
-              <li>Lead with one script page or one real screenshot.</li>
-              <li>Use revision colours as flat, full-bleed fields.</li>
-              <li>Keep the icon on its navy tile; the lockup in one colour.</li>
+              <li>Lead with one result or one real screenshot.</li>
+              <li>Use steel once a page, cropped and never stretched.</li>
+              <li>Keep the mark and lockup in graphite or white.</li>
               <li>Show a verdict with its evidence.</li>
             </ul>
           </div>
           <div class="card">
             <h3><span class="stamp fail">Don't</span></h3>
             <ul>
-              <li>Use green paper to mean pass, or pink to mean fail.</li>
-              <li>Set headlines or labels in Courier.</li>
-              <li>Add gradients, glows or outlines to the glyph.</li>
+              <li>Add an accent colour, or use red for anything but failure.</li>
+              <li>Set headlines in bold, or labels in capitals.</li>
+              <li>Tint, outline, tilt or texture the mark.</li>
               <li>Claim results: say what the product does.</li>
             </ul>
           </div>
@@ -1410,7 +1372,7 @@ Failed:
         <pre class="code" style="margin-top: 20px">
 .panel { background: var(--background); color: var(--foreground); }
 .panel.dark { color-scheme: dark; } /* every token switches */
-.run { background: var(--rev-pink); color: var(--ink); } /* identity, not status */</pre>
+.stamp.fail { background: var(--destructive); } /* red only beside a word */</pre>
       </section>
     </div>
     <footer>
@@ -1422,27 +1384,17 @@ Failed:
     <script>
       {
         const brand = [
-          ['Ink', '--ink', '#1D2340', 'Text, primary buttons, the icon tile'],
-          ['Ink soft', '--ink-soft', '#545B78', 'Secondary text'],
-          ['Paper', '--paper', '#FFFFFF', 'Cards, stamps'],
-          ['Desk', '--desk', '#F5F7FB', 'Light background'],
-          ['Night', '--night', '#12162B', 'Dark background'],
-          ['Rule', '--rule', '#DCE1EC', 'Borders'],
-          ['Pass', '--pass', '#1F7A4D', 'Pass verdicts'],
-          ['Fail', '--fail', '#C8322B', 'Fail verdicts, errors'],
-          ['Unsure', '--unsure', '#946200', 'Not judged, warnings'],
-          ['Pencil', '--pencil', '#2F5FD0', 'Focus rings, links'],
-        ];
-        const rev = [
-          ['Blue', '--rev-blue', '#CFE0F5'],
-          ['Pink', '--rev-pink', '#F7D3DD'],
-          ['Yellow', '--rev-yellow', '#F6ECA8'],
-          ['Green', '--rev-green', '#D3EBC9'],
-          ['Goldenrod', '--rev-gold', '#EFD38A'],
+          ['Graphite', '--graphite', '#151615', 'Text, the logo, buttons. The ground in dark'],
+          ['Steel', '--steel', '#4B504F', 'Quieter text on white and aluminium'],
+          ['Mist', '--mist', '#ADB2B1', 'Quieter text on graphite'],
+          ['Aluminium', '--aluminium', '#D5D8D7', 'Lead panels, and the ground of the steel'],
+          ['White', '--white', '#F4F5F4', 'The page. The logo and text on graphite'],
+          ['Fail', '--fail', '#B42318', 'Failures and errors, always beside a word'],
         ];
         const semantic = [
           'background',
           'foreground',
+          'panel',
           'card',
           'muted',
           'muted-foreground',
@@ -1460,7 +1412,6 @@ Failed:
         const sw = ([name, v, hex, use], cls = '') =>
           `<div class="swatch ${cls}"><div class="chip" style="--c: var(${v})"></div><div><b>${name}</b><code>${v} · ${hex}</code>${use ? `<div class="soft small">${use}</div>` : ''}</div></div>`;
         document.getElementById('brand-swatches').innerHTML = brand.map((b) => sw(b)).join('');
-        document.getElementById('rev-swatches').innerHTML = rev.map((r) => sw(r, 'rev')).join('');
         for (const el of document.querySelectorAll('[data-tokens]'))
           el.innerHTML = semantic
             .map((t) => `<div><i style="--c: var(--${t})"></i><code>--${t}</code></div>`)
@@ -1487,8 +1438,8 @@ Failed:
               <span class="stamp pass">Pass</span>
               <span class="stamp fail">Fail</span>
               <span class="stamp unsure">Inconclusive</span>
-              <span class="actor"><i style="--c: var(--rev-blue)">PR</i>Priya</span>
-              <span class="actor"><i style="--c: var(--rev-pink)">SA</i>Sam</span>
+              <span class="actor"><i style="--c: var(--aluminium)">PR</i>Priya</span>
+              <span class="actor"><i style="--c: var(--mist)">SA</i>Sam</span>
             </div>
             <div class="run-sheet">
               <div class="runhead"><b>Checkout, run 3</b><span class="stamp lead fail">Failed</span></div>

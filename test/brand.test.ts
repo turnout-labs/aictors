@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { iconSvg, lockupSvg } from '../src/brand.ts';
+import { iconSvg, lockupSvg, steelSvg } from '../src/brand.ts';
 
 test('the site and plugin ship the same marks as Studio and the kit', () => {
   for (const path of ['docs/brand/aictors-icon.svg', 'site/favicon.svg']) {
     assert.equal(readFileSync(path, 'utf8').trim(), iconSvg());
+  }
+  for (const path of ['docs/brand/aictors-steel.svg', 'site/steel.svg']) {
+    assert.equal(readFileSync(path, 'utf8').trim(), steelSvg());
   }
   assert.deepEqual(
     readFileSync('plugin/.claude-plugin/icon.png'),
@@ -18,8 +21,8 @@ test('the site and kit draw the same lockup as Studio', () => {
   const paths = [...lockupSvg().matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
   assert.equal(paths.length, 2);
   for (const path of [
-    'docs/brand/aictors-lockup-ink.svg',
-    'docs/brand/aictors-lockup-paper.svg',
+    'docs/brand/aictors-lockup-graphite.svg',
+    'docs/brand/aictors-lockup-white.svg',
     'docs/brand/kit.html',
     'site/index.html',
   ]) {
@@ -28,7 +31,7 @@ test('the site and kit draw the same lockup as Studio', () => {
   }
 });
 
-test('script evidence and verdict text have at least 4.5:1 contrast', () => {
+test('text and verdicts have at least 4.5:1 contrast', () => {
   const css = readFileSync('docs/brand/tokens.css', 'utf8');
   function luminance(token: string) {
     const hex = css.match(new RegExp('--' + token + ': #([a-f0-9]{6});'))?.[1];
@@ -39,12 +42,19 @@ test('script evidence and verdict text have at least 4.5:1 contrast', () => {
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   }
+  function contrast(a: string, b: string) {
+    const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+    return (light + 0.05) / (dark + 0.05);
+  }
   for (const [text, ground] of [
-    ['ink', 'rev-blue'],
-    ['pass', 'paper'],
-    ['fail', 'paper'],
-    ['unsure', 'paper'],
+    ['graphite', 'white'],
+    ['graphite', 'aluminium'],
+    ['steel', 'white'],
+    ['steel', 'aluminium'],
+    ['mist', 'graphite'],
+    ['fail', 'white'],
+    ['white', 'fail'],
   ]) {
-    assert.ok((luminance(ground) + 0.05) / (luminance(text) + 0.05) >= 4.5, text + ' on ' + ground);
+    assert.ok(contrast(text, ground) >= 4.5, text + ' on ' + ground);
   }
 });

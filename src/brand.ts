@@ -1,30 +1,57 @@
-// The Aictors marks, inlined so nothing loads from the network. docs/brand.md
-// is the source for their use. The glyph is an A whose negative space is a
-// person: the counter is the head and the gap between the legs is the
-// shoulders. That space is also a dot over a stem, the i of Ai. In the lockup
-// the glyph is the A of the name and "ictors" completes it as outlines, so it
-// looks the same on every system. The lockup is one colour and takes the
-// text's: ink on light grounds, paper on dark ones. The icon is the glyph in
-// white on a navy tile. Do not redraw them or change their proportions.
+// The Aictors marks and surface, inlined so nothing loads from the network.
+// docs/brand.md is the source for their use. The mark is a symmetrical A whose
+// negative space is a person: the counter is the head and the gap between the
+// legs is the shoulders. The lockup sets the name beside it, as outlines, so it
+// looks the same on every system. Both take one ink: graphite on light grounds,
+// white on graphite. The icon is the white mark on a graphite square. Do not
+// redraw them, tint them or change their proportions.
 
-const GLYPH =
-  'M8.8 228L65.7 71.6A66.3 66.3 0 0 1 190.3 71.6L247.2 228H207.5L197.2 199.7A73.7 73.7 0 0 0 58.8 199.7L48.5 228zM128 65.3a29 29 0 1 0 0 58a29 29 0 1 0 0-58z';
+const MARK =
+  'M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z';
 
-/** Brand colours, for the few places that cannot read the CSS tokens. */
+/** The brand's inks, for the few places that cannot read the CSS tokens. */
 export const BRAND = {
-  ink: '#1d2340',
-  paper: '#ffffff',
-  revBlue: '#cfe0f5',
+  graphite: '#151615',
+  white: '#f4f5f4',
 } as const;
 
-/** "ictors", outlined from Outfit SemiBold (SIL Open Font License 1.1). */
-const ICTORS =
-  'M305.7,228h-37.6v-137.4h37.6zM286.9,68.4v0c-6.1,0 -11.1,-2 -15.1,-6.1c-4,-4.1 -6,-9.2 -6,-15.2v0c0,-5.9 2,-10.9 6,-15.1c4,-4.2 9,-6.3 15.1,-6.3v0c6.3,0 11.3,2.1 15.2,6.3c3.9,4.2 5.8,9.2 5.8,15.1v0c0,6.1 -1.9,11.1 -5.8,15.2c-3.9,4.1 -9,6.1 -15.2,6.1zM406.9,230.8v0c-14,0 -26.6,-3.1 -37.8,-9.4c-11.2,-6.3 -20,-14.8 -26.5,-25.6c-6.4,-10.8 -9.7,-22.9 -9.7,-36.4v0c0,-13.7 3.2,-25.9 9.7,-36.7c6.4,-10.8 15.3,-19.4 26.6,-25.7c11.3,-6.4 23.8,-9.5 37.7,-9.5v0c10.8,0 20.8,2 29.9,6c9.1,4 17,9.7 23.6,17.1v0l-23.9,24.2c-3.6,-4 -7.9,-7 -12.9,-9.1c-5,-2.1 -10.6,-3.1 -16.6,-3.1v0c-6.8,0 -12.9,1.6 -18.4,4.7c-5.4,3.1 -9.7,7.4 -12.8,12.8c-3.1,5.4 -4.7,11.8 -4.7,19.2v0c0,7.2 1.6,13.6 4.7,19.2c3.1,5.6 7.4,10 12.8,13.1c5.4,3.1 11.5,4.7 18.4,4.7v0c6.3,0 11.9,-1.1 16.9,-3.3c5,-2.2 9.3,-5.4 12.9,-9.5v0l24.2,24.2c-7,7.6 -15.1,13.4 -24.2,17.4c-9.1,4 -19.1,6 -29.9,6zM540.7,228h-37.3v-104.7h-32.1v-32.7h32.1v-57.2h37.3v57.2h32.1v32.7h-32.1zM658.4,230.8v0c-13.8,0 -26.3,-3.2 -37.4,-9.5c-11.1,-6.4 -19.9,-15 -26.5,-25.9c-6.5,-10.9 -9.8,-23.1 -9.8,-36.6v0c0,-13.5 3.2,-25.6 9.7,-36.3c6.4,-10.7 15.3,-19.3 26.5,-25.6c11.2,-6.4 23.6,-9.5 37.3,-9.5v0c14,0 26.6,3.2 37.7,9.5c11.1,6.4 19.9,14.9 26.3,25.6c6.4,10.7 9.7,22.8 9.7,36.3v0c0,13.5 -3.2,25.7 -9.7,36.6c-6.4,10.9 -15.2,19.5 -26.3,25.9c-11.1,6.4 -23.6,9.5 -37.4,9.5zM658.1,196.1v0c7,0 13.2,-1.6 18.6,-4.7c5.4,-3.1 9.6,-7.5 12.5,-13.1c2.9,-5.6 4.4,-12 4.4,-19.2v0c0,-7.2 -1.5,-13.6 -4.6,-19.1c-3,-5.5 -7.2,-9.8 -12.5,-12.9c-5.3,-3.1 -11.5,-4.7 -18.5,-4.7v0c-6.8,0 -12.9,1.6 -18.2,4.7c-5.3,3.1 -9.5,7.4 -12.5,12.9c-3,5.5 -4.6,11.9 -4.6,19.1v0c0,7.2 1.5,13.6 4.6,19.2c3,5.6 7.2,10 12.5,13.1c5.3,3.1 11.4,4.7 18.2,4.7zM796.4,228h-37.3v-137.4h37.3v12.2c0,-0.2 0.1,-0.4 0.3,-0.6v0c8.2,-9.7 19.9,-14.5 35.3,-14.5v0c6.6,0 12.6,1.1 17.9,3.3c5.3,2.2 10.1,5.7 14.5,10.7v0l-23.3,26.7c-2.1,-2.3 -4.6,-4 -7.5,-5.1c-2.9,-1.1 -6.3,-1.7 -10.1,-1.7v0c-8,0 -14.5,2.5 -19.5,7.5c-5,5 -7.5,12.7 -7.5,22.9v0zM925.3,231.1v0c-7.8,0 -15.4,-1 -22.9,-3.1c-7.5,-2.1 -14.4,-5 -20.6,-8.7c-6.3,-3.7 -11.7,-8.2 -16.2,-13.5v0l22.2,-22.5c4.7,5.3 10.2,9.3 16.5,11.9c6.3,2.7 13.2,4 20.8,4v0c6.1,0 10.7,-0.9 13.8,-2.6c3.1,-1.7 4.7,-4.3 4.7,-7.7v0c0,-3.8 -1.7,-6.7 -5,-8.8c-3.3,-2.1 -7.6,-3.8 -12.9,-5.3c-5.3,-1.4 -10.9,-3 -16.6,-4.8c-5.8,-1.8 -11.3,-4.2 -16.6,-7.1c-5.3,-2.9 -9.6,-7 -12.9,-12.2c-3.3,-5.2 -5,-12 -5,-20.3v0c0,-8.7 2.1,-16.3 6.4,-22.8c4.3,-6.4 10.4,-11.5 18.4,-15.1c8,-3.6 17.4,-5.4 28.2,-5.4v0c11.4,0 21.7,2 30.9,6c9.2,4 16.8,10 22.9,17.9v0l-22.5,22.5c-4.2,-5.1 -8.9,-8.8 -14.1,-11.1c-5.2,-2.3 -10.9,-3.4 -16.9,-3.4v0c-5.5,0 -9.7,0.9 -12.7,2.6c-2.9,1.7 -4.4,4.1 -4.4,7.1v0c0,3.4 1.7,6.1 5,8c3.3,1.9 7.6,3.6 12.9,5c5.3,1.4 10.9,3 16.6,4.8c5.8,1.8 11.3,4.3 16.5,7.5c5.2,3.2 9.5,7.5 12.8,12.8c3.3,5.3 5,12.1 5,20.5v0c0,13.5 -4.8,24.1 -14.5,32c-9.7,7.9 -22.9,11.8 -39.5,11.8z';
+/** "Aictors", outlined from Funnel Display Regular (SIL Open Font License 1.1). */
+const NAME =
+  'M341.0 232L312 232L401.1 24.0L433.7 24.0L522.6 232L493.0 232L466.3 169.9L367.5 169.9L341.0 232ZM416.8 51.7L377.0 144.7L457.3 144.7L418.1 51.7L416.8 51.7ZM569.0 232L540.3 232L540.3 77.9L569.0 77.9L569.0 232ZM554.7 56.9L554.7 56.9Q547.5 56.9 542.3 51.7Q537.2 46.6 537.2 39.4L537.2 39.4Q537.2 32.2 542.3 27.1Q547.5 21.9 554.7 21.9L554.7 21.9Q561.9 21.9 567.0 27.1Q572.1 32.2 572.1 39.4L572.1 39.4Q572.1 46.6 567.0 51.7Q561.9 56.9 554.7 56.9ZM674.8 235.1L674.8 235.1Q651.5 235.1 634.0 225.2Q616.6 215.3 606.9 197.3Q597.3 179.4 597.3 155.0L597.3 155.0Q597.3 130.6 606.8 112.6Q616.3 94.6 633.8 84.7Q651.2 74.8 674.8 74.8L674.8 74.8Q703.1 74.8 722.0 88.8Q740.8 102.8 746.7 129.0L746.7 129.0L717.7 129.0Q713.4 114.1 702.7 107.1Q692.0 100.0 674.8 100.0L674.8 100.0Q652.0 100.0 639.0 114.4Q626.1 128.8 626.1 155.0L626.1 155.0Q626.1 180.9 639.0 195.4Q652.0 209.9 674.8 209.9L674.8 209.9Q710.5 209.9 718.8 178.3L718.8 178.3L747.8 178.3Q742.1 205.8 723.1 220.4Q704.1 235.1 674.8 235.1ZM852.3 232L805.3 232Q793.0 232 786.2 225.7Q779.4 219.4 779.4 206.8L779.4 206.8L779.4 100.0L750.6 100.0L750.6 77.9L779.6 77.9L779.6 31.7L807.9 31.7L807.9 77.9L848.2 77.9L848.2 100.0L808.1 100.0L808.1 209.4L852.3 209.4L852.3 232ZM943.4 235.1L943.4 235.1Q919.6 235.1 901.7 225.2Q883.9 215.3 874.1 197.3Q864.4 179.4 864.4 155.0L864.4 155.0Q864.4 130.6 874.1 112.6Q883.9 94.6 901.7 84.7Q919.6 74.8 943.4 74.8L943.4 74.8Q968.1 74.8 985.7 84.6Q1003.3 94.4 1012.9 112.3Q1022.5 130.3 1022.5 155.0L1022.5 155.0Q1022.5 179.4 1012.9 197.5Q1003.3 215.6 985.6 225.3Q967.8 235.1 943.4 235.1ZM943.4 209.9L943.4 209.9Q967.3 209.9 980.6 195.4Q993.8 180.9 993.8 155.0L993.8 155.0Q993.8 128.8 980.6 114.4Q967.3 100.0 943.4 100.0L943.4 100.0Q919.8 100.0 906.5 114.5Q893.1 129.0 893.1 155.0L893.1 155.0Q893.1 180.9 906.5 195.4Q919.8 209.9 943.4 209.9ZM1087.2 232L1058.7 232L1058.7 107.7L1043.9 107.7L1043.9 77.9L1074.7 77.9L1074.7 106.7L1085.5 106.7Q1091.9 92.6 1105.4 84.6Q1118.8 76.6 1137.1 76.6L1137.1 76.6L1149.6 76.6L1149.6 101.3L1135.5 101.3Q1112.4 101.3 1099.8 114.9Q1087.2 128.5 1087.2 151.6L1087.2 151.6L1087.2 232ZM1225.1 235.1L1225.1 235.1Q1193.0 235.1 1174.6 221.7Q1156.1 208.4 1154.3 184.5L1154.3 184.5L1182.8 184.5Q1184.6 198.6 1195.1 205.3Q1205.6 212.0 1226.2 212.0L1226.2 212.0Q1262.1 212.0 1262.1 189.4L1262.1 189.4Q1262.1 180.1 1256.6 175.1Q1251.1 170.1 1238.0 167.8L1238.0 167.8L1204.3 161.6Q1161.5 153.7 1161.5 120.8L1161.5 120.8Q1161.5 99.5 1177.6 87.2Q1193.8 74.8 1221.8 74.8L1221.8 74.8Q1250.8 74.8 1267.9 87.4Q1285.0 100.0 1287.3 122.9L1287.3 122.9L1259.3 122.9Q1256.7 110.0 1247.4 103.9Q1238.0 97.7 1221.0 97.7L1221.0 97.7Q1205.4 97.7 1196.8 103.1Q1188.2 108.5 1188.2 118.8L1188.2 118.8Q1188.2 126.7 1193.7 131.2Q1199.2 135.7 1211.5 138.0L1211.5 138.0L1245.2 144.4Q1267.8 148.5 1278.3 159.1Q1288.8 169.6 1288.8 187.3L1288.8 187.3Q1288.8 209.9 1272.4 222.5Q1256.0 235.1 1225.1 235.1Z';
 
-/** The lockup (the glyph completed to the full name); its height comes from the page's CSS. */
+/** The lockup (the mark and the name); its height comes from the page's CSS. */
 export const lockupSvg = (): string =>
-  `<svg class="lockup" viewBox="0 0 990 256" fill="currentColor" role="img" aria-label="Aictors"><path fill-rule="evenodd" d="${GLYPH}"></path><path d="${ICTORS}"></path></svg>`;
+  `<svg class="lockup" viewBox="16 0 1273 256" fill="currentColor" role="img" aria-label="Aictors"><path fill-rule="evenodd" d="${MARK}"></path><path d="${NAME}"></path></svg>`;
 
 /** The app icon, for a tab's favicon. */
 export const iconSvg = (): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${BRAND.ink}"/><path fill="${BRAND.paper}" fill-rule="evenodd" transform="translate(35.8 32.6) scale(0.72)" d="${GLYPH}"/></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path fill="${BRAND.graphite}" d="M0 0H256V256H0z"/><path fill="${BRAND.white}" fill-rule="evenodd" transform="translate(43.5 43.5) scale(0.66)" d="${MARK}"/></svg>`;
+
+// Steel: one sheet folded along curves that leave a single tip, bottom left.
+// Each fold runs from shade to sheen in seven flat tones.
+const STEEL = {
+  width: 1600,
+  height: 700,
+  growth: 1.19,
+  tones: [0.5, 0.26, 0.08, -0.35, -0.85, -0.55, -0.15],
+} as const;
+
+/** The brand's one texture. Crop it, never stretch it; text sits on the left. */
+export const steelSvg = (): string => {
+  const { width: w, height: h, growth, tones } = STEEL;
+  const bands = tones.map(() => '');
+  for (let k = 16; k < 26000; k *= growth) {
+    const y = (t: number) => Math.round(h - k * growth ** t);
+    tones.forEach((_, i) => {
+      const from = y(i / tones.length);
+      const to = y((i + 1.15) / tones.length);
+      bands[i] += `M0 ${h}Q${w / 2} ${h} ${w} ${from}V${to}Q${w / 2} ${h} 0 ${h}`;
+    });
+  }
+  const folds = tones.map((tone, i) => {
+    const [fill, strength] = tone > 0 ? ['#2c302f', '--shade'] : ['#fff', '--sheen'];
+    return `<path fill="${fill}" style="opacity:calc(${Math.abs(tone)}*var(${strength}))" d="${bands[i]}"/>`;
+  });
+  const sheet = `M0 0H${w}V${h}H0z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="steel" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><style>.steel{--sheet:#d5d8d7;--sheen:1;--shade:1}@media(prefers-color-scheme:dark){.steel{--sheet:#151615;--sheen:.22;--shade:1.4}}</style><defs><linearGradient id="steel-fade"><stop stop-color="var(--sheet)"/><stop offset=".3" stop-color="var(--sheet)" stop-opacity=".82"/><stop offset=".85" stop-color="var(--sheet)" stop-opacity="0"/></linearGradient></defs><path fill="var(--sheet)" d="${sheet}"/>${folds.join('')}<path fill="url(#steel-fade)" d="${sheet}"/></svg>`;
+};
