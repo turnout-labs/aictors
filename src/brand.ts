@@ -1,14 +1,17 @@
 // The Aictors marks, inlined so nothing loads from the network. docs/brand.md
 // is the source for their use. The glyph is the word "Ai" with its i drawn as a
-// profile icon: the dot is a head and the stem is a pair of shoulders. In the
-// lockup the glyph is the start of the name, and "ctors" completes it as
-// outlines, so it looks the same on every system. The lockup is one colour and
-// takes the text's: ink on light grounds, paper on dark ones. The icon is the
-// glyph on a navy tile with a script-blue persona. Do not redraw them or change
-// their proportions.
+// profile icon: an actor, head and shoulders, leaning on the A. A director's
+// pencil tick cuts through the A in place of its crossbar. In the lockup the
+// glyph is the start of the name, and "ctors" completes it as outlines, so it
+// looks the same on every system. The lockup is one colour and takes the
+// text's: ink on light grounds, paper on dark ones. The icon is the glyph on a
+// stack of revision pages, on a navy desk. Do not redraw them or change their
+// proportions.
 
-const LETTER_A = 'M5 216L54 40h48L151 216h-39L102.5 182H53.5L44 216zM62.4 150H93.6L78 93.9z';
-const PERSONA_I = 'M207 40a33 33 0 1 1 0 66a33 33 0 1 1 0-66zM163 216v-56a44 44 0 0 1 88 0v56z';
+const LETTER_A =
+  'M5,216l49,-176h48l12,43.2c-15.1,17.1 -27.8,35 -38,53.8c-5.3,-8.7 -11.7,-16.7 -19,-24l-15,11c10.7,10.7 20,23.7 28,39h10c11.2,-22 24.4,-42.2 39.4,-60.3l31.6,113.3h-39l-9,-30h-50l-9,30z';
+const PERSONA_I =
+  'M184.7 40a33 33 0 1 1 0 66a33 33 0 1 1 0-66zM165 216L155.5 160C151.3 135.7 167.7 116 192 116S239.3 135.7 243.5 160L253 216z';
 const GLYPH = `${LETTER_A}${PERSONA_I}`;
 
 /** Brand colours, for the few places that cannot read the CSS tokens. */
@@ -16,6 +19,8 @@ export const BRAND = {
   ink: '#1d2340',
   paper: '#ffffff',
   revBlue: '#cfe0f5',
+  revPink: '#f7d3dd',
+  revYellow: '#f6eca8',
 } as const;
 
 /** "ctors", outlined from Inter ExtraBold (SIL Open Font License 1.1). */
@@ -26,6 +31,20 @@ const CTORS =
 export const lockupSvg = (): string =>
   `<svg class="lockup" viewBox="0 0 853 256" fill="currentColor" role="img" aria-label="Aictors"><path fill-rule="evenodd" d="${GLYPH}"></path><path d="${CTORS}"></path></svg>`;
 
+/** The icon's navy desk and revision pages, back to front, cropped to the tile. */
+const PAGES = [
+  [BRAND.ink, 'M256,105h-20l-14,-35h-222l0,-14c0,-30.9 25.1,-56 56,-56h144c30.9,0 56,25.1 56,56z'],
+  [BRAND.revYellow, 'M138.5,40.3l117.5,25v134.8c0,30.9 -25.1,56 -56,56l-107.4,0z'],
+  [
+    BRAND.revPink,
+    'M13.3,19.7l236.4,16.5l-14.5,207.3c-9.6,7.8 -21.9,12.4 -35.2,12.4h-144c-30.9,0 -56,-25.1 -56,-56v-144c0,-13.8 5,-26.5 13.3,-36.3z',
+  ],
+  [
+    BRAND.revBlue,
+    'M0,54.7l222,-15.5l14.2,203.5c-9.8,8.3 -22.4,13.3 -36.3,13.3h-144c-30.9,0 -56,-25.1 -56,-56v-144c0,-0.4 0,-0.8 0,-1.3z',
+  ],
+] as const;
+
 /** The app icon, for a tab's favicon. */
 export const iconSvg = (): string =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="56" fill="${BRAND.ink}"/><g transform="translate(32 32) scale(0.75)"><path fill="${BRAND.paper}" fill-rule="evenodd" d="${LETTER_A}"/><path fill="${BRAND.revBlue}" d="${PERSONA_I}"/></g></svg>`;
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">${PAGES.map(([fill, d]) => `<path fill="${fill}" d="${d}"/>`).join('')}<path fill="${BRAND.ink}" fill-rule="evenodd" transform="rotate(-4 128 128) translate(18.5 45.5) scale(0.75)" d="${GLYPH}"/></svg>`;
