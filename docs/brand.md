@@ -29,22 +29,22 @@ Spend the boldness on the script page. Everything around it stays plain: one san
 
 ## Marks
 
-The glyph is the word "Ai", drawn as a scene. The i is a profile icon: an actor, head and shoulders. The crossbar of the A is a director's tick, the verdict on the performance. The whole mark leans forwards by 10 degrees, and every letter is drawn with a single stroke width: the A, its tick, the actor's shoulders and stem, and the rest of the name. The head is a true circle. In the lockup the glyph is the start of the name, and "ctors" completes it.
+The glyph is an A whose negative space is a person: the counter is the head, and the gap between the legs is the shoulders. That space is also a dot over a stem, the i of "Ai". One letter carries both halves of the product, AI and the persona it plays.
 
-The icon puts the glyph on a revision-blue script page, on top of pink and yellow revisions, on a navy desk: the same stack as the landing page's script.
+It is built from circles in one angle. The head and shoulders are two circles that touch the inside of the legs, the apex is concentric with the head, and the legs are as thick as the stems of the letters beside them. In the lockup the glyph is the A of the name, and "ictors" completes it.
 
-| File                                                                | Use                                                                                                                                                       |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `docs/brand/aictors-icon.svg`, `site/favicon.svg`                   | App icon and favicon: the ink glyph on a stack of revision pages, on a navy tile.                                                                         |
-| `docs/brand/aictors-icon-512.png`, `plugin/.claude-plugin/icon.png` | The icon as a 512px PNG, for the plugin and anywhere SVG is not accepted.                                                                                 |
-| `docs/brand/aictors-glyph-ink.svg`, `-paper.svg`                    | The glyph alone in one colour: ink on light grounds, white on dark.                                                                                       |
-| `docs/brand/aictors-lockup-ink.svg`, `-paper.svg`                   | The full name, Aictors: the glyph followed by "ctors", custom letters in the same slant and stroke width, drawn as outlines. There is no font to install. |
+| File                                                                | Use                                                                                                                               |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `docs/brand/aictors-icon.svg`, `site/favicon.svg`                   | App icon and favicon: the glyph in white on a navy tile.                                                                          |
+| `docs/brand/aictors-icon-512.png`, `plugin/.claude-plugin/icon.png` | The icon as a 512px PNG, for the plugin and anywhere SVG is not accepted.                                                         |
+| `docs/brand/aictors-glyph-ink.svg`, `-paper.svg`                    | The glyph alone in one colour: ink on light grounds, white on dark.                                                               |
+| `docs/brand/aictors-lockup-ink.svg`, `-paper.svg`                   | The full name, Aictors: the glyph followed by "ictors", outlined from Outfit SemiBold. Outfit is for the logo only, not for text. |
 
 Rules:
 
 - Do not redraw the glyph, change its proportions, outline it, add effects or put it in another shape.
 - The lockup already contains the glyph. Do not set the glyph beside the lockup, or the full name directly after the bare glyph.
-- One colour per lockup. The coloured pages belong to the icon only, always in the order blue, pink, yellow.
+- One colour per lockup. The tile belongs to the icon only.
 - Keep clear space around a mark of at least half the glyph's height.
 - The minimum size is 16px for the icon and 20px high for the lockup.
 - In running text the name is **Aictors**, capitalised. The lowercase `aictors` is the package and command name.
@@ -59,7 +59,7 @@ Rules:
 | Desk               | `#F5F7FB` | Page background in light mode.                                |
 | Rule               | `#DCE1EC` | Borders and dividers.                                         |
 | Night              | `#12162B` | Page background in dark mode, the desk at night.              |
-| Revision blue      | `#CFE0F5` | The current run, the icon's top page, the main tint.          |
+| Revision blue      | `#CFE0F5` | The current run, the main tint.                               |
 | Revision pink      | `#F7D3DD` | Tint.                                                         |
 | Revision yellow    | `#F6ECA8` | Tint.                                                         |
 | Revision green     | `#D3EBC9` | Tint.                                                         |
@@ -128,7 +128,7 @@ Green means passed, red means failed, amber means not judged or inconclusive. Sk
 ## Shape and motion
 
 - Radii: 4px for script pages, 5px for verdict stamps, 6 to 10px for controls and cards.
-- Script pages may sit slightly rotated in a stack; nothing else is rotated except stamps (about -3 degrees) and the icon's pages.
+- Script pages may sit slightly rotated in a stack; nothing else is rotated except stamps (about -3 degrees).
 - Shadows are navy-tinted and only on paper that sits on the desk.
 - Motion answers an action (a press, a drawer opening). Respect reduced motion. No entrance animations.
 
