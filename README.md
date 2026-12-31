@@ -110,4 +110,4 @@ For visual changes, see the [brand guide and design kit](docs/brand.md).
 
 ## Licence
 
-[Apache-2.0](./LICENSE), copyright 2026 Turnout Labs Ltd. Aictors is a trademark of Turnout Labs Ltd.
+[Apache-2.0](./LICENSE), copyright 2027 Turnout Labs Ltd. Aictors is a trademark of Turnout Labs Ltd.
