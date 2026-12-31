@@ -18,6 +18,9 @@ const USAGE = `Usage: aictors [command]
   run <checklist>       Run a checklist on your own model connection
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
+  login                 Sign in with Turnout Labs in your browser
+  whoami                Show the last verified account on this computer
+  logout                Forget the local Turnout Labs account
   doctor                Check Node, Chrome, the viewer port and how local runs are billed
 
 Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.`;
@@ -124,6 +127,9 @@ try {
     await studio(arg, { port: values.port as string | undefined, open: !values['no-open'] });
   } else if (command === 'run') {
     await run(arg, values as { resume: boolean; 'max-steps'?: string });
+  } else if (command === 'login' || command === 'whoami' || command === 'logout') {
+    const { account } = await import('./account.ts');
+    console.log(await account(command));
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
     const { ok, lines } = await doctor();

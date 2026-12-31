@@ -80,6 +80,8 @@ test('buildReport: findings first by severity, pictures inlined, run text escape
   );
   assert.match(html, /data:image\/jpeg;base64/);
   assert.match(html, /First-time visitor/);
+  assert.ok(html.indexOf('Failed (1)') < html.indexOf('<h2>Journey'));
+  assert.match(html, /class="stamp lead failed"/);
   assert.doesNotMatch(html, /<script>alert|<b>/);
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script|src="http|href="http/);
@@ -97,4 +99,23 @@ test('buildReport: a picture past the size cap is left out, not truncated', asyn
   const html = await buildReport({ run, activity, readImage: async () => big });
   assert.match(html, /Screenshot left out/);
   assert.doesNotMatch(html, /src="data:image/);
+});
+
+test('the report uses Studio totals and omits a score for unweighted checks', async () => {
+  const sample: Run = {
+    ...run,
+    checklist_snapshot: {
+      name: 'Visit <shop>',
+      checks: [
+        ...run.checklist_snapshot.checks,
+        { ...run.checklist_snapshot.checks[0]!, key: 'extra' },
+      ],
+    },
+    results: [...run.results, { check: 'extra', status: 'skipped', evidence: 'Optional' }],
+    score: null,
+  };
+  const html = await buildReport({ run: sample, activity: [], readImage: async () => null });
+  assert.match(html, /<h1>Visit &lt;shop&gt;/);
+  assert.match(html, /Passed<\/dt><dd>1 of 2/);
+  assert.doesNotMatch(html, /<dt>Score/);
 });

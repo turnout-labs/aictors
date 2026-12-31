@@ -43,7 +43,7 @@
     .field-error { font-size: 0.75rem; color: var(--destructive); }
     .field-error:empty { display: none; }
     .input {
-      width: 100%; min-width: 0; height: 2.25rem; padding: 0.25rem 0.75rem;
+      width: 100%; min-width: 0; height: var(--control-md); padding: var(--space-1) var(--space-3);
       border: 1px solid var(--input); border-radius: var(--radius-md);
       background: var(--background); color: var(--foreground);
       font: 400 16px/1.4 var(--font-sans);
@@ -52,16 +52,10 @@
     @media (min-width: 48rem) { .input { font-size: 14px; } }
     textarea.input { height: auto; min-height: 5.5rem; padding-block: 0.5rem; resize: vertical; }
     select.input { padding-right: 2rem; }
-    .input::placeholder { color: color-mix(in oklch, var(--muted-foreground) 80%, transparent); }
-    .input:hover { border-color: color-mix(in oklch, var(--foreground) 30%, transparent); }
-    .input:focus-visible {
-      outline: none; border-color: var(--ring);
-      box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 20%, transparent);
-    }
-    .input[aria-invalid='true'] {
-      border-color: var(--destructive);
-      box-shadow: 0 0 0 3px color-mix(in oklch, var(--destructive) 18%, transparent);
-    }
+    .input::placeholder { color: var(--muted-foreground); }
+    .input:hover { border-color: var(--muted-foreground); }
+    .input:focus-visible { outline-offset: 2px; border-color: var(--ring); }
+    .input[aria-invalid='true'] { border-color: var(--destructive); }
     .input.mono { font-family: var(--font-mono); }
     .check-label { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8125rem; }
     .check-label input { margin-top: 0.2rem; accent-color: var(--primary); }

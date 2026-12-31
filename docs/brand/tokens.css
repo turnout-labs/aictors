@@ -50,7 +50,8 @@
   --primary-foreground: light-dark(#f9fafd, var(--ink));
   --destructive: light-dark(var(--fail), #ef675a);
   --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
-  --input: light-dark(#cfd4df, rgb(232 235 246 / 0.14));
+  --input: light-dark(#8189a1, #828ba9);
+  --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
   --ring: light-dark(var(--pencil), #8fb0ff);
   --success: light-dark(#2a8558, #5abb88);
   --success-ink: light-dark(var(--pass), #68c894);
@@ -68,9 +69,23 @@
   --font-display: var(--font-sans);
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
   --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-  --tracking-display: -0.04em;
+  --tracking-display: -0.035em;
   --tracking-heading: -0.025em;
   --tracking-stamp: 0.04em;
+
+  --type-ui: 400 0.875rem/1.5 var(--font-sans);
+  --type-script: 0.9375rem/1.5 var(--font-script);
+
+  /* Shared rhythm and controls */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --control-sm: 2rem;
+  --control-md: 2.5rem;
+  --control-lg: 2.875rem;
 
   /* 3. Shape */
   --radius-page: 4px;
@@ -87,6 +102,81 @@
   --duration-quick: 180ms;
   --duration-base: 250ms;
   --duration-slow: 360ms;
+}
+/* One verdict mark. Repeated rows stay level for scanning. */
+.stamp {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  font: 800 0.6875rem/1 var(--font-sans);
+  letter-spacing: var(--tracking-stamp);
+  text-transform: uppercase;
+  padding: 5px 7px 4px;
+  border: 2px solid currentColor;
+  border-radius: var(--radius-stamp);
+  background: var(--card);
+}
+.run-sheet {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-block-start: var(--space-1) solid var(--rev-blue);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: clamp(var(--space-4), 3vw, var(--space-6));
+  font-variant-numeric: tabular-nums;
+}
+.run-sheet .stamp.lead {
+  font-size: 0.8125rem;
+  padding: 0.4rem 0.625rem;
+  transform: rotate(var(--stamp-tilt));
+}
+.meter {
+  display: flex;
+  height: var(--space-2);
+  border-radius: var(--radius-page);
+  overflow: hidden;
+  background: var(--muted);
+}
+.meter .passed {
+  background: var(--success);
+}
+.meter .failed {
+  background: var(--destructive);
+}
+.meter .error {
+  background: var(--warning);
+}
+.page .rev {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: 600 0.75rem/1.5 var(--font-mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.page .rev::before {
+  content: '';
+  flex: 1;
+  border-top: 1px solid currentColor;
+  opacity: 0.3;
+}
+.page .stamp {
+  transform: rotate(var(--stamp-tilt));
+  background: var(--paper);
+}
+.btn.primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  color: var(--primary-foreground);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active {
+    transform: none !important;
+  }
 }
 /* Printed reports stay on paper. */
 @media print {

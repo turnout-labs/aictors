@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -15,10 +15,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://aictors.app/" />
     <meta property="og:title" content="Aictors: AI persona user testing in your coding agent" />
-    <meta
-      property="og:description"
-      content="See where your app fails a real person, before anyone else does."
-    />
+    <meta property="og:description" content="Find friction with AI test users." />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
       {
@@ -76,7 +73,8 @@
         --primary-foreground: light-dark(#f9fafd, var(--ink));
         --destructive: light-dark(var(--fail), #ef675a);
         --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
-        --input: light-dark(#cfd4df, rgb(232 235 246 / 0.14));
+        --input: light-dark(#8189a1, #828ba9);
+        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
         --ring: light-dark(var(--pencil), #8fb0ff);
         --success: light-dark(#2a8558, #5abb88);
         --success-ink: light-dark(var(--pass), #68c894);
@@ -94,9 +92,23 @@
         --font-display: var(--font-sans);
         --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
         --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --tracking-display: -0.04em;
+        --tracking-display: -0.035em;
         --tracking-heading: -0.025em;
         --tracking-stamp: 0.04em;
+
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+        --type-script: 0.9375rem/1.5 var(--font-script);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
 
         /* 3. Shape */
         --radius-page: 4px;
@@ -113,6 +125,81 @@
         --duration-quick: 180ms;
         --duration-base: 250ms;
         --duration-slow: 360ms;
+      }
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 800 0.6875rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        text-transform: uppercase;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-block-start: var(--space-1) solid var(--rev-blue);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.625rem;
+        transform: rotate(var(--stamp-tilt));
+      }
+      .meter {
+        display: flex;
+        height: var(--space-2);
+        border-radius: var(--radius-page);
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .page .rev {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: 600 0.75rem/1.5 var(--font-mono);
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .page .rev::before {
+        content: '';
+        flex: 1;
+        border-top: 1px solid currentColor;
+        opacity: 0.3;
+      }
+      .page .stamp {
+        transform: rotate(var(--stamp-tilt));
+        background: var(--paper);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
+        }
       }
       /* Printed reports stay on paper. */
       @media print {
@@ -162,15 +249,9 @@
       .brand {
         display: flex;
         align-items: center;
-        gap: 10px;
-        font-weight: 800;
-        font-size: 1.25rem;
-        letter-spacing: -0.03em;
-        text-decoration: none;
       }
       .brand svg {
-        width: 30px;
-        height: 30px;
+        height: 32px;
       }
       nav a {
         margin-left: 22px;
@@ -194,7 +275,7 @@
         font-size: clamp(2.5rem, 5.6vw, 4.25rem);
         font-weight: 800;
         line-height: 1;
-        letter-spacing: -0.045em;
+        letter-spacing: var(--tracking-display);
         margin: 0 0 24px;
         text-wrap: balance;
       }
@@ -208,26 +289,25 @@
       .ctas {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: var(--space-3);
       }
       .btn {
         display: inline-flex;
         align-items: center;
-        height: 46px;
+        min-height: var(--control-lg);
         padding: 0 20px;
         border-radius: var(--radius-lg);
-        border: 1.5px solid var(--foreground);
+        border: 1px solid var(--input);
+        background: var(--card);
         font-weight: 650;
         text-decoration: none;
-        transition: transform 120ms ease;
+        transition: transform var(--duration-press) var(--ease-snap);
+      }
+      .btn:hover {
+        background: var(--accent);
       }
       .btn:active {
         transform: translateY(1px);
-      }
-      .btn.primary {
-        background: var(--primary);
-        color: var(--primary-foreground);
-        border-color: var(--primary);
       }
 
       /* The script: one run written as a screenplay page and marked up in
@@ -241,7 +321,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        border-radius: 4px;
+        border-radius: var(--radius-page);
         box-shadow: 0 1px 2px rgb(29 35 64 / 0.12);
       }
       .script::before {
@@ -253,23 +333,21 @@
         transform: translate(9px, -9px) rotate(1deg);
       }
       .page {
+        color-scheme: light;
         position: relative;
         z-index: 1;
         background: var(--rev-blue);
         color: var(--ink);
-        border-radius: 4px;
+        border-radius: var(--radius-page);
         padding: 30px 36px 34px 48px;
-        font: 14.5px/1.5 var(--font-script);
+        font: var(--type-script);
         box-shadow: var(--shadow-paper);
       }
       .page p {
         margin: 0;
       }
       .page .rev {
-        text-align: right;
-        font-size: 12px;
-        color: var(--ink-soft);
-        margin-bottom: 18px;
+        margin-bottom: var(--space-4);
       }
       .page .slug {
         display: flex;
@@ -295,30 +373,24 @@
         margin: 0 14% 14px 22%;
       }
       .page .note {
+        color: var(--ink);
         display: flex;
         gap: 10px;
         align-items: baseline;
         margin: -4px 0 16px 22%;
-        font: italic 600 13.5px/1.4 var(--font-sans);
+        font: 600 14px/1.45 var(--font-sans);
       }
-      .stamp {
-        flex: none;
-        font: normal 800 11px/1 var(--font-sans);
-        letter-spacing: 0.04em;
-        padding: 5px 7px 4px;
-        border: 2px solid currentColor;
-        border-radius: 5px;
-        transform: rotate(-3deg);
-        background: var(--paper);
-      }
-      .note.pass {
+      .note.pass .stamp {
         color: var(--pass);
       }
-      .note.fail {
+      .note.fail .stamp {
         color: var(--fail);
       }
       .ring {
-        background: linear-gradient(transparent 74%, rgb(200 50 43 / 0.28) 74%);
+        background: linear-gradient(
+          transparent 74%,
+          color-mix(in srgb, var(--fail) 28%, transparent) 74%
+        );
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
       }
@@ -396,8 +468,9 @@
         margin: 0;
         padding: 18px 20px;
         background: var(--muted);
-        border-radius: 10px;
-        overflow-x: auto;
+        border-radius: var(--radius-lg);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
         line-height: 1.7;
       }
       pre .c {
@@ -457,7 +530,7 @@
       @media (max-width: 520px) {
         .page {
           padding: 22px 18px 24px 30px;
-          font-size: 12.5px;
+          font-size: 14px;
         }
         .slug .n {
           margin-left: -20px;
@@ -495,22 +568,19 @@
     <div class="wrap">
       <header class="bar">
         <a class="brand" href="/" aria-label="Aictors home">
-          <svg viewBox="0 0 256 256" aria-hidden="true">
-            <rect width="256" height="256" rx="56" fill="#1d2340" />
-            <g transform="translate(40 40) scale(0.6875)">
-              <path
-                fill="#cfe0f5"
-                fill-rule="evenodd"
-                d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28z"
-              />
-              <path fill="#ffffff" d="M40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z" />
-            </g>
+          <svg viewBox="0 0 880 256" fill="currentColor" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M128 24a52 52 0 1 1 0 104a52 52 0 1 1 0-104zM102 76l18 18l34-34l10 10l-44 44l-28-28zM40 232c0-48.6 39.4-88 88-88s88 39.4 88 88z"
+            />
+            <text x="268" y="176" font-size="168" font-weight="800" letter-spacing="-8">
+              aictors
+            </text>
           </svg>
-          aictors
         </a>
         <nav>
           <a class="hide-sm" href="#how">How it works</a>
-          <a class="hide-sm" href="#start">Get started</a>
+          <a class="hide-sm" href="#start">Set up Aictors</a>
           <a href="https://github.com/turnout-labs/aictors">GitHub</a>
         </nav>
       </header>
@@ -518,21 +588,20 @@
       <main>
         <div class="hero">
           <div>
-            <h1>See where your app fails a real person, before anyone else does.</h1>
+            <h1>Find friction with AI test users.</h1>
             <p class="lede">
-              Aictors brings AI persona user testing into your coding agent. An actor, an AI user
-              with a goal and a point of view, runs your checklist in a real Chrome and brings back
-              a verdict, the evidence and a screenshot for every check.
+              Give an actor a goal and a checklist. It tests your app in Chrome on your machine and
+              shows you where it got stuck, with verdicts, evidence and screenshots.
             </p>
             <div class="ctas">
-              <a class="btn primary" href="#start">Get started</a>
+              <a class="btn primary" href="#start">Set up Aictors</a>
               <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
           </div>
 
           <div class="script">
             <div class="page">
-              <p class="rev">checklists/checkout.json, run 4</p>
+              <p class="rev">CHECKOUT · RUN 4</p>
               <p class="slug">
                 <span class="n">1</span><span>INT. CHECKOUT, LOCALHOST:3000 - DAY</span>
               </p>

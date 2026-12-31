@@ -8,7 +8,7 @@
     .h { font: 600 17px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #1D2340; }
     .p { font: 400 14px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
     .m { font: 400 13px ui-monospace, 'SF Mono', Menlo, monospace; fill: #1D2340; }
-    .hm { font: 600 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #2F5FD0; }
+    .hm { font: 600 17px ui-monospace, 'SF Mono', Menlo, monospace; fill: #1D2340; }
     .l { font: 400 12px system-ui, -apple-system, 'Segoe UI', sans-serif; fill: #545B78; }
     .line { stroke: #545B78; stroke-width: 1.5; fill: none; }
     .head { fill: #545B78; }
@@ -16,11 +16,11 @@
       .bg { fill: #12162B; }
       .box { fill: #1D2340; stroke: rgb(235 239 242 / .13); }
       .hub { fill: #1D2340; stroke: #8FB0FF; }
-      .h, .m { fill: #E9EEF7; }
-      .p, .l { fill: #8A91AA; }
+      .h, .m { fill: #E8EBF6; }
+      .p, .l { fill: #A3AAC4; }
       .hm { fill: #8FB0FF; }
-      .line { stroke: #8A91AA; }
-      .head { fill: #8A91AA; }
+      .line { stroke: #A3AAC4; }
+      .head { fill: #A3AAC4; }
     }
   </style>
   <defs>

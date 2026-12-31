@@ -47,7 +47,8 @@
         --primary-foreground: light-dark(#f9fafd, var(--ink));
         --destructive: light-dark(var(--fail), #ef675a);
         --border: light-dark(var(--rule), rgb(232 235 246 / 0.12));
-        --input: light-dark(#cfd4df, rgb(232 235 246 / 0.14));
+        --input: light-dark(#8189a1, #828ba9);
+        --primary-hover: color-mix(in oklab, var(--primary) 88%, white);
         --ring: light-dark(var(--pencil), #8fb0ff);
         --success: light-dark(#2a8558, #5abb88);
         --success-ink: light-dark(var(--pass), #68c894);
@@ -65,9 +66,23 @@
         --font-display: var(--font-sans);
         --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
         --font-script: 'Courier Prime', 'Courier New', Courier, ui-monospace, monospace;
-        --tracking-display: -0.04em;
+        --tracking-display: -0.035em;
         --tracking-heading: -0.025em;
         --tracking-stamp: 0.04em;
+
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+        --type-script: 0.9375rem/1.5 var(--font-script);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
 
         /* 3. Shape */
         --radius-page: 4px;
@@ -84,6 +99,81 @@
         --duration-quick: 180ms;
         --duration-base: 250ms;
         --duration-slow: 360ms;
+      }
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 800 0.6875rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        text-transform: uppercase;
+        padding: 5px 7px 4px;
+        border: 2px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-block-start: var(--space-1) solid var(--rev-blue);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.8125rem;
+        padding: 0.4rem 0.625rem;
+        transform: rotate(var(--stamp-tilt));
+      }
+      .meter {
+        display: flex;
+        height: var(--space-2);
+        border-radius: var(--radius-page);
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .page .rev {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        font: 600 0.75rem/1.5 var(--font-mono);
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .page .rev::before {
+        content: '';
+        flex: 1;
+        border-top: 1px solid currentColor;
+        opacity: 0.3;
+      }
+      .page .stamp {
+        transform: rotate(var(--stamp-tilt));
+        background: var(--paper);
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
+        }
       }
       /* Printed reports stay on paper. */
       @media print {
@@ -173,8 +263,8 @@
         padding: 20px 0;
       }
       .lockup {
+        flex: none;
         height: 28px;
-        color: var(--primary);
       }
       nav.scroll {
         display: flex;
@@ -341,7 +431,7 @@
         max-width: 36em;
       }
       .t-ui {
-        font: 400 14px/1.5 var(--font-sans);
+        font: var(--type-ui);
       }
       .t-script {
         font: 700 15px/1.5 var(--font-script);
@@ -358,8 +448,8 @@
         text-decoration: none;
         align-items: center;
         gap: 8px;
-        height: 40px;
-        padding: 0 16px;
+        min-height: var(--control-md);
+        padding: 0 var(--space-4);
         border-radius: var(--radius-lg);
         border: 1px solid var(--input);
         background: var(--card);
@@ -375,30 +465,30 @@
       .btn:active {
         transform: translateY(1px);
       }
-      .btn.primary {
-        background: var(--primary);
-        color: var(--primary-foreground);
-        border-color: var(--primary);
-        box-shadow: var(--shadow-card);
+      .btn:disabled {
+        opacity: 0.45;
+        pointer-events: none;
       }
-      .btn.primary:hover {
-        background: color-mix(in oklab, var(--primary) 88%, white);
-      }
-      .btn.ghost {
+      .btn.ghost:not(:hover) {
         background: transparent;
         border-color: transparent;
       }
       .btn.danger {
         color: var(--destructive);
       }
+      .btn.danger:hover {
+        background: var(--card);
+        color: var(--destructive);
+        border-color: currentColor;
+      }
       .btn.lg {
-        height: 46px;
+        min-height: var(--control-lg);
         padding: 0 20px;
         font-size: 16px;
       }
       .btn.sm {
-        height: 32px;
-        padding: 0 12px;
+        min-height: var(--control-sm);
+        padding: 0 var(--space-3);
         font-size: 13px;
         border-radius: var(--radius-md);
       }
@@ -422,13 +512,11 @@
         border: 1px solid var(--input);
         border-radius: var(--radius-md);
         padding: 8px 12px;
-        min-height: 40px;
+        min-height: var(--control-md);
         width: 100%;
       }
-      input:focus-visible,
-      select:focus-visible,
-      textarea:focus-visible {
-        outline-offset: 0;
+      input[aria-invalid='true'] {
+        border-color: var(--destructive);
       }
       .hint {
         font-size: 13px;
@@ -439,18 +527,6 @@
         color: var(--destructive);
       }
 
-      .stamp {
-        display: inline-block;
-        flex: none;
-        font: 800 11px/1 var(--font-sans);
-        letter-spacing: var(--tracking-stamp);
-        text-transform: uppercase;
-        padding: 5px 7px 4px;
-        border: 2px solid currentColor;
-        border-radius: var(--radius-stamp);
-        transform: rotate(var(--stamp-tilt));
-        background: var(--card);
-      }
       .pass {
         color: var(--success-ink);
       }
@@ -516,6 +592,7 @@
       }
       .runhead {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         gap: 12px;
         align-items: center;
@@ -525,15 +602,7 @@
         font-weight: 650;
       }
       .meter {
-        display: flex;
-        height: 6px;
-        border-radius: 3px;
-        overflow: hidden;
-        background: var(--muted);
-        margin: 4px 0 12px;
-      }
-      .meter span {
-        background: var(--c);
+        margin: var(--space-3) 0;
       }
       pre.code {
         margin: 0;
@@ -545,11 +614,10 @@
       }
       .appbar {
         display: flex;
-        overflow-x: auto;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 16px;
-        padding: 0 16px;
-        height: 52px;
+        gap: var(--space-3);
+        padding: var(--space-3);
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         background: var(--background);
@@ -571,9 +639,70 @@
       .appbar a[aria-current] {
         color: var(--foreground);
         font-weight: 600;
+        background: var(--accent);
+        padding: var(--space-1) var(--space-2);
+        border-radius: var(--radius-md);
       }
       .appbar .btn {
         margin-left: auto;
+      }
+      .panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .measure {
+        height: var(--space-6);
+        background: var(--primary);
+        margin-bottom: var(--space-2);
+      }
+      .asset {
+        display: grid;
+        gap: var(--space-4);
+        justify-items: start;
+        padding: var(--space-6);
+        background: var(--card);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+      .asset img {
+        height: 52px;
+        max-width: 100%;
+      }
+      .package {
+        margin-top: var(--space-6);
+      }
+      .package pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .package h3 {
+        margin: 0;
+      }
+      @media (max-width: 520px) {
+        header.bar {
+          flex-wrap: wrap;
+        }
+        nav.scroll {
+          flex-wrap: wrap;
+          gap: var(--space-3);
+        }
+        .panel {
+          padding: var(--space-4);
+        }
+        .check {
+          grid-template-columns: 1fr;
+          justify-items: start;
+        }
+        .check .ev {
+          grid-column: 1;
+        }
+        .script .page {
+          padding: 22px 18px;
+        }
+        .script .page .note,
+        .script .page .line {
+          margin-inline: 0;
+        }
       }
 
       /* The script page: the one bold thing. Always paper-coloured. */
@@ -598,22 +727,18 @@
         transform: translate(9px, -9px) rotate(1deg);
       }
       .page {
+        color-scheme: light;
         position: relative;
         z-index: 1;
         background: var(--rev-blue);
         color: var(--ink);
         border-radius: var(--radius-page);
         padding: 28px 32px 30px 46px;
-        font: 14.5px/1.5 var(--font-script);
+        font: var(--type-script);
         box-shadow: var(--shadow-paper);
       }
       .page p {
         margin: 0 0 14px;
-      }
-      .page .rev {
-        text-align: right;
-        font-size: 12px;
-        color: var(--ink-soft);
       }
       .page .slug {
         font-weight: 700;
@@ -626,24 +751,24 @@
         margin: 0 12% 14px 22%;
       }
       .page .note {
+        color: var(--ink);
         display: flex;
         gap: 10px;
         align-items: baseline;
         margin: -4px 0 16px 22%;
-        font: italic 600 13.5px/1.4 var(--font-sans);
+        font: 600 14px/1.45 var(--font-sans);
       }
-      .page .note.pass {
+      .page .note.pass .stamp {
         color: var(--pass);
       }
-      .page .note.fail {
+      .page .note.fail .stamp {
         color: var(--fail);
       }
-      .page .stamp {
-        background: var(--paper);
-        font-style: normal;
-      }
       .ring {
-        background: linear-gradient(transparent 74%, rgb(200 50 43 / 0.28) 74%);
+        background: linear-gradient(
+          transparent 74%,
+          color-mix(in srgb, var(--fail) 28%, transparent) 74%
+        );
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
       }
@@ -692,6 +817,7 @@
         margin: 0;
       }
       .social .sheet {
+        color-scheme: light;
         background: var(--rev-blue);
         color: var(--ink);
         border-radius: 0.4cqw;
@@ -846,9 +972,10 @@
           </text>
         </svg>
         <nav class="scroll" aria-label="Sections">
+          <a href="#identity">Identity</a>
           <a href="#colour">Colour</a>
           <a href="#type">Type</a>
-          <a href="#shape">Shape</a>
+          <a href="#shape">Spacing and shape</a>
           <a href="#components">Components</a>
           <a href="#marketing">Marketing</a>
           <a href="#voice">Voice</a>
@@ -885,6 +1012,55 @@
           </div>
         </div>
       </div>
+
+      <section id="identity">
+        <h2>Identity and package</h2>
+        <p class="intro">
+          The check is the actor’s face. Give it half a glyph of space on each side. Use the tile at
+          16px and above, the full name at 20px and above. Select a mark to open its source.
+        </p>
+        <div class="grid" style="--min: 230px">
+          <a class="asset light" href="aictors-lockup-ink.svg"
+            ><img src="aictors-lockup-ink.svg" alt="Aictors" />Ink lockup · SVG</a
+          >
+          <a class="asset dark" href="aictors-lockup-paper.svg"
+            ><img src="aictors-lockup-paper.svg" alt="Aictors" />Paper lockup · SVG</a
+          >
+          <a class="asset light" href="aictors-icon.svg"
+            ><img src="aictors-icon.svg" alt="" />Browser icon · SVG</a
+          >
+          <a class="asset dark" href="aictors-icon-512.png"
+            ><img src="aictors-icon-512.png" alt="" />Plugin icon · 512px PNG</a
+          >
+        </div>
+        <div class="pair package">
+          <div class="panel light">
+            <h3 class="row">
+              <img src="aictors-icon.svg" width="36" height="36" alt="" /> Aictors
+            </h3>
+            <div>
+              AI persona user testing, inside your coding agent. Find out where an AI test user gets
+              stuck.
+            </div>
+            <pre class="code">npx aictors studio</pre>
+            <span class="soft small"
+              >README · Keep the name selectable and the first command easy to copy.</span
+            >
+          </div>
+          <div class="panel dark">
+            <h3>Terminal</h3>
+            <pre class="code">
+npx aictors run checkout
+
+Failed:
+- [delivery] £4.95 first appears on the payment step.</pre>
+            <span class="soft small"
+              >CLI excerpt · Keep the check key and observation together, even in a plain text
+              log.</span
+            >
+          </div>
+        </div>
+      </section>
 
       <section id="colour">
         <h2>Colour</h2>
@@ -925,7 +1101,7 @@
         </p>
         <div class="spec">
           <div class="meta"><b>Display</b>800, -0.04em, 1.0</div>
-          <div class="t-display">See where it fails a person</div>
+          <div class="t-display">Test the checkout</div>
         </div>
         <div class="spec">
           <div class="meta"><b>Heading</b>800, -0.035em, 1.1</div>
@@ -943,7 +1119,7 @@
           </div>
         </div>
         <div class="spec">
-          <div class="meta"><b>Interface</b>14px, 1.5, in Studio and reports</div>
+          <div class="meta"><b>Interface</b>14px in Studio, 15px in reports</div>
           <div class="t-ui">3 checks · 2 passed · 1 failed · 1 min 12 s</div>
         </div>
         <div class="spec">
@@ -952,24 +1128,59 @@
         </div>
         <div class="spec">
           <div class="meta"><b>Code</b>system mono, commands and paths</div>
-          <div class="t-code">npx aictors run checkout --actor priya</div>
+          <div class="t-code">npx aictors run checkout</div>
         </div>
       </section>
 
       <section id="shape">
-        <h2>Shape and motion</h2>
+        <h2>Spacing, shape and motion</h2>
+        <p class="intro">
+          Use a 4px unit. Keep labels close to their fields and leave more space between decisions.
+        </p>
+        <div class="grid" style="--min: 150px; margin-bottom: var(--space-8)">
+          <div class="card">
+            <div class="measure" style="width: var(--space-1)"></div>
+            <code>--space-1</code>
+            <div class="soft small">4px · Label</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-2)"></div>
+            <code>--space-2</code>
+            <div class="soft small">8px · Icon gap</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-3)"></div>
+            <code>--space-3</code>
+            <div class="soft small">12px · Actions</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-4)"></div>
+            <code>--space-4</code>
+            <div class="soft small">16px · Card inset</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-6)"></div>
+            <code>--space-6</code>
+            <div class="soft small">24px · Panel inset</div>
+          </div>
+          <div class="card">
+            <div class="measure" style="width: var(--space-8)"></div>
+            <code>--space-8</code>
+            <div class="soft small">32px · Section</div>
+          </div>
+        </div>
         <p class="intro">
           Small radii, navy-tinted shadows only on paper that sits on the desk, and motion that
           answers an action. No entrance animations; reduced motion turns it off.
         </p>
         <div class="grid" style="--min: 200px">
-          <div class="card">
+          <div class="card" style="border-radius: var(--radius-page)">
             <h3>Page, 4px</h3>
             <p class="soft small"><code>--radius-page</code> Script pages.</p>
           </div>
           <div class="card" style="border-radius: var(--radius-stamp)">
             <h3>Stamp, 5px</h3>
-            <p class="soft small"><code>--radius-stamp</code> Verdicts, tilted -3°.</p>
+            <p class="soft small"><code>--radius-stamp</code> Lead verdicts tilt -3°.</p>
           </div>
           <div class="card" style="border-radius: var(--radius-md)">
             <h3>Control, 6px</h3>
@@ -1048,7 +1259,7 @@
                 <svg><use href="#icon" /></svg>
                 aictors
               </div>
-              <h3>See where your app fails a real person.</h3>
+              <h3>Find friction with AI test users.</h3>
               <p>AI personas run your checklist in Chrome, from your coding agent.</p>
             </div>
             <div class="sheet">
@@ -1189,7 +1400,7 @@
               <tr>
                 <td>Aictors Studio and the viewer</td>
                 <td><code>src/ui.html</code></td>
-                <td>Synced copy, plus the primary button's light</td>
+                <td>Synced copy</td>
               </tr>
               <tr>
                 <td>Run reports</td>
@@ -1227,7 +1438,7 @@
           ['Rule', '--rule', '#DCE1EC', 'Borders'],
           ['Pass', '--pass', '#1F7A4D', 'Pass verdicts'],
           ['Fail', '--fail', '#C8322B', 'Fail verdicts, errors'],
-          ['Unsure', '--unsure', '#946200', 'Unsure, skipped, warnings'],
+          ['Unsure', '--unsure', '#946200', 'Not judged, warnings'],
           ['Pencil', '--pencil', '#2F5FD0', 'Focus rings, links'],
         ];
         const rev = [
@@ -1247,6 +1458,8 @@
           'primary',
           'primary-foreground',
           'border',
+          'input',
+          'primary-hover',
           'ring',
           'destructive',
           'success-ink',
@@ -1273,7 +1486,7 @@
               <button class="btn primary sm" type="button">Run checklist</button>
             </div>
             <div class="row">
-              <button class="btn primary" type="button">Run checklist</button>
+              <button class="btn" type="button" disabled>Save changes</button>
               <button class="btn" type="button">Open report</button>
               <button class="btn ghost" type="button">Cancel</button>
               <button class="btn danger" type="button">Delete run</button>
@@ -1281,16 +1494,17 @@
             <div class="row">
               <span class="stamp pass">Pass</span>
               <span class="stamp fail">Fail</span>
-              <span class="stamp unsure">Unsure</span>
+              <span class="stamp unsure">Inconclusive</span>
               <span class="actor"><i style="--c: var(--rev-blue)">PR</i>Priya</span>
               <span class="actor"><i style="--c: var(--rev-pink)">SA</i>Sam</span>
             </div>
-            <div class="card">
-              <div class="runhead"><b>Checkout, run 3</b><span class="soft small">1 min 12 s</span></div>
-              <div class="meter"><span style="--c: var(--success); width: 50%"></span><span style="--c: var(--destructive); width: 25%"></span><span style="--c: var(--warning); width: 25%"></span></div>
+            <div class="run-sheet">
+              <div class="runhead"><b>Checkout, run 3</b><span class="stamp lead fail">Failed</span></div>
+              <div class="soft small">1 passed · 1 failed · 1 not judged · 1 min 12 s</div>
+              <div class="meter" aria-hidden="true"><span class="passed" style="flex: 1"></span><span class="failed" style="flex: 1"></span><span class="error" style="flex: 1"></span></div>
               <div class="check"><span class="stamp pass">Pass</span><b>Can pay with Apple Pay</b><span class="ev">Paid in two taps from the basket.</span></div>
               <div class="check"><span class="stamp fail">Fail</span><b>Delivery cost shown before payment</b><span class="ev">£4.95 first appears on the payment step.</span></div>
-              <div class="check"><span class="stamp unsure">Unsure</span><b>Order email arrives</b><span class="ev">No inbox was connected for this run.</span></div>
+              <div class="check"><span class="stamp unsure">Not judged</span><b>Order email arrives</b><span class="ev">No inbox was connected for this run.</span></div>
             </div>
             <label for="url-${scheme}">Start URL
               <input id="url-${scheme}" value="http://localhost:3000/shop" />
@@ -1300,8 +1514,8 @@
               <select id="actor-${scheme}"><option>Priya, 34, on a phone</option><option>Sam, 61, on a laptop</option></select>
             </label>
             <label for="goal-${scheme}">Goal
-              <input id="goal-${scheme}" aria-invalid="true" value="" placeholder="Buy the trainers" />
-              <span class="hint err">Give the actor a goal, for example "Buy the trainers".</span>
+              <input id="goal-${scheme}" aria-invalid="true" aria-describedby="error-${scheme}" value="" placeholder="Buy the trainers" />
+              <span class="hint err" id="error-${scheme}">Give the actor a goal, for example "Buy the trainers".</span>
             </label>
             <pre class="code">npx aictors run checkout</pre>
           </div>`;
