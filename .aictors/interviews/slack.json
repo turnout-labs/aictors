@@ -1,0 +1,21 @@
+{
+  "name": "Slack: usability",
+  "actor": "cautious-beginner",
+  "url": "https://slack.com/pricing",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "Your small office has been told to pick a plan. Work out which plan you need, what it costs for eight people and whether you can stay on the free one."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}

@@ -14,7 +14,7 @@ It doesn't replace testing with real people. It catches the obvious friction fir
 - **Proof you can show your team.** Every finding comes with what the persona tried, what they saw and a screenshot of the moment. No arguing over opinions.
 - **Answers in minutes.** A run takes about a minute. No recruiting, no scheduling, no waiting for the next round of research.
 - **Nothing new to buy or learn.** It uses the coding agent or AI model you already have, and Studio drafts your first personas and checklists for you.
-- **A before and after.** Fix the problem, run it again and watch the fail turn into a pass.
+- **A before and after.** Fix the problem, run it again and watch the fix turn into a pass.
 
 ## Even great sites trip people up
 
@@ -71,11 +71,11 @@ Every way in keeps everything in the same `.aictors/` folder in your project, so
 
 1. **Personas and user journeys, created automatically.** Studio or your coding agent looks at your product and drafts a persona and the journeys to try, as plain sentences such as "Shipping cost is shown before payment". You start by editing, not from a blank page.
 2. **Watch your aictors perform.** An actor is a persona with a goal and a point of view, such as a first-time shopper or a busy finance manager. It uses your product in a real Chrome browser on your computer. You can watch live and stop whenever you like.
-3. **Know exactly what to fix.** Every finding comes with its evidence: what the actor tried, what it saw and a screenshot of the moment. A pass has to point to text or an element that is on the page.
+3. **Know exactly what to fix.** Each failed check comes with a suggested fix, one or two sentences on what to change, and the evidence behind it: what the actor tried, what it saw and a screenshot of the moment. A pass has to point to text or an element that is on the page.
 
 ## Fix it, run it again, watch it pass
 
-Make the change yourself or hand the failure to your coding agent, then run the same checklist again and watch it pass. Each run is compared with the ones before it: which checks were fixed or broke, and which numbers moved further than they usually do.
+Start from the suggested fix: make the change yourself or hand it to your coding agent, then run the same checklist again to see whether the check now passes. Suggested fixes need Aictors 0.8 or later. Each run is compared with the ones before it: which checks were fixed or broke, and which numbers moved further than they usually do.
 
 While the actor works, the browser takes its own measurements: steps, times it went back, load speed, layout shift, form fields and accessibility problems on each page. They are measured, not judged by the model. Comparisons and these measurements need Aictors 0.5 or later.
 
@@ -108,7 +108,7 @@ Cloud runs need Aictors 0.5 or later, and a project on a paid Backsaw plan (a tr
 
 ## Built to be trusted
 
-- **Proof, not opinion.** A pass has to point at something on the page. A fail comes with a screenshot.
+- **Proof, not opinion.** A pass has to point at something on the page. A check to fix comes with a screenshot of what the actor saw, and its fix is labelled as a suggestion.
 - **Your model, nobody else's.** It only ever uses the agent, key or Backsaw plan you chose.
 - **Your browser stays yours.** Every run gets a fresh Chrome profile that's deleted afterwards.
 - **No accidental purchases.** On any site that isn't yours, it won't pay, sign up or type a password.

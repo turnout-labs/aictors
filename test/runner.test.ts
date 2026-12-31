@@ -150,7 +150,12 @@ test('a model that calls the tools gets the same verdicts, files and score as an
     [
       {
         name: 'evaluate_check',
-        arguments: { check: 'shipping', status: 'failed', evidence: 'No shipping anywhere.' },
+        arguments: {
+          check: 'shipping',
+          status: 'failed',
+          evidence: 'No shipping anywhere.',
+          fix: 'Say what shipping costs on the home page.',
+        },
       },
     ],
     [{ name: 'finish_run', arguments: { summary: 'Heading fine, no shipping.' } }],
@@ -176,6 +181,57 @@ test('a model that calls the tools gets the same verdicts, files and score as an
   assert.match(bodies[2]!, /is not visible on the current page/);
   // The brief went to the model without the viewer's key.
   assert.doesNotMatch(bodies.join('\n'), /\?t=/);
+});
+
+test('a failed verdict without a fix goes back to the model, and the one with a fix is kept', async () => {
+  const dir = await project();
+  const failed = { check: 'shipping', status: 'failed', evidence: 'No shipping anywhere.' };
+  const script: Call[][] = [
+    [{ name: 'evaluate_check', arguments: failed }],
+    [
+      {
+        name: 'evaluate_check',
+        arguments: { ...failed, fix: ' Say what shipping costs on the home page. ' },
+      },
+      // On a pass the fix is left out, not refused.
+      {
+        name: 'evaluate_check',
+        arguments: {
+          check: 'heading',
+          status: 'passed',
+          evidence: 'It says Mug Shop.',
+          fix: 'Nothing to change.',
+          locator: { text: 'Mug Shop' },
+        },
+      },
+    ],
+    [{ name: 'finish_run', arguments: { summary: 'Heading fine, no shipping.' } }],
+  ];
+  const { fn, bodies } = fakeFetch((n) => script[n]!);
+  const s = session(dir);
+  const run = await startStandaloneRun({ session: s, connection, checklist: 'shop', fetch: fn });
+  const done = await run.done;
+  await s.close();
+  // The model is told about the fix where it reads its rules: the system prompt, the brief and the tool.
+  assert.match(bodies[0]!, /Every failed verdict carries a fix/);
+  assert.match(bodies[0]!, /A failed verdict needs a fix: one or two plain sentences/);
+  assert.match(bodies[0]!, /Required for failed, left out otherwise\./);
+  assert.doesNotMatch(bodies[0]!, /a failed verdict needs a fix\. Send the same verdict again/);
+  // The refusal is the session's own, and goes back as the tool's result.
+  assert.match(bodies[1]!, /a failed verdict needs a fix\. Send the same verdict again with/);
+  assert.match(bodies[2]!, /Recorded \[shipping\] as failed\./);
+  const saved = await readJson(join(dir, '.aictors', 'runs', run.runId, 'run.json'), RunSchema);
+  assert.deepEqual(
+    saved.results.map((r) => [r.check, r.status, r.fix]),
+    [
+      ['shipping', 'failed', 'Say what shipping costs on the home page.'],
+      ['heading', 'passed', undefined],
+    ]
+  );
+  assert.match(
+    done.report,
+    /To fix:\n- \[shipping\] Suggested fix: Say what shipping costs on the home page\.\n {2}Evidence: No shipping anywhere\./
+  );
 });
 
 test('Stop from the Studio ends the run without another model call', async () => {

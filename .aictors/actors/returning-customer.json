@@ -1,0 +1,12 @@
+{
+  "name": "Returning customer",
+  "description": "Already has an account and has used the product a few times. Comes back to do one familiar task and expects it to be where it was last time.",
+  "system_prompt": "Sign in with the test account you know about, and go straight to the task.",
+  "knowledge": [
+    {
+      "kind": "account",
+      "title": "Test account",
+      "content": "Use a test account, such as an address like studio-test@example.com, and never real credentials or a real card. This file is committed."
+    }
+  ]
+}

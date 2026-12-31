@@ -1,0 +1,24 @@
+{
+  "name": "Figma: what will a team of five cost?",
+  "actor": "comparison-shopper",
+  "url": "https://www.figma.com/pricing/",
+  "instructions": "You run a five-person product team: three designers and two developers. From the pricing page, work out what you would pay each month, how monthly and yearly billing differ, and how you would get out of it. Do not sign up.",
+  "checks": [
+    {
+      "key": "seat-prices",
+      "description": "The price of each kind of paid seat is shown as a number"
+    },
+    {
+      "key": "billing-difference",
+      "description": "The monthly-billing and yearly-billing price of the same seat can both be seen"
+    },
+    {
+      "key": "free-limits",
+      "description": "The limits of the free plan are stated with numbers"
+    },
+    {
+      "key": "cancel-terms",
+      "description": "The pricing page or its questions say how to cancel or downgrade, or whether you get a refund"
+    }
+  ]
+}

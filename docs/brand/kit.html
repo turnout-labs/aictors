@@ -982,8 +982,11 @@
           </p>
           <blockquote>“Delivery is £4.95? Why am I only seeing that now?”</blockquote>
           <p class="note">
-            <span class="stamp fail">Fail</span
-            ><span>“Delivery £4.95” first appears on the payment step. Screenshot 3.</span>
+            <span class="stamp fail">Fix</span
+            ><span
+              >Suggested fix: show delivery in the basket. Evidence: “Delivery £4.95” first appears
+              on the payment step. Screenshot 3.</span
+            >
           </p>
         </div>
       </div>
@@ -1029,11 +1032,12 @@
             <pre class="code">
 npx aictors run checkout
 
-Failed:
-- [delivery] £4.95 first appears on the payment step.</pre>
+To fix:
+- [delivery] Suggested fix: Show the delivery cost in the basket.
+  Evidence: £4.95 first appears on the payment step.</pre>
             <span class="soft small"
-              >CLI excerpt · Keep the check key and observation together, even in a plain text
-              log.</span
+              >CLI excerpt · Keep the check key, the fix and the observation together, even in a
+              plain text log.</span
             >
           </div>
         </div>
@@ -1092,7 +1096,7 @@ Failed:
         </div>
         <div class="spec">
           <div class="meta"><b>Interface</b>14px in Studio, 15px in reports</div>
-          <div class="t-ui">3 checks · 2 passed · 1 failed · 1 min 12 s</div>
+          <div class="t-ui">3 checks · 2 passed · 1 to fix · 1 min 12 s</div>
         </div>
         <div class="spec">
           <div class="meta"><b>Code</b>system mono, commands and paths</div>
@@ -1225,7 +1229,7 @@ Failed:
             <div class="sheet">
               <b>Sign up, email step</b>
               <span>Sam, 61, is not sure what a "workspace" is.</span>
-              <span><span class="stamp fail">Fail</span>Jargon on step one.</span>
+              <span><span class="stamp fail">Fix</span>Jargon on step one.</span>
               <span><span class="stamp">Pass</span>Confirmed in one tap.</span>
             </div>
           </div>
@@ -1250,7 +1254,7 @@ Failed:
             <span class="n">3</span>
             <div>
               <h3>Read the verdicts</h3>
-              <p>Pass, fail or unsure, each with a screenshot.</p>
+              <p>Pass, fix or unsure, each with a screenshot.</p>
             </div>
           </div>
         </div>
@@ -1312,7 +1316,10 @@ Failed:
                 <td>Get started</td>
               </tr>
               <tr>
-                <td>Fail: Delivery £4.95 first appears on the payment step.</td>
+                <td>
+                  Suggested fix: Show the delivery cost in the basket. Evidence: Delivery £4.95
+                  first appears on the payment step.
+                </td>
                 <td>Oops! Something looks off.</td>
               </tr>
               <tr>
@@ -1389,7 +1396,12 @@ Failed:
           ['Mist', '--mist', '#ADB2B1', 'Quieter text on graphite'],
           ['Aluminium', '--aluminium', '#D5D8D7', 'Lead panels, and the ground of the steel'],
           ['White', '--white', '#F4F5F4', 'The page. The logo and text on graphite'],
-          ['Fail', '--fail', '#B42318', 'Failures and errors, always beside a word'],
+          [
+            'Fail',
+            '--fail',
+            '#B42318',
+            'Checks to fix, failed runs and errors, always beside a word',
+          ],
         ];
         const semantic = [
           'background',
@@ -1436,17 +1448,17 @@ Failed:
             </div>
             <div class="row">
               <span class="stamp pass">Pass</span>
-              <span class="stamp fail">Fail</span>
+              <span class="stamp fail">Fix</span>
               <span class="stamp unsure">Inconclusive</span>
               <span class="actor"><i style="--c: var(--aluminium)">PR</i>Priya</span>
               <span class="actor"><i style="--c: var(--mist)">SA</i>Sam</span>
             </div>
             <div class="run-sheet">
               <div class="runhead"><b>Checkout, run 3</b><span class="stamp lead fail">Failed</span></div>
-              <div class="soft small">1 passed · 1 failed · 1 not judged · 1 min 12 s</div>
+              <div class="soft small">1 passed · 1 to fix · 1 not judged · 1 min 12 s</div>
               <div class="meter" aria-hidden="true"><span class="passed" style="flex: 1"></span><span class="failed" style="flex: 1"></span><span class="error" style="flex: 1"></span></div>
               <div class="check"><span class="stamp pass">Pass</span><b>Can pay with Apple Pay</b><span class="ev">Paid in two taps from the basket.</span></div>
-              <div class="check"><span class="stamp fail">Fail</span><b>Delivery cost shown before payment</b><span class="ev">£4.95 first appears on the payment step.</span></div>
+              <div class="check"><span class="stamp fail">Fix</span><b>Delivery cost shown before payment</b><span class="ev">Suggested fix: Show the delivery cost in the basket. Evidence: £4.95 first appears on the payment step.</span></div>
               <div class="check"><span class="stamp unsure">Not judged</span><b>Order email arrives</b><span class="ev">No inbox was connected for this run.</span></div>
             </div>
             <label for="url-${scheme}">Start URL

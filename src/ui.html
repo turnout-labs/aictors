@@ -196,10 +196,23 @@
       h3 {
         margin: 0;
         font-weight: 500;
+      }
+      /* Size carries the hierarchy: nothing is set bold. */
+      strong,
+      b {
+        font-weight: 500;
+      }
+      h1,
+      h2,
+      h3,
+      summary {
         text-wrap: balance;
       }
       p,
-      li {
+      li,
+      dd,
+      td,
+      blockquote {
         text-wrap: pretty;
       }
       p {
@@ -270,11 +283,6 @@
           padding-inline: 1.5rem;
         }
       }
-      @media (min-width: 64rem) {
-        .container {
-          padding-inline: 2rem;
-        }
-      }
       .bar {
         position: relative;
         border-bottom: 1px solid var(--border);
@@ -286,77 +294,93 @@
         width: min(45%, 44rem);
         background: url('/steel.svg') right bottom / cover no-repeat;
       }
+      /* The name, "Studio" and the links stand on one baseline, in any face: the row
+         is aligned by baseline, and each link is as tall as the bar, so its label
+         sets that baseline and its underline sits flush with the bar's bottom edge.
+         On a phone the links wrap under the name and both rows are shorter. */
       .bar .container {
         position: relative;
-      }
-      .bar .container {
         display: flex;
         flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 2rem;
-        min-height: 3.5rem;
-        padding-block: 0.5rem;
+        align-items: baseline;
+        gap: 0 2rem;
+        min-height: 2.75rem;
       }
       .product {
         display: inline-flex;
-        align-items: center;
+        align-items: baseline;
         gap: 0.5rem;
-        font-weight: 500;
-        letter-spacing: -0.012em;
+        padding-block: 0.5rem;
         white-space: nowrap;
       }
-      /* "Aictors Studio" as one line of lettering, in the text colour. */
+      /* "Aictors Studio" as one line of lettering, in the text colour. Its letters
+         stand 24/256 above the foot of its box, and a flex row takes that foot as the
+         baseline, so the drawing is set down by as much. */
       .product .wordmark {
         display: block;
+        position: relative;
+        top: calc(1.375rem * 24 / 256);
         height: 1.375rem;
+        margin-top: -0.5rem;
       }
       .product .studio {
         fill: var(--muted-foreground);
       }
       .bar nav {
         display: flex;
-        gap: 0.25rem;
-        margin-inline: -0.5rem;
+        align-items: stretch;
+        gap: 1rem;
       }
       .bar nav a {
-        padding: 0.25rem 0.5rem;
-        border-radius: var(--radius-md);
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 0.25rem;
         color: var(--muted-foreground);
+        font-weight: 500;
         text-decoration: none;
         white-space: nowrap;
-        transition: color var(--duration-quick) ease;
+        box-shadow: inset 0 -2px 0 transparent;
+        transition: color var(--duration-quick) var(--ease-snap);
+      }
+      @media (min-width: 40rem) {
+        .bar .container,
+        .bar nav a {
+          min-height: 3.5rem;
+        }
+        .product {
+          padding-block: 0.75rem;
+        }
       }
       .bar nav a:hover {
         color: var(--foreground);
       }
       .bar nav a[aria-current='page'] {
         color: var(--foreground);
-        box-shadow: inset 0 -1px currentColor;
+        box-shadow: inset 0 -2px 0 var(--foreground);
+      }
+      .bar nav a:focus-visible {
+        outline-offset: -2px;
       }
       main {
         flex: 1;
-        padding-block: 2rem 4rem;
-      }
-      @media (min-width: 40rem) {
-        main {
-          padding-block: 2.5rem 5rem;
-        }
+        padding-block: clamp(2rem, 5vw, 3.5rem) clamp(4rem, 8vw, 6rem);
       }
       footer {
         border-top: 1px solid var(--border);
-        padding-block: 1.5rem 2rem;
-        font-size: 0.75rem;
+        padding-block: 1.75rem 2.5rem;
+        font-size: 0.8125rem;
         color: var(--muted-foreground);
       }
       footer p {
-        max-width: 42rem;
+        max-width: 46rem;
       }
       footer a,
       .link {
         color: var(--foreground);
-        text-underline-offset: 3px;
+        text-underline-offset: 0.2em;
         text-decoration-color: var(--border);
-        transition: text-decoration-color var(--duration-quick) ease;
+        transition: text-decoration-color var(--duration-quick) var(--ease-snap);
       }
       footer a:hover,
       .link:hover {
@@ -365,29 +389,25 @@
 
       /* ── Page header (PageHeader, PageTitle) ──────────────── */
       .page-header {
-        margin-bottom: var(--space-8);
-      }
-      @media (min-width: 40rem) {
-        .page-header {
-          margin-bottom: 2.5rem;
-        }
+        margin-bottom: clamp(2rem, 4vw, 3rem);
       }
       .back {
         display: flex;
         min-width: 0;
         align-items: center;
         gap: 0.5rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.25rem;
         font-size: 0.875rem;
         color: var(--muted-foreground);
       }
       .back a {
         display: inline-flex;
         flex-shrink: 0;
+        max-width: 100%;
         align-items: center;
         gap: 0.375rem;
         text-decoration: none;
-        transition: color var(--duration-quick) ease;
+        transition: color var(--duration-quick) var(--ease-snap);
       }
       .back a:hover {
         color: var(--foreground);
@@ -407,7 +427,7 @@
         max-width: 100%;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: 0.5rem;
+        gap: 0.75rem;
       }
       .title-row {
         display: flex;
@@ -418,24 +438,22 @@
       }
       .page-title {
         font-family: var(--font-display);
-        font-size: 1.875rem;
+        font-size: clamp(2rem, 3.6vw, 2.5rem);
         font-weight: 400;
         letter-spacing: var(--tracking-display);
-        line-height: 1.1;
+        line-height: 1.05;
         overflow-wrap: anywhere;
-      }
-      @media (min-width: 40rem) {
-        .page-title {
-          font-size: 2.25rem;
-        }
       }
       .description {
         max-width: 42rem;
+        font-size: 1rem;
+        line-height: 1.55;
         color: var(--muted-foreground);
+        overflow-wrap: anywhere;
       }
       @media (min-width: 40rem) {
         .description {
-          font-size: 1rem;
+          font-size: 1.0625rem;
         }
       }
       .actions {
@@ -444,7 +462,7 @@
         flex-shrink: 0;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.75rem;
       }
       .chips {
         display: flex;
@@ -462,13 +480,13 @@
       .chip {
         display: inline-flex;
         max-width: 100%;
-        height: 1.5rem;
+        height: 1.75rem;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0.125rem 0.625rem;
+        gap: 0.375rem;
+        padding: 0.25rem 0.75rem;
         border: 1px solid var(--border);
         border-radius: 0;
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         color: var(--muted-foreground);
         text-decoration: none;
         white-space: nowrap;
@@ -477,26 +495,19 @@
           border-color var(--duration-quick) var(--ease-snap);
       }
       .chip svg.icon {
-        width: 0.75rem;
-        height: 0.75rem;
+        width: 0.875rem;
+        height: 0.875rem;
       }
       a.chip:hover {
         color: var(--foreground);
-        border-color: color-mix(in oklch, var(--foreground) 25%, transparent);
+        border-color: var(--input);
       }
       @media (min-width: 40rem) {
         .chips {
           gap: 0.5rem;
         }
         .chip {
-          height: 1.75rem;
-          gap: 0.375rem;
-          padding: 0.25rem 0.75rem;
-          font-size: 0.75rem;
-        }
-        .chip svg.icon {
-          width: 0.875rem;
-          height: 0.875rem;
+          font-size: 0.8125rem;
         }
       }
 
@@ -505,30 +516,29 @@
         display: inline-flex;
         align-items: center;
         gap: 0.25rem;
-        padding: 0.125rem 0.625rem;
+        padding: 0.1875rem 0.5rem;
         border: 1px solid transparent;
         border-radius: 0;
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         font-weight: 500;
         line-height: 1.4;
         white-space: nowrap;
       }
       .badge svg.icon {
-        width: 0.75rem;
-        height: 0.75rem;
-      }
-      .badge.lg {
-        gap: 0.375rem;
-        padding: 0.25rem 0.75rem;
-        font-size: 0.75rem;
-      }
-      .badge.lg svg.icon {
         width: 0.875rem;
         height: 0.875rem;
       }
+      .badge.lg {
+        gap: 0.375rem;
+        padding: 0.3125rem 0.75rem;
+        font-size: 0.8125rem;
+      }
+      .badge.lg svg.icon {
+        width: 1rem;
+        height: 1rem;
+      }
       .badge.sm {
-        padding: 1px 0.5rem;
-        font-size: 0.6875rem;
+        padding: 1px 0.375rem;
       }
       .badge.outline {
         border-color: var(--border);
@@ -577,6 +587,23 @@
       .bulb.live {
         animation: marquee-dot 1.6s ease-in-out infinite;
       }
+      /* A verdict is a stamp, as on the site. Badges are for counts and facts. */
+      .stamp.lead {
+        font-size: 0.9375rem;
+        padding: 0.4375rem 0.75rem;
+      }
+      .stamp.sm {
+        font-size: 0.75rem;
+        padding: 4px 6px;
+        white-space: nowrap;
+      }
+      .stamp.quiet {
+        color: var(--muted-foreground);
+      }
+      .stamp .bulb {
+        margin-right: 0.375rem;
+        vertical-align: 0.1em;
+      }
 
       /* ── Button ───────────────────────────────────────────── */
       .btn {
@@ -591,23 +618,21 @@
         border: 1px solid transparent;
         border-radius: var(--radius-md);
         font: 500 0.8125rem/1 var(--font-sans);
-        letter-spacing: -0.003em;
         text-decoration: none;
         white-space: nowrap;
         cursor: pointer;
         transition:
           transform var(--duration-press) var(--ease-snap),
-          background-color var(--duration-quick) ease,
-          border-color var(--duration-quick) ease,
-          color var(--duration-quick) ease,
-          box-shadow var(--duration-quick) ease;
+          background-color var(--duration-quick) var(--ease-snap),
+          border-color var(--duration-quick) var(--ease-snap),
+          color var(--duration-quick) var(--ease-snap);
       }
       .btn:has(> svg) {
         padding-inline: 0.625rem 0.75rem;
       }
-      /* The shared press: 1px into the page, never for a keyboard press. */
+      /* The site's press: 1px into the page, never for a keyboard press. */
       .btn:active:not(:focus-visible) {
-        transform: translateY(1px) scale(0.985);
+        transform: translateY(1px);
       }
       .btn:disabled {
         pointer-events: none;
@@ -629,48 +654,72 @@
         background: var(--accent);
         color: var(--accent-foreground);
       }
+      .btn.ghost {
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted-foreground);
+      }
+      .btn.ghost:hover {
+        background: var(--accent);
+        color: var(--accent-foreground);
+      }
+      .btn.icon-only {
+        width: var(--control-sm);
+        padding: 0;
+      }
+      .btn.icon-only:has(> svg) {
+        padding: 0;
+      }
+      /* 32px in rows, 40px for a page's or a form's actions, 46px for the one action of a first screen. */
+      .btn.md,
+      .actions .btn,
+      .form-actions .btn,
+      .sheet-actions .btn {
+        height: var(--control-md);
+        padding: 0 1rem;
+        font-size: 0.875rem;
+      }
+      :is(.btn.md, .actions .btn, .form-actions .btn, .sheet-actions .btn):has(> svg) {
+        padding-inline: 0.75rem 1rem;
+      }
+      .btn.lg {
+        height: var(--control-lg);
+        padding: 0 1.25rem;
+        font-size: 0.9375rem;
+      }
+      .btn.lg:has(> svg) {
+        padding-inline: 1rem 1.25rem;
+      }
 
       /* ── Sections, groups and rows ────────────────────────── */
       .stack > * + * {
-        margin-top: 2.5rem;
-      }
-      @media (min-width: 40rem) {
-        .stack > * + * {
-          margin-top: 3rem;
-        }
+        margin-top: clamp(2.5rem, 5vw, 3.5rem);
       }
       .section > * + * {
-        margin-top: 0.75rem;
+        margin-top: 1rem;
       }
       .section-title {
         display: flex;
         align-items: center;
         gap: 0.5rem;
-        font-size: 0.875rem;
-        letter-spacing: -0.025em;
+        font: 500 1.125rem/1.4 var(--font-sans);
+        letter-spacing: -0.02em;
       }
       .section-title.large {
-        font-size: 1rem;
-        letter-spacing: -0.012em;
-      }
-      @media (min-width: 40rem) {
-        .section-title.large {
-          font-size: 1.125rem;
-        }
+        font: 400 1.5rem/1.2 var(--font-display);
+        letter-spacing: var(--tracking-heading);
       }
       .count {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
         font-weight: 400;
         letter-spacing: 0;
         font-variant-numeric: tabular-nums;
         color: var(--muted-foreground);
       }
       .section-note {
-        font-size: 0.875rem;
+        max-width: 42rem;
         color: var(--muted-foreground);
       }
-      /* One group, rows split by hairlines at 60%: never a card per row. */
+      /* One group, rows split by hairlines: never a card per row. */
       .group {
         overflow: hidden;
         border: 1px solid var(--border);
@@ -682,7 +731,7 @@
       .group > li + li,
       .group > a + a,
       .group > .row + .row {
-        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+        border-top: 1px solid var(--border);
       }
       .card {
         border: 1px solid var(--border);
@@ -690,11 +739,9 @@
         background: var(--card);
       }
       .overline {
-        font-size: 0.6875rem;
+        font-size: 0.8125rem;
         font-weight: 500;
-        line-height: 1;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
+        line-height: 1.4;
         color: var(--muted-foreground);
       }
 
@@ -712,10 +759,10 @@
       }
       .run-row {
         text-decoration: none;
-        transition: background-color var(--duration-quick) ease;
+        transition: background-color var(--duration-quick) var(--ease-snap);
       }
       .run-row:hover {
-        background: color-mix(in oklch, var(--muted) 60%, transparent);
+        background: var(--secondary);
       }
       .run-name {
         display: flex;
@@ -733,7 +780,7 @@
         min-width: 0;
       }
       .run-id {
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
         color: var(--muted-foreground);
       }
       .result {
@@ -744,8 +791,7 @@
         gap: 0.25rem 0.5rem;
       }
       .tally {
-        font-family: var(--font-mono);
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
         font-variant-numeric: tabular-nums;
         color: var(--muted-foreground);
         white-space: nowrap;
@@ -757,7 +803,7 @@
         align-items: center;
         gap: 0.25rem 1rem;
         padding-left: 1.5rem;
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
         color: var(--muted-foreground);
       }
       .fact {
@@ -775,15 +821,17 @@
         .run-row {
           grid-template-columns: minmax(0, 1fr) 12rem 9rem 10rem 7.5rem;
         }
+        /* Why a run cannot be read takes the last three columns, not one. */
+        .run-row > .error-text {
+          grid-column: 3 / -1;
+        }
         .runs-head {
           display: grid;
           height: 2.5rem;
           padding-block: 0;
           border-bottom: 1px solid var(--border);
-          font-size: 0.6875rem;
+          font-size: 0.8125rem;
           font-weight: 500;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
           color: var(--muted-foreground);
         }
         .group > .runs-head + .run-row {
@@ -799,7 +847,7 @@
 
       /* A check, as the run report draws it. */
       .check {
-        padding: 0.75rem 1rem;
+        padding: 0.875rem 1rem;
       }
       .check-head {
         display: flex;
@@ -816,8 +864,11 @@
       button.check-head {
         cursor: pointer;
       }
-      .check-head > svg.icon {
-        margin-top: 0.125rem;
+      /* Stamps stay level down the column, whatever word they carry. */
+      .check-head > .stamp {
+        min-width: 5.25rem;
+        margin-top: 1px;
+        text-align: center;
       }
       .check-body {
         display: block;
@@ -841,11 +892,8 @@
         margin-top: 0.375rem;
       }
       .check-meta code {
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         color: var(--muted-foreground);
-      }
-      .check-meta .badge {
-        font-size: 0.625rem;
       }
       .check-side {
         display: flex;
@@ -855,21 +903,47 @@
       }
       .chevron {
         color: var(--muted-foreground);
+        transition: transform var(--duration-quick) var(--ease-snap);
       }
       .open .chevron {
-        transform: rotate(180deg);
+        transform: scaleY(-1);
       }
       .check-detail {
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.75rem;
         margin-top: 0.5rem;
-        padding-left: 1.75rem;
+        padding-left: 6rem;
+      }
+      @media (max-width: 40rem) {
+        .check-detail {
+          padding-left: 0;
+        }
       }
       .evidence {
         color: var(--muted-foreground);
+        overflow-wrap: anywhere;
       }
       .evidence.observed {
         color: var(--foreground);
+      }
+      /* A failed check leads with what to change, then what the actor saw.
+         Each label sits closer to its own text than to the text above it. */
+      .fix,
+      .saw {
+        display: grid;
+        gap: var(--space-1);
+      }
+      .fix + .saw {
+        margin-top: var(--space-1);
+      }
+      .fix-text {
+        max-width: 64ch;
+        color: var(--foreground);
+        overflow-wrap: anywhere;
+      }
+      .check-detail .fix-text {
+        font-size: 1rem;
       }
       .cited {
         font-size: 0.75rem;
@@ -924,15 +998,10 @@
         margin-top: 0.25rem;
         font-family: var(--font-display);
         font-weight: 400;
-        font-size: 2.25rem;
+        font-size: clamp(2.5rem, 6vw, 3.5rem);
         line-height: 1;
-        letter-spacing: var(--tracking-heading);
+        letter-spacing: var(--tracking-display);
         font-variant-numeric: tabular-nums lining-nums;
-      }
-      @media (min-width: 40rem) {
-        .figure {
-          font-size: 3rem;
-        }
       }
       .figure .of {
         color: var(--muted-foreground);
@@ -940,7 +1009,7 @@
       .summary-line {
         max-width: 64ch;
         margin-top: var(--space-2);
-        font-size: 0.875rem;
+        font-size: 0.9375rem;
         color: var(--muted-foreground);
       }
       .verdict {
@@ -949,7 +1018,7 @@
         align-items: center;
         gap: 0.5rem;
       }
-      .meter {
+      .summary .meter {
         margin-top: var(--space-4);
       }
       .counts {
@@ -958,18 +1027,28 @@
         gap: 0.5rem;
         margin-top: 1rem;
       }
+      .run-sheet.summary {
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+      }
 
-      /* Actor speech, verbatim: the sans, upright, behind a rule. */
+      /* Actor speech, verbatim: the display face in quotation marks, as the site's blockquote. */
       .quote {
-        padding-left: 0.75rem;
-        border-left: 2px solid var(--border);
+        max-width: 38em;
+        font: 400 1.1875rem/1.4 var(--font-display);
+        letter-spacing: -0.01em;
         overflow-wrap: anywhere;
+      }
+      .quote::before {
+        content: '\201C';
+      }
+      .quote::after {
+        content: '\201D';
       }
       .notice {
         display: flex;
         align-items: flex-start;
-        gap: 0.5rem;
-        padding: 0.75rem;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         font-size: 0.875rem;
@@ -992,8 +1071,9 @@
       /* A run in progress. */
       .live-card {
         display: grid;
-        gap: 0.75rem;
-        padding: 1rem;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding: clamp(1rem, 3vw, 1.5rem);
       }
       .live-head {
         display: flex;
@@ -1024,6 +1104,10 @@
         font-size: 0.75rem;
         color: var(--destructive);
         text-align: right;
+      }
+      /* With nothing to say it takes no row, so the actions beside it stay on one line. */
+      .stop-error:empty {
+        display: none;
       }
       .chase {
         display: inline-flex;
@@ -1112,7 +1196,7 @@
       .highlights {
         display: grid;
         gap: 1rem;
-        padding: 1rem;
+        padding: clamp(1rem, 3vw, 1.5rem);
       }
       .highlights ul {
         display: grid;
@@ -1131,6 +1215,19 @@
       .highlight p {
         color: var(--muted-foreground);
         overflow-wrap: anywhere;
+      }
+      .fixes,
+      .fixes ol,
+      .noted {
+        display: grid;
+        gap: var(--space-2);
+      }
+      .fixes .fix-text {
+        color: var(--foreground);
+      }
+      .fixes-note {
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
       }
       .linkish {
         padding: 0;
@@ -1152,37 +1249,47 @@
       /* Tabs: one view of the run at a time, as the web report does. */
       .tabs {
         display: flex;
-        gap: 0.25rem;
+        align-items: stretch;
+        gap: var(--space-4);
+        min-height: 3rem;
         overflow-x: auto;
         border-bottom: 1px solid var(--border);
       }
+      /* Underlined, never filled, and the weight holds so a tab does not shift when chosen. */
       .tab {
         display: inline-flex;
         align-items: center;
-        gap: 0.375rem;
-        margin-bottom: -1px;
-        padding: 0.5rem 0.75rem;
+        gap: var(--space-2);
+        padding: 0 var(--space-1);
         border: 0;
-        border-bottom: 2px solid transparent;
         background: none;
         color: var(--muted-foreground);
         font: inherit;
-        font-size: 0.875rem;
+        font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
-        transition: color var(--duration-quick) ease;
+        box-shadow: inset 0 -2px 0 transparent;
+        transition: color var(--duration-quick) var(--ease-snap);
       }
       .tab:hover {
         color: var(--foreground);
       }
       .tab[aria-selected='true'] {
-        border-bottom-color: var(--foreground);
         color: var(--foreground);
-        font-weight: 500;
+        box-shadow: inset 0 -2px 0 var(--foreground);
       }
       .tab:disabled {
         opacity: 0.5;
         cursor: default;
+      }
+      .tab:focus-visible {
+        outline-offset: -2px;
+      }
+      .tab .count {
+        margin-left: -0.25rem;
+      }
+      .tabs + .tab-panel {
+        margin-top: 1.5rem;
       }
       .tab-panel > * + * {
         margin-top: 2rem;
@@ -1192,28 +1299,33 @@
       .journey-stats {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1px;
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-lg);
-        background: var(--border);
+        gap: var(--space-6);
+      }
+      /* The list's own margins go, without outweighing the gap a section or a panel sets above it. */
+      :where(.journey-stats) {
+        margin: 0;
       }
       @media (min-width: 40rem) {
         .journey-stats {
           grid-template-columns: repeat(5, minmax(0, 1fr));
         }
       }
+      /* A real total, set large over its label, as the site sets a number. */
       .journey-stats div {
-        display: grid;
+        display: flex;
+        min-width: 0;
+        flex-direction: column-reverse;
+        justify-content: flex-end;
         gap: 0.25rem;
-        padding: 0.75rem 1rem;
-        background: var(--card);
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--foreground);
       }
       .journey-stats dd {
-        font-family: var(--font-mono);
-        font-size: 0.875rem;
-        font-weight: 500;
+        margin: 0;
+        font: 400 clamp(1.5rem, 2.6vw, 2rem) / 1.1 var(--font-display);
+        letter-spacing: var(--tracking-display);
         font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
       }
       .journey-tools {
         display: flex;
@@ -1249,7 +1361,7 @@
       .journey > li.wait {
         padding: 0.125rem 0;
         font-family: var(--font-mono);
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         font-variant-numeric: tabular-nums;
         color: var(--muted-foreground);
       }
@@ -1316,6 +1428,7 @@
       }
       .shots figure {
         display: grid;
+        margin: 0;
         gap: 0.5rem;
         align-content: start;
       }
@@ -1392,6 +1505,10 @@
         font-size: 0.8125rem;
         color: var(--muted-foreground);
       }
+      /* The fix on a check that broke leads, as it does everywhere else. */
+      .change-note.fix-text {
+        color: var(--foreground);
+      }
       .unchanged {
         font-size: 0.875rem;
         color: var(--muted-foreground);
@@ -1425,7 +1542,7 @@
         color: var(--muted-foreground);
       }
       .numbers tbody tr {
-        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+        border-top: 1px solid var(--border);
       }
       .numbers tbody th {
         font-weight: 500;
@@ -1476,7 +1593,7 @@
         padding: 0.75rem 1rem;
       }
       .measures > div + div {
-        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+        border-top: 1px solid var(--border);
       }
       .measures dt {
         font-weight: 500;
@@ -1509,13 +1626,14 @@
       }
       .page-stats dd {
         margin: 0;
+        font-size: 1.25rem;
       }
 
       /* Definitions. */
       .def {
         display: grid;
-        gap: 0.5rem;
-        padding: 1rem;
+        gap: 0.625rem;
+        padding: 1rem 1.25rem;
       }
       .def-head {
         display: flex;
@@ -1540,7 +1658,7 @@
         align-items: center;
         gap: 0.25rem 1rem;
         padding-left: 1.5rem;
-        font-size: 0.75rem;
+        font-size: 0.8125rem;
         color: var(--muted-foreground);
         overflow-wrap: anywhere;
       }
@@ -1551,7 +1669,7 @@
       .def-checks {
         margin-left: 1.5rem;
         margin-top: 0.25rem;
-        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+        border-top: 1px solid var(--border);
       }
       .def-checks li {
         display: flex;
@@ -1559,14 +1677,14 @@
         align-items: baseline;
         gap: 0.25rem 0.5rem;
         padding-block: 0.5rem;
-        border-bottom: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+        border-bottom: 1px solid var(--border);
       }
       .def-checks li:last-child {
         border-bottom: 0;
         padding-bottom: 0;
       }
       .def-checks code {
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         color: var(--muted-foreground);
       }
       .error-text {
@@ -1580,7 +1698,7 @@
       /* EmptyState: a framed medallion, a display title, one action. */
       .empty {
         display: flex;
-        min-height: 52vh;
+        min-height: 40vh;
         align-items: center;
         justify-content: center;
         padding-inline: 1.5rem;
@@ -1589,7 +1707,7 @@
       .frame-marks {
         position: relative;
         width: 100%;
-        max-width: 28rem;
+        max-width: 32rem;
         padding: 2.5rem 1.5rem;
       }
       .frame-marks::after {
@@ -1623,15 +1741,18 @@
       .empty h2 {
         font-family: var(--font-display);
         font-weight: 400;
-        font-size: 1.125rem;
-        letter-spacing: -0.035em;
-        line-height: 1.1;
+        font-size: 1.5rem;
+        letter-spacing: var(--tracking-heading);
+        line-height: 1.2;
       }
       .empty p {
-        max-width: 24rem;
-        margin: 0.5rem auto 0;
-        font-size: 0.875rem;
+        max-width: 28rem;
+        margin: 0.75rem auto 0;
+        font-size: 0.9375rem;
         color: var(--muted-foreground);
+      }
+      .frame-marks .btn {
+        margin-top: 1.5rem;
       }
       .empty code {
         font-size: 0.8125rem;
@@ -1653,38 +1774,378 @@
         opacity: 0.5;
       }
 
-      /* ── Motion (motion.css tokens and keyframes) ─────────── */
-      .animate-page-in {
-        animation: sd-rise var(--duration-slow) var(--ease-drawer) both;
+      /* ── The site's parts, at Studio's size ───────────────── */
+      /* One line to paste. A click anywhere on it copies. */
+      .cmd {
+        display: inline-flex;
+        align-items: center;
+        justify-self: start;
+        gap: var(--space-3);
+        max-width: 100%;
+        min-height: var(--control-md);
+        padding: 0 var(--space-1) 0 var(--space-3);
+        border: 1px solid var(--input);
+        background: var(--card);
+        color: var(--foreground);
+        cursor: copy;
       }
-      .animate-rise {
-        animation: sd-rise var(--duration-slow) var(--ease-snap) backwards;
+      .cmd code {
+        min-width: 0;
+        font-size: 0.8125rem;
+        overflow-wrap: anywhere;
       }
-      .animate-stamp {
-        animation: sd-stamp var(--duration-slow) var(--ease-snap) backwards;
+      .cmd > svg.icon {
+        color: var(--muted-foreground);
       }
+      .copy {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        gap: 6px;
+        min-height: var(--control-sm);
+        padding: 0 var(--space-3);
+        border: 1px solid transparent;
+        background: var(--secondary);
+        color: var(--foreground);
+        font: 500 0.8125rem/1 var(--font-sans);
+        cursor: pointer;
+        transition:
+          background-color var(--duration-quick) var(--ease-snap),
+          border-color var(--duration-quick) var(--ease-snap);
+      }
+      .copy:hover {
+        background: var(--accent);
+        border-color: var(--input);
+      }
+      .copy svg.icon {
+        width: 0.875rem;
+        height: 0.875rem;
+      }
+      /* Several lines to paste. */
+      .code {
+        position: relative;
+        min-width: 0;
+      }
+      .code pre {
+        margin: 0;
+        padding: 0.875rem 6rem 0.875rem 1rem;
+        background: var(--muted);
+        font: 400 0.8125rem/1.7 var(--font-mono);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .code.plain pre {
+        padding-right: 1rem;
+      }
+      .code .copy {
+        position: absolute;
+        top: var(--space-2);
+        right: var(--space-2);
+        background: var(--card);
+        border-color: var(--border);
+      }
+      /* On a phone the lines take the full width and the button sits under them. */
+      @media (max-width: 40rem) {
+        .code:not(.plain) pre {
+          padding: 0.875rem 1rem 3.25rem;
+        }
+        .code .copy {
+          top: auto;
+          bottom: var(--space-2);
+        }
+      }
+
+      /* List and detail, as the site draws Studio. */
+      .split {
+        display: grid;
+        grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+        border: 1px solid var(--border);
+        background: var(--card);
+      }
+      .split-list {
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border);
+      }
+      .split-list [role='tab'] {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        width: 100%;
+        padding: var(--space-3) var(--space-4);
+        border: 0;
+        border-bottom: 1px solid var(--border);
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+        transition: background-color var(--duration-quick) var(--ease-snap);
+      }
+      .split-list [role='tab']:hover {
+        background: var(--secondary);
+      }
+      .split-list [role='tab'][aria-selected='true'] {
+        background: var(--accent);
+        box-shadow: inset 2px 0 0 var(--foreground);
+      }
+      .split-list [role='tab']:focus-visible {
+        outline-offset: -2px;
+      }
+      .split-list .t {
+        display: grid;
+        min-width: 0;
+      }
+      .split-list .t > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .split-list .t strong {
+        font-weight: 500;
+      }
+      .split-list .t span {
+        color: var(--muted-foreground);
+        font-size: 0.8125rem;
+      }
+      .split-detail {
+        min-width: 0;
+        min-height: 24rem;
+      }
+      .split-detail > .run-sheet {
+        border: 0;
+        background: none;
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+      }
+      @media (max-width: 56.25rem) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .split-list {
+          position: relative;
+          flex-direction: row;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--border);
+        }
+        .split-list [role='tab'] {
+          flex: none;
+          width: auto;
+          min-width: 11rem;
+          max-width: min(18rem, 85%);
+          border-bottom: 0;
+          border-right: 1px solid var(--border);
+        }
+        .split-list [role='tab'][aria-selected='true'] {
+          box-shadow: inset 0 -2px 0 var(--foreground);
+        }
+        .split-detail {
+          min-height: 0;
+        }
+      }
+
+      /* The run sheet's inside, as on the site: name and stamp, meter, who, then rows. */
+      .run-sheet > header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        margin-bottom: var(--space-3);
+      }
+      .run-sheet .name {
+        font: 500 1.125rem/1.4 var(--font-sans);
+        letter-spacing: -0.02em;
+        overflow-wrap: anywhere;
+      }
+      .run-sheet > .meter {
+        margin-bottom: var(--space-4);
+      }
+      .run-sheet .who {
+        color: var(--muted-foreground);
+        overflow-wrap: anywhere;
+      }
+      .run-sheet .lede {
+        max-width: 40em;
+        margin-top: var(--space-3);
+        overflow-wrap: anywhere;
+      }
+      .run-sheet ul.rows {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        margin-top: var(--space-4);
+      }
+      .run-sheet ul.rows > li {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: var(--space-3);
+        padding: var(--space-3) 0;
+        border-top: 1px solid var(--border);
+      }
+      /* One column for every row's stamp, as wide as the longest word, so the stamps
+         and the sentences beside them stay level down the list. */
+      @supports (grid-template-columns: subgrid) {
+        .run-sheet ul.rows > li {
+          grid-template-columns: subgrid;
+        }
+      }
+      .run-sheet ul.rows .stamp {
+        align-self: start;
+        min-width: 3.5rem;
+        text-align: center;
+      }
+      .run-sheet ul.rows li > span:last-child {
+        color: var(--muted-foreground);
+        overflow-wrap: anywhere;
+      }
+      .run-sheet ul.rows strong {
+        display: block;
+        color: var(--foreground);
+        font-weight: 500;
+      }
+      /* A file that cannot be read goes by its file name. */
+      .run-sheet .name.mono {
+        font-family: var(--font-mono);
+      }
+      /* Under the rows: when it last ran. The rule closes the list. */
+      .run-sheet .ran {
+        padding-top: var(--space-3);
+        border-top: 1px solid var(--border);
+      }
+      /* A check nobody has judged yet: the site's empty square. */
+      .box {
+        width: 12px;
+        height: 12px;
+        margin-top: 0.3rem;
+        border: 1px solid var(--input);
+      }
+      .sheet-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+      }
+      dl.brief {
+        display: grid;
+        gap: var(--space-4);
+        max-width: 40em;
+        margin: var(--space-4) 0 0;
+      }
+      dl.brief > div {
+        border-top: 1px solid var(--border);
+        padding-top: var(--space-3);
+      }
+      dl.brief dt {
+        color: var(--muted-foreground);
+        font-size: 0.8125rem;
+      }
+      dl.brief dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      /* The loop, as the site numbers it: a number over a short rule, a title, one line. */
+      ol.loop {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(1.5rem, 4vw, 3rem);
+      }
+      ol.loop .n {
+        display: block;
+        margin-bottom: var(--space-3);
+        font: 400 1rem/1 var(--font-sans);
+        font-variant-numeric: tabular-nums;
+        color: var(--muted-foreground);
+      }
+      ol.loop .n::after {
+        content: '';
+        display: block;
+        width: var(--space-6);
+        height: 1px;
+        margin-top: var(--space-3);
+        background: var(--foreground);
+      }
+      ol.loop :is(h2, h3) {
+        margin-bottom: var(--space-2);
+        font: 400 1.375rem/1.2 var(--font-display);
+        letter-spacing: var(--tracking-heading);
+      }
+      ol.loop p {
+        color: var(--muted-foreground);
+      }
+      @media (max-width: 56.25rem) {
+        ol.loop {
+          grid-template-columns: 1fr;
+          gap: 1.5rem;
+        }
+      }
+
+      /* Folded detail, as the site's questions. */
+      details.acc {
+        border-block: 1px solid var(--border);
+      }
+      details.acc + details.acc {
+        border-top: 0;
+      }
+      details.acc > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding: var(--space-4) 0;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+      }
+      details.acc > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.acc > summary::after {
+        content: '+';
+        flex: none;
+        width: 1.5rem;
+        text-align: center;
+        font: 400 1.25rem/1 var(--font-sans);
+        color: var(--muted-foreground);
+      }
+      details.acc[open] > summary::after {
+        content: '\2212';
+      }
+      details.acc > summary:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .acc-body {
+        display: grid;
+        gap: var(--space-4);
+        padding-bottom: var(--space-6);
+      }
+
+      /* ── Motion: short, in answer to an action or a new result ── */
       @keyframes sd-rise {
         from {
           opacity: 0;
           transform: translateY(0.5rem);
         }
-        to {
-          opacity: 1;
-          transform: none;
+      }
+      @keyframes sd-panel {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
         }
       }
       @keyframes sd-stamp {
-        0% {
+        from {
           opacity: 0;
-          transform: rotate(-6deg) scale(1.35);
+          transform: scale(1.12);
         }
-        60% {
-          opacity: 1;
-          transform: scale(0.97);
-        }
-        100% {
-          opacity: 1;
-          transform: scale(1);
+      }
+      @keyframes sd-draw {
+        from {
+          transform: scaleX(0);
         }
       }
       @keyframes sd-chase {
@@ -1709,6 +2170,41 @@
           opacity: 0.7;
         }
       }
+      /* Each class is added only by a press or by a result that has just arrived:
+         a redraw for a live update never replays an entrance. */
+      @media (prefers-reduced-motion: no-preference) {
+        .animate-page-in {
+          animation: sd-rise var(--duration-slow) var(--ease-drawer) both;
+        }
+        .animate-rise {
+          animation: sd-rise var(--duration-slow) var(--ease-snap) backwards;
+        }
+        .animate-stamp {
+          animation: sd-stamp var(--duration-slow) var(--ease-snap) backwards;
+        }
+        .animate-panel {
+          animation: sd-panel var(--duration-base) var(--ease-snap);
+        }
+        .animate-meter > span {
+          transform-origin: left;
+          animation: sd-draw var(--duration-slow) var(--ease-glide) backwards;
+        }
+        @supports (interpolate-size: allow-keywords) {
+          :root {
+            interpolate-size: allow-keywords;
+          }
+          details.acc::details-content {
+            block-size: 0;
+            overflow: clip;
+            transition:
+              block-size var(--duration-base) var(--ease-snap),
+              content-visibility var(--duration-base) allow-discrete;
+          }
+          details.acc[open]::details-content {
+            block-size: auto;
+          }
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -1717,6 +2213,10 @@
           animation-iteration-count: 1 !important;
           animation-delay: 0s !important;
           transition-duration: 0.01ms !important;
+        }
+        .chase > span,
+        .bulb.live {
+          animation: none;
         }
         .chase > span {
           opacity: 0.6;
@@ -1914,14 +2414,27 @@
           outcome,
         };
       }
-      function stateBadge(run, size) {
+      // The run's one headline mark, as a stamp: outlined ink for a pass, solid red
+      // for a failure, grey for anything not judged. `short` counts the checks that
+      // failed: one that was not judged is not a failure, and with none to count
+      // the stamp keeps the run's own word.
+      function stateBadge(run, size, short) {
         const state = runState(run);
+        const missed =
+          short && state.outcome === 'failed' && run.status !== 'stopped'
+            ? (run.failed ?? (run.results || []).filter((r) => r.status === 'failed').length)
+            : 0;
+        const kind =
+          state.tone === 'destructive'
+            ? ' fail'
+            : state.tone === 'warning' || state.tone === 'quiet'
+              ? ' quiet'
+              : '';
         return h(
           'span',
-          { class: 'badge ' + state.tone + (size ? ' ' + size : '') },
+          { class: 'stamp' + (size === 'lg' ? ' lead' : size === 'sm' ? ' sm' : '') + kind },
           state.live && h('span', { class: 'bulb live', 'aria-hidden': 'true' }),
-          state.icon && icon(state.icon),
-          state.label
+          missed > 0 ? missed + ' failed' : state.label
         );
       }
 
@@ -2013,10 +2526,19 @@
 
       const RESULT = {
         passed: ['Passed', 'success', 'check-circle'],
-        failed: ['Failed', 'destructive', 'x-circle'],
+        // The fourth word is the one a count reads with: "1 To fix".
+        failed: ['Fix', 'destructive', 'x-circle', 'To fix'],
         informational: ['Observed', 'arc', 'info'],
         error: ['Not judged', 'warning', 'alert-triangle'],
         skipped: ['Skipped', 'quiet', 'minus-circle'],
+      };
+      // The word a check's stamp carries, and how it is drawn (docs/brand.md).
+      const STAMP = {
+        passed: ['Pass', ''],
+        failed: ['Fix', ' fail'],
+        informational: ['Observed', ' quiet'],
+        error: ['Not judged', ' quiet'],
+        skipped: ['Skipped', ' quiet'],
       };
 
       async function getJson(url) {
@@ -2031,8 +2553,8 @@
         if (status.textContent !== text) status.textContent = text;
       };
 
-      // The label stays short so the header does not shift; the command is
-      // the button's title.
+      // The label stays short so nothing beside it shifts. A copy button says
+      // which keys to press when the browser refuses the clipboard.
       async function copy(text, button) {
         const label = button.lastChild;
         label.dataset.label ??= label.textContent;
@@ -2040,13 +2562,52 @@
         try {
           await navigator.clipboard.writeText(text);
         } catch {
-          done = 'Copy failed';
+          done = button.classList.contains('copy') ? 'Press Ctrl+C' : 'Copy failed';
         }
         label.textContent = done;
-        announce(done === 'Copied' ? 'Copied ' + text : done);
+        announce(
+          done === 'Copied'
+            ? 'Copied to the clipboard'
+            : 'Could not copy. Select the text and copy it yourself.'
+        );
         clearTimeout(button.resetLabel);
-        button.resetLabel = setTimeout(() => (label.textContent = label.dataset.label), 1600);
+        button.resetLabel = setTimeout(() => (label.textContent = label.dataset.label), 2000);
       }
+      // The site's copy button: its label is its last child, as copy() expects.
+      function copyButton(text) {
+        const button = h(
+          'button',
+          {
+            type: 'button',
+            class: 'copy',
+            onclick: (event) => {
+              event.stopPropagation();
+              copy(text, button);
+            },
+          },
+          icon('copy'),
+          h('span', {}, 'Copy')
+        );
+        return button;
+      }
+      // One line to paste. A click anywhere on it copies, unless text is being selected.
+      function cmd(text, mark) {
+        const button = copyButton(text);
+        return h(
+          'div',
+          {
+            class: 'cmd',
+            onclick: () => {
+              if (!String(getSelection())) copy(text, button);
+            },
+          },
+          mark && icon(mark),
+          h('code', {}, text),
+          button
+        );
+      }
+      // Several lines to paste.
+      const codeBlock = (text) => h('div', { class: 'code' }, h('pre', {}, text), copyButton(text));
 
       // Set when a Stop is refused, shown beside the button on the next draw.
       let stopError = null;
@@ -2059,7 +2620,12 @@
             h(
               'div',
               { class: 'back' },
-              h('a', { href: back.href, 'data-nav': true }, icon('arrow-left'), back.label),
+              h(
+                'a',
+                { href: back.href, 'data-nav': true },
+                icon('arrow-left'),
+                h('span', { class: 'truncate' }, back.label)
+              ),
               back.trail && [
                 h('span', { class: 'slash', 'aria-hidden': 'true' }, '/'),
                 h('span', { class: 'truncate mono' }, back.trail),
@@ -2117,7 +2683,7 @@
         );
       }
 
-      async function renderRuns() {
+      async function renderRuns(actions) {
         const runs = await getJson('/api/runs');
         if (runs.length === 0) {
           return [
@@ -2135,6 +2701,7 @@
           pageHeader({
             title: 'Runs',
             description: 'Every run in this project, newest first.',
+            actions,
           }),
           h(
             'div',
@@ -2195,7 +2762,7 @@
                     h(
                       'span',
                       { class: 'result' },
-                      stateBadge(entry),
+                      stateBadge(entry, 'sm'),
                       scoreText(entry.score, entry) &&
                         h('span', { class: 'tally' }, scoreText(entry.score, entry))
                     ),
@@ -2262,6 +2829,28 @@
       // picture already loaded rather than fetching it again.
       let frameVersion = Date.now();
 
+      // What a verdict says. A failed check leads with what to change, labelled as
+      // the actor's suggestion, then what it saw. With no fix, the evidence as before.
+      const fixOf = (result) => (result.status === 'failed' && result.fix) || '';
+      function finding(result) {
+        const evidence = h(
+          'p',
+          { class: 'evidence' + (result.status === 'informational' ? ' observed' : '') },
+          result.evidence
+        );
+        const fix = fixOf(result);
+        if (!fix) return [evidence];
+        return [
+          h(
+            'div',
+            { class: 'fix' },
+            h('p', { class: 'overline' }, 'Suggested fix'),
+            h('p', { class: 'fix-text' }, fix)
+          ),
+          h('div', { class: 'saw' }, h('p', { class: 'overline' }, 'Evidence'), evidence),
+        ];
+      }
+
       function checkRow(run, check, result, opts) {
         if (!result) {
           return h(
@@ -2270,29 +2859,23 @@
             h(
               'div',
               { class: 'check-head' },
-              icon(opts.running ? 'pending' : 'circle-dashed', 'tone-waiting'),
+              h('span', { class: 'stamp sm quiet' }, opts.running ? 'Waiting' : 'Not reached'),
               h(
                 'span',
                 { class: 'check-body' },
                 h('span', { class: 'check-desc' }, check.description),
                 checkMeta(check)
-              ),
-              h('span', { class: 'badge quiet sm' }, opts.running ? 'Waiting' : 'Not reached')
+              )
             )
           );
         }
-        const [label, tone, mark] = RESULT[result.status];
         const shot = result.screenshot && fileUrl('runs/' + run.id + '/' + result.screenshot);
         const key = run.id + ':' + check.key;
         const open = toggled.has(key) ? toggled.get(key) : opts.openByDefault;
         const detail = h(
           'div',
           { class: 'check-detail', id: 'detail-' + check.key, hidden: !open },
-          h(
-            'p',
-            { class: 'evidence' + (result.status === 'informational' ? ' observed' : '') },
-            result.evidence
-          ),
+          finding(result),
           result.locator &&
             h(
               'p',
@@ -2334,11 +2917,16 @@
                 const now = detail.hidden;
                 toggled.set(key, now);
                 detail.hidden = !now;
+                detail.classList.toggle('animate-panel', now);
                 row.classList.toggle('open', now);
                 row.firstChild.setAttribute('aria-expanded', String(now));
               },
             },
-            icon(mark, 'tone-' + result.status),
+            h(
+              'span',
+              { class: 'stamp sm' + STAMP[result.status][1], id: 'label-' + check.key },
+              STAMP[result.status][0]
+            ),
             h(
               'span',
               { class: 'check-body' },
@@ -2354,7 +2942,6 @@
                   { class: 'badge outline sm', title: 'Judged before the run was resumed' },
                   'Earlier'
                 ),
-              h('span', { class: 'badge sm ' + tone, id: 'label-' + check.key }, label),
               icon('chevron-down', 'chevron')
             )
           ),
@@ -2402,8 +2989,12 @@
                 'span',
                 {
                   class:
-                    'stamp lead tone-' +
-                    (state.outcome === 'inconclusive' ? 'error' : state.outcome) +
+                    'stamp lead' +
+                    (state.outcome === 'failed'
+                      ? ' fail'
+                      : state.outcome === 'inconclusive'
+                        ? ' quiet'
+                        : '') +
                     (fresh ? ' animate-stamp' : ''),
                 },
                 state.label
@@ -2425,7 +3016,7 @@
           ),
           h(
             'div',
-            { class: 'meter', 'aria-hidden': 'true' },
+            { class: 'meter' + (fresh ? ' animate-meter' : ''), 'aria-hidden': 'true' },
             ['passed', 'failed', 'error'].map(
               (s) => counts[s] > 0 && h('span', { class: s, style: 'width:' + share(counts[s]) })
             )
@@ -2444,7 +3035,7 @@
                     { class: 'badge lg ' + RESULT[s][1] },
                     icon(RESULT[s][2]),
                     h('span', { class: 'mono' }, n),
-                    RESULT[s][0]
+                    RESULT[s][3] || RESULT[s][0]
                   )
                 )
               )
@@ -2463,6 +3054,7 @@
                   class: 'linkish',
                   'data-focus-key': 'open-compare',
                   onclick: () => {
+                    panelEnter = true;
                     runTabs.set(run.id, 'compare');
                     render(false).then(() => {
                       const tab = document.getElementById('tab-compare');
@@ -2643,7 +3235,8 @@
             )
           );
         }
-        const [label, tone, mark] = RESULT[m.result.status];
+        const mark = RESULT[m.result.status][2];
+        const [word, kind] = STAMP[m.result.status];
         const shot = m.result.screenshot && fileUrl('runs/' + run.id + '/' + m.result.screenshot);
         return h(
           'li',
@@ -2657,13 +3250,9 @@
               { class: 'moment-head' },
               time(m.at, 'clock'),
               h('strong', {}, m.check.description),
-              h('span', { class: 'badge sm ' + tone }, label)
+              h('span', { class: 'stamp sm' + kind }, word)
             ),
-            h(
-              'p',
-              { class: 'evidence' + (m.result.status === 'informational' ? ' observed' : '') },
-              m.result.evidence
-            ),
+            finding(m.result),
             shot &&
               h(
                 'a',
@@ -2698,7 +3287,7 @@
           { class: 'shots' },
           shots.map((r) => {
             const src = fileUrl('runs/' + run.id + '/' + r.screenshot);
-            const [label, tone] = RESULT[r.status];
+            const [word, kind] = STAMP[r.status];
             return h(
               'figure',
               {},
@@ -2716,7 +3305,7 @@
                 'figcaption',
                 {},
                 h('span', {}, checks.get(r.check).description),
-                h('span', {}, h('span', { class: 'badge sm ' + tone }, label))
+                h('span', {}, h('span', { class: 'stamp sm' + kind }, word))
               )
             );
           })
@@ -2735,15 +3324,16 @@
       }
 
       // What somebody opens a report to find, before any detail: the actor's
-      // own summary, what went wrong, what it noticed and where the product
-      // kept it waiting. Each line goes to its evidence.
+      // own summary, what to fix, what was not judged, what it noticed and where
+      // the product kept it waiting. Each line goes to its evidence.
       const HIGHLIGHTS = 3;
       function highlightsCard(run, journey) {
         const checks = run.checklist_snapshot.checks;
         const results = new Map(run.results.map((r) => [r.check, r]));
         const pick = (statuses) =>
           checks.filter((c) => results.has(c.key) && statuses.includes(results.get(c.key).status));
-        const attention = pick(['failed', 'error']);
+        const toFix = pick(['failed']);
+        const notJudged = pick(['error']);
         const observed = pick(['informational']);
         const items = [];
         const checkItem = (check) => {
@@ -2762,9 +3352,9 @@
             h('p', {}, firstLine(result.evidence, 220))
           );
         };
-        items.push(...attention.slice(0, HIGHLIGHTS).map(checkItem));
-        items.push(...observed.slice(0, Math.max(1, HIGHLIGHTS - attention.length)).map(checkItem));
-        const more = attention.length - Math.min(attention.length, HIGHLIGHTS);
+        items.push(...notJudged.slice(0, HIGHLIGHTS).map(checkItem));
+        items.push(...observed.slice(0, Math.max(1, HIGHLIGHTS - notJudged.length)).map(checkItem));
+        const more = notJudged.length - Math.min(notJudged.length, HIGHLIGHTS);
         if (more > 0) {
           items.push(
             h(
@@ -2774,7 +3364,7 @@
               h(
                 'p',
                 {},
-                more + ' more ' + (more === 1 ? 'check needs' : 'checks need') + ' attention below.'
+                more + ' more ' + (more === 1 ? 'check was' : 'checks were') + ' not judged, below.'
               )
             )
           );
@@ -2802,7 +3392,7 @@
             )
           );
         }
-        if (!run.summary && items.length === 0) return null;
+        if (!run.summary && items.length === 0 && toFix.length === 0) return null;
         return h(
           'section',
           { class: 'card highlights', 'aria-label': 'Highlights' },
@@ -2816,19 +3406,74 @@
                   h('p', {}, run.summary)
                 )
               : h('p', { class: 'quote' }, run.summary)),
-          items.length > 0 && h('ul', {}, items)
+          toFix.length > 0 &&
+            h(
+              'div',
+              { class: 'fixes' },
+              h('h2', { class: 'overline', id: 'fixes-title' }, 'What to fix'),
+              h(
+                'ol',
+                { 'aria-labelledby': 'fixes-title' },
+                toFix.map((check) => {
+                  // The fix when there is one, then the start of the evidence,
+                  // labelled and quieter, so a suggestion is never read without
+                  // what it rests on. With no fix, the evidence line alone.
+                  const result = results.get(check.key);
+                  return h(
+                    'li',
+                    { class: 'highlight' },
+                    icon('x-circle', 'tone-failed'),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        class: 'linkish',
+                        onclick: () => openCheck(run, check.key),
+                      },
+                      check.description
+                    ),
+                    fixOf(result) && [h('span'), h('p', { class: 'fix-text' }, fixOf(result))],
+                    h('span'),
+                    h('p', {}, 'Evidence: ' + firstLine(result.evidence, 220))
+                  );
+                })
+              ),
+              toFix.some((c) => fixOf(results.get(c.key))) &&
+                h(
+                  'p',
+                  { class: 'fixes-note' },
+                  'Suggested by the actor from what it saw in this run. Read each against its evidence.'
+                )
+            ),
+          // Under its own heading beside a list of fixes, so that what was only
+          // noted does not read as more to fix.
+          items.length > 0 &&
+            (toFix.length > 0
+              ? h(
+                  'div',
+                  { class: 'noted' },
+                  h('h2', { class: 'overline', id: 'noted-title' }, 'Also noted'),
+                  h('ul', { 'aria-labelledby': 'noted-title' }, items)
+                )
+              : h('ul', {}, items))
         );
       }
 
       // Which tab each run shows, and whose journey shows every step, for this page view.
       const runTabs = new Map();
       const showAllSteps = new Set();
+      // Set by a press that changes the tab, so the panel eases in once. A
+      // redraw for a live update finds it false and cuts.
+      let panelEnter = false;
 
       function tabbed(run, tabs) {
+        const entering = panelEnter;
+        panelEnter = false;
         const enabled = tabs.filter((t) => !t.disabled);
         let current = runTabs.get(run.id);
         if (!enabled.some((t) => t.id === current)) current = enabled[0].id;
         const select = (id) => {
+          panelEnter = true;
           runTabs.set(run.id, id);
           render(false);
         };
@@ -2844,6 +3489,7 @@
               event.preventDefault();
               const at = enabled.findIndex((t) => t.id === current);
               const next = enabled[(at + step + enabled.length) % enabled.length];
+              panelEnter = true;
               runTabs.set(run.id, next.id);
               render(false).then(() => document.getElementById('tab-' + next.id)?.focus());
             },
@@ -2877,7 +3523,7 @@
           h(
             'div',
             {
-              class: 'tab-panel',
+              class: 'tab-panel' + (entering ? ' animate-panel' : ''),
               role: 'tabpanel',
               id: 'panel-' + tab.id,
               'aria-labelledby': 'tab-' + tab.id,
@@ -3038,8 +3684,16 @@
         new: ['New check', 'outline', 'info', 'tone-skipped'],
         removed: ['Removed', 'quiet', 'minus-circle', 'tone-skipped'],
       };
+      // A verdict in prose and a run's outcome keep the word the files use,
+      // "failed"; only a check's stamp reads "Fix".
       const verdictWord = (status) =>
-        status ? (RESULT[status] ? RESULT[status][0] : status) : 'Not reached';
+        status === 'failed'
+          ? 'Failed'
+          : status
+            ? RESULT[status]
+              ? RESULT[status][0]
+              : status
+            : 'Not reached';
 
       function changeNote(c) {
         const now = verdictWord(c.after).toLowerCase() + ' now.';
@@ -3085,6 +3739,10 @@
           .sort((a, b) => order.indexOf(a.change) - order.indexOf(b.change));
         const same = comparison.checks.filter((c) => c.change === 'same');
         const judged = new Set(run.results.map((r) => r.check));
+        // A check that broke shows what this run suggests, with the start of the
+        // evidence it rests on; one that was fixed shows nothing, since the
+        // earlier suggestion is history.
+        const broke = new Map(run.results.filter((r) => fixOf(r)).map((r) => [r.check, r]));
         const key = run.id + ':unchanged';
         const counts = new Map();
         for (const c of same) counts.set(c.after, (counts.get(c.after) || 0) + 1);
@@ -3119,7 +3777,23 @@
                         c.description
                       )
                     : c.description,
-                  h('p', { class: 'change-note' }, changeNote(c)),
+                  [
+                    h('p', { class: 'change-note' }, changeNote(c)),
+                    ...(c.after === 'failed' && broke.has(c.key)
+                      ? [
+                          h(
+                            'p',
+                            { class: 'change-note fix-text' },
+                            'Suggested fix: ' + broke.get(c.key).fix
+                          ),
+                          h(
+                            'p',
+                            { class: 'change-note' },
+                            'Evidence: ' + firstLine(broke.get(c.key).evidence, 220)
+                          ),
+                        ]
+                      : []),
+                  ],
                   h('span', { class: 'badge sm ' + tone }, label)
                 );
               })
@@ -3138,7 +3812,12 @@
                 plural(same.length, 'check') +
                   ' did not change: ' +
                   [...counts]
-                    .map(([status, n]) => n + ' ' + verdictWord(status).toLowerCase())
+                    .map(
+                      ([status, n]) =>
+                        n +
+                        ' ' +
+                        (status === 'failed' ? 'to fix' : verdictWord(status).toLowerCase())
+                    )
                     .join(', ')
               ),
               h(
@@ -3150,7 +3829,11 @@
                     null,
                     c.description,
                     null,
-                    h('span', { class: 'badge sm quiet' }, verdictWord(c.after))
+                    h(
+                      'span',
+                      { class: 'badge sm quiet' },
+                      RESULT[c.after] ? RESULT[c.after][0] : verdictWord(c.after)
+                    )
                   )
                 )
               )
@@ -3731,11 +4414,12 @@
               })
           );
 
-        // What went wrong first, since that is what somebody opens a report to
-        // find, then what held, then what was only read off the page, then what
-        // never ran.
+        // What to fix first, since that is what somebody opens a report to
+        // find, then what was not judged, then what held, then what was only
+        // read off the page, then what never ran.
         const groups = [
-          ['Needs attention', ['failed', 'error'], true],
+          ['To fix', ['failed'], true],
+          ['Not judged', ['error'], true],
           ['Passed', ['passed'], false],
           ['Observations', ['informational'], true],
           ['Skipped', ['skipped'], false],
@@ -4001,6 +4685,10 @@
         getJson,
         announce,
         copy,
+        cmd,
+        codeBlock,
+        stateBadge,
+        STAMP,
         time,
         webUrl,
         checkMeta,
@@ -4105,8 +4793,13 @@
           render(false, true);
         }, 50);
       };
-      // Relative times on the runs list stay current.
-      setInterval(() => location.pathname === '/' && render(false), 60_000);
+      // Relative times on the runs list stay current. Only when the list is what
+      // is showing: at this address Studio can also show its setup, which holds
+      // fields a person is typing in.
+      setInterval(
+        () => location.pathname === '/' && app.querySelector('.run-row') && render(false),
+        60_000
+      );
       // After every script on the page: the Studio's registers its views first.
       document.addEventListener('DOMContentLoaded', () => render(false));
     </script>

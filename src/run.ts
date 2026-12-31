@@ -37,6 +37,7 @@ import {
   type Config,
   ConfigSchema,
   effectiveStatus,
+  FIX_MAX_LENGTH,
   type Interview,
   type InterviewRun,
   InterviewSchema,
@@ -50,6 +51,7 @@ import {
   runningMarker,
   sdDir,
   tallyRun,
+  toFixLine,
   writeFileAtomic,
   writeJsonAtomic,
 } from './files.ts';
@@ -87,6 +89,9 @@ const STOPPED =
   'This run was stopped from the viewer. Do not use the browser again: call finish_run now with a summary of what you found.';
 /** What finish_run records for a check nobody judged; a resume judges it after all. */
 const NOT_JUDGED = 'Not judged before the run finished.';
+/** What evaluate_check answers to a failed verdict that does not say what to change. */
+const NEEDS_FIX =
+  'Not recorded: a failed verdict needs a fix. Send the same verdict again with "fix": one or two plain sentences telling the person who owns the product what to change so that this check would pass.';
 const PRIVATE_REFUSED =
   'Local and private addresses other than the app under test are not reachable.';
 const SETUP = 'Run /aictors:setup to create one.';
@@ -626,6 +631,7 @@ export class LocalSession {
     check: string;
     status: Verdict;
     evidence: string;
+    fix?: string;
     locator?: Locator;
   }): Promise<string> {
     if (!this.active && this.finished) return this.alreadyFinished();
@@ -657,6 +663,14 @@ export class LocalSession {
     if (check.type !== 'informational' && input.status === 'informational') {
       throw new Error(
         `[${check.key}] is scored: judge it "passed" or "failed", or "blocked" if you could not reach it.`
+      );
+    }
+    // A fix belongs to a failure alone: on any other verdict it is left out.
+    const fix = input.status === 'failed' ? (input.fix ?? '').trim() : '';
+    if (input.status === 'failed' && !fix) throw new Error(NEEDS_FIX);
+    if (fix.length > FIX_MAX_LENGTH) {
+      throw new Error(
+        `Not recorded: the fix is ${fix.length} characters and the most is ${FIX_MAX_LENGTH}. Say the one change in a sentence or two.`
       );
     }
 
@@ -695,6 +709,7 @@ export class LocalSession {
       check: check.key,
       status: input.status === 'blocked' ? 'error' : input.status,
       evidence: input.evidence,
+      ...(fix ? { fix } : {}),
       ...(query.text || query.selector
         ? {
             locator: {
@@ -724,7 +739,7 @@ export class LocalSession {
     }
     await this.save();
     const recorded = `Recorded [${check.key}] as ${input.status}.`;
-    await this.log('evaluate_check', input, recorded);
+    await this.log('evaluate_check', { ...input, fix: fix || undefined }, recorded);
     const notes = skipped.map((s) => `[${s.checkId}] ${s.reason}`);
     if (halted.length) notes.push('The run has stopped.');
     return [recorded, ...notes, this.nextStep()].join('\n');
@@ -788,7 +803,7 @@ export class LocalSession {
     return [
       `Run ${run.id} ${run.status}: ${score.outcome}. ${counts}.${tally} ${score.weighted ? '' : `${unweightedNote(checklist, true)} `}Self-judged: the actor recorded its own verdicts.`,
       measured,
-      failed.length ? `Failed:\n${failed.map(line).join('\n')}` : '',
+      failed.length ? `To fix:\n${failed.map(toFixLine).join('\n')}` : '',
       blocked.length ? `Not judged:\n${blocked.map(line).join('\n')}` : '',
       `Report: ${viewer}`,
     ]

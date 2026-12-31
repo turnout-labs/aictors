@@ -172,6 +172,9 @@ export type Interview = z.infer<typeof InterviewSchema>;
 export const RUN_STATUSES = ['running', 'completed', 'stopped', 'interrupted', 'failed'] as const;
 export const RESULT_STATUSES = ['passed', 'failed', 'informational', 'error', 'skipped'] as const;
 
+/** The most a result's `fix` holds: one or two plain sentences. */
+export const FIX_MAX_LENGTH = 300;
+
 const LocatorSchema = z.strictObject({
   text: z.string().optional(),
   selector: z.string().optional(),
@@ -182,6 +185,12 @@ const ResultSchema = z.object({
   check: z.string(),
   status: z.enum(RESULT_STATUSES),
   evidence: z.string(),
+  /**
+   * For a failed check: what to change so it would pass, in the actor's words.
+   * Optional, so older files read as before. One that is not a short string is
+   * dropped rather than failing the whole file.
+   */
+  fix: z.string().max(FIX_MAX_LENGTH).optional().catch(undefined),
   locator: LocatorSchema.optional(),
   screenshot: z.string().optional(),
   at: z.string().optional(),
@@ -412,6 +421,12 @@ export const effectiveStatus = (
   root: string,
   run: Pick<Run, 'id' | 'pid' | 'status'>
 ): Run['status'] => (run.status === 'running' && !isLive(root, run) ? 'interrupted' : run.status);
+
+/** One failed check for a terminal or an agent: the fix first, then the evidence. */
+export const toFixLine = (r: Pick<Result, 'check' | 'evidence' | 'fix'>): string =>
+  r.fix
+    ? `- [${r.check}] Suggested fix: ${r.fix}\n  Evidence: ${r.evidence}`
+    : `- [${r.check}] Evidence: ${r.evidence}`;
 
 /** Passed over scored checks, as the scorer counts them: informational and skipped left out. */
 export function tallyRun(run: Pick<Run, 'checklist_snapshot' | 'results'>): {

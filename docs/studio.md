@@ -1,6 +1,6 @@
 # Aictors Studio
 
-Aictors Studio is one local app for the whole loop: say what must be true, watch an AI persona try it and read the proof. `npx aictors studio` opens it in your browser for one project. This page covers the guided setup, the model connection and how a Studio run works. Back to the [README](../README.md).
+Aictors Studio is one local app for the whole loop: it drafts a persona and the journeys to try, you watch your actor perform, and you know exactly what to fix. `npx aictors studio` opens it in your browser for one project. This page covers the guided setup, the model connection and how a Studio run works. Back to the [README](../README.md).
 
 ```sh
 npx aictors                           # in a terminal: the same as `studio` in this folder
@@ -13,17 +13,21 @@ To run a checklist in a browser hosted by Backsaw instead, add `--cloud`: [cloud
 
 ## Guided setup
 
-A project with no `.aictors/` folder yet starts with a short guided setup on one page. It does what `/aictors:setup` does in Claude Code:
+A project with no `.aictors/` folder yet starts with a short guided setup on one page, in the same three steps as the website. It does what `/aictors:setup` does in Claude Code.
 
-1. **Your product.** Studio works out where your product runs locally and shows it, for example "Next.js, `pnpm dev`, http://localhost:3000", with a field to change it. It checks that the address answers, and tells you which command starts it if not. (It reads `package.json`: the `dev`, `start` or `preview` script, a port flag, or the framework's default port.)
-2. **What Studio found.** The pages in the project, and who the product is for, taken from the README and one line from you. (Pages are read from `app/`, `pages/`, `src/routes/`, `config/routes.rb`, `urls.py`, `routes/web.php`, or folders with an `index.html`.)
-3. **A draft.** With a model connection, Studio drafts an actor and two to four checklists of 3 to 8 pass/fail checks in one call, and shows the cost when it is known. Without one, it starts you from templates for the sign-up, pricing, checkout and home pages you have, which you then edit.
-4. **A preview.** You see every file, and can edit it, before anything is saved: `aictors.json`, the actor, the checklists and the `.gitignore` line. Studio writes only these, only inside `.aictors/`, and never through a symlink. It does not edit your `CLAUDE.md` or `.claude/settings.json`: it shows the two lines to add, with copy buttons.
-5. **A first run**, in Studio or in Claude Code.
+1. **Personas and user journeys, created automatically.** Studio works out where your product runs and shows it, for example "Next.js, `pnpm dev`, http://localhost:3000", with a field to change it. It checks that the address answers, and names the command that starts it if not. It lists the pages it found and asks one optional question: who should try it. Then **Draft my checklists** drafts your first actor and two to four checklists of 3 to 8 pass/fail checks. With a model connected that is one call, and the cost is shown when it is known; without one, the drafts start from templates for the sign-up, pricing, checkout and home pages you have. With a model you can still choose **Start from templates instead**. You then see the draft in plain words and every file underneath (`aictors.json`, the actor, the checklists and the `.gitignore` line), and can edit any of them before anything is saved. Studio writes only these, only inside `.aictors/`, and never through a symlink.
+2. **Watch your aictors perform.** You choose which checklist runs first when there is more than one, and one button starts the run and opens it live. **Skip for now** leaves the run for later and takes you to your checklists. If you use Claude Code instead, this step shows the command to run and the two things to add yourself: Studio never edits your `CLAUDE.md` or `.claude/settings.local.json`.
+3. **Know exactly what to fix.** The run page: every finding comes with what the actor tried, what it saw and a screenshot.
 
-On an Anthropic connection, the draft step offers to research your audience on the web first: the model may search up to five times and uses what it learns in the actor's description and knowledge and in the checks. The searches are billed to your key. Other connections draft without it.
+Where it looks: `package.json` for the `dev`, `start` or `preview` script, a port flag or the framework's default port; and `app/`, `pages/`, `src/routes/`, `config/routes.rb`, `urls.py`, `routes/web.php` or folders with an `index.html` for the pages.
 
-Your coding agent can do the setup instead: Studio shows the prompt to paste into Claude Code or Codex, and picks the files up when they appear.
+On an Anthropic connection, the first step offers to look up your audience on the web first: the model may search up to five times and uses what it learns in the actor's description and knowledge and in the checks. The searches are billed to your key. Other connections draft without it.
+
+Your coding agent can do the setup instead: Studio shows what to paste into Claude Code or Codex, and picks the files up when they appear.
+
+## Checklists and actors
+
+Checklists and Actors each show a list beside the one you have picked. A checklist shows its checks with the verdict each got on its last run, and the buttons to run or edit it.
 
 ## New actors
 
@@ -31,12 +35,12 @@ Your coding agent can do the setup instead: Studio shows the prompt to paste int
 
 ## Model connection
 
-A Studio run needs an AI model to play the actor. Choose one in Settings:
+A Studio run needs an AI model to play the actor. Choose one in Settings, under Model:
 
 - **Anthropic**, with your API key (the default model is `claude-opus-5-5`; `ANTHROPIC_API_KEY` from the environment works too).
 - **An OpenAI-compatible endpoint**, with its model and key (`OPENAI_API_KEY` works too). OpenAI, OpenRouter, Ollama and LM Studio are one click each, and Ollama and LM Studio on this computer need no key.
 
-Your key is kept in `~/.aictors/credentials.json`, readable by you only. It is never saved in the project, never written to a log and never sent to the page, which is told only whether a key is set. **Test connection** makes one short call to check it works.
+Your key is kept in `~/.aictors/credentials.json`, readable by you only. It is never saved in the project, never written to a log and never sent to the page, which is told only whether a key is set. **Test the model** makes one short call to check it works.
 
 Studio never uses a Claude subscription: see [which AI model it uses](../README.md#which-ai-model-it-uses).
 
@@ -62,12 +66,13 @@ A Studio run works the same way as a run from your coding agent, with the model 
 
 What you see:
 
-- **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded.
+- **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded, and a suggested fix with each failed check.
+- **What to fix** (0.8 or later). On a finished run: one list of the failed checks, each with its suggested fix and the start of its evidence, and each opening its check, where the fix comes first, then the evidence and the screenshot. They are the actor's suggestions, so read each against its evidence.
 - **Usage.** Model calls, tokens and the cost so far, where the provider reports it or the price is known.
 - **Stop.** Ends the run at the next step, without another model call.
 - **Compare** (0.5 or later). On a finished run: what was fixed, what broke and which numbers moved since the run before, or any earlier run you pick.
 - **Measured** (0.5 or later). What the browser measured along the way, for the whole run and for each page.
-- **Download report.** On a finished run: the findings by severity with their evidence and screenshots, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
+- **Download report.** On a finished run: what to fix, then the findings by severity with their evidence and screenshots, a suggested fix on each check to fix, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
 
 Limits and costs:
 

@@ -22,7 +22,7 @@ Or, in Claude Code 2.1.275 or later, in one step:
 | Command                             | What it does                                                                                                                                                                               |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `/aictors:setup`                    | Sets up the project: finds your product running locally, drafts an actor and checklists from its pages, and adds the CLAUDE.md notes, tool permission and hooks, showing each change first |
-| `/aictors:run <checklist> [resume]` | Runs the checklist in Chrome on your computer and reports each failed check with its evidence and a link to watch                                                                          |
+| `/aictors:run <checklist> [resume]` | Runs the checklist in Chrome on your computer and reports each failed check with a suggested fix, its evidence and a link to watch                                                         |
 | `/aictors:open`                     | Opens the viewer: every run with its verdicts, screenshots and activity                                                                                                                    |
 | `/aictors:doctor`                   | Checks that everything a run needs is in place: Node, Chrome, the viewer port and how runs are billed                                                                                      |
 

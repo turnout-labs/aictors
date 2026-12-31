@@ -258,7 +258,7 @@ export async function startStudio(options: {
     if (job) return problem(res, 409, `A run of ${job.checklist} is still going.`);
     const connection = await resolveConnection();
     if (!usable(connection)) {
-      return problem(res, 400, 'Connect a model first: Settings, then Connection.');
+      return problem(res, 400, 'Connect a model first: Settings, then Model.');
     }
     const model = { provider: connection.provider, id: connection.model };
     session = new LocalSession({ project, ui, launch: options.launch, runner: { model } });

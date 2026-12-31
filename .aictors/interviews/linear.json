@@ -1,0 +1,21 @@
+{
+  "name": "Linear: usability",
+  "actor": "first-time-visitor",
+  "url": "https://linear.app/",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "You have never heard of this product. Work out what it is, who it is for and what it costs."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Shopify: the full cost of the cheapest plan",
+  "actor": "comparison-shopper",
+  "url": "https://www.shopify.com/pricing",
+  "instructions": "You want to open a small online shop. From the pricing page, work out everything you would pay on the cheapest full plan: the monthly price, the card rate, anything extra, and what happens when the trial ends. Do not sign up.",
+  "checks": [
+    {
+      "key": "plan-price",
+      "description": "The monthly price of the cheapest full plan is shown as a number, for both monthly and yearly billing"
+    },
+    {
+      "key": "card-rate",
+      "description": "The card rate for that plan is shown as a number on the pricing page"
+    },
+    {
+      "key": "other-provider-fee",
+      "description": "The fee for using a payment provider other than Shopify's is stated as a number"
+    },
+    {
+      "key": "after-trial",
+      "description": "It says what you pay when the trial or introductory offer ends"
+    },
+    {
+      "key": "cancel-terms",
+      "description": "The pricing page or its questions say how to cancel and whether you get a refund"
+    }
+  ]
+}

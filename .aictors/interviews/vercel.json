@@ -1,0 +1,21 @@
+{
+  "name": "Vercel: usability",
+  "actor": "busy-manager",
+  "url": "https://vercel.com/pricing",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "Finance wants a number. Find the price of the paid team plan, what it includes, what going over costs and whether you can cap the bill."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}

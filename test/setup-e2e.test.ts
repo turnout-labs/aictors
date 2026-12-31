@@ -1,8 +1,8 @@
 /**
  * Setting up a project in the Studio, end to end: `aictors studio` on an
  * empty folder, a scripted OpenAI-compatible model as the person's connection,
- * and a real Chrome clicking through the guided setup: the app, the pages
- * found, a model draft, the preview (edited), the write, and the first
+ * and a real Chrome clicking through the guided setup: the address, the pages
+ * found, a model draft, the draft's files (edited), the save, and the first
  * checklist run to the end. Skipped, saying so, on a machine with no Chrome.
  *
  * The CLI runs from source (Node strips the types), so this needs no build.
@@ -172,12 +172,12 @@ test('studio setup: the guided flow on an empty project, then the first checklis
   const page = await browser!.newPage({ viewport: { width: 1100, height: 900 } });
   try {
     await page.goto(link);
-    await page.getByRole('heading', { name: 'Set up ' }).waitFor();
+    await page.getByRole('heading', { name: 'Find out where people get stuck' }).waitFor();
 
-    // 1. The app: found from package.json, and edited to the fixture site.
+    // 1. Where the product runs: found from package.json, and edited to the fixture site.
     const step = (name: string) =>
       page.locator('.step[data-state="current"]').filter({ hasText: name });
-    await step('Your product').waitFor();
+    await step('Personas and user journeys, created automatically').waitFor();
     assert.match(
       await page.locator('.facts-line').innerText(),
       new RegExp(`Next\\.js, pnpm dev, http://localhost:${devPort}`)
@@ -185,25 +185,21 @@ test('studio setup: the guided flow on an empty project, then the first checklis
     // Nothing runs on that port: the page says so and names the command.
     await page.getByText(`Nothing is answering at http://localhost:${devPort}`).waitFor();
     assert.match(await page.locator('.probe').innerText(), /Start it with `pnpm dev`/);
-    await page.getByLabel('Address to test').fill(base);
+    await page.getByLabel('Where your product runs').fill(base);
     await page.getByRole('button', { name: 'Check it' }).click();
     await page.getByText(`${base} is answering.`).waitFor();
-    await page.getByRole('button', { name: 'Continue' }).click();
 
-    // 2. The pages found.
-    await step('What Studio found').waitFor();
+    // The pages found, on the same step.
     assert.deepEqual(await page.locator('.routes code').allInnerTexts(), ['/', '/pricing']);
     await page
-      .getByLabel('Who is the user?')
+      .getByLabel('Who should try it?')
       .fill('Someone who has never bought from a small shop online');
-    await page.getByRole('button', { name: 'Continue' }).click();
 
-    // 3. The model draft, on the scripted connection.
-    await step('Draft').waitFor();
-    await page.getByRole('button', { name: 'Draft with scripted' }).click();
+    // The model draft, on the scripted connection.
+    await page.getByRole('button', { name: 'Draft my checklists' }).click();
 
-    // 4. The preview: nothing written yet; the person makes the run headless.
-    await step('Preview').waitFor();
+    // The draft: nothing written yet; the person makes the run headless.
+    await page.getByRole('button', { name: 'Save 5 files' }).waitFor();
     assert.equal(
       await stat(join(dir, '.aictors')).then(
         () => true,
@@ -227,7 +223,7 @@ test('studio setup: the guided flow on an empty project, then the first checklis
     ]);
     // A broken edit is refused beside its own file, and nothing is written.
     await page.locator('textarea[name="checklists/pricing.json"]').fill('{ nope');
-    await page.getByRole('button', { name: 'Write 5 files' }).click();
+    await page.getByRole('button', { name: 'Save 5 files' }).click();
     await page.getByText(/Not valid JSON/).waitFor();
     assert.equal(
       await stat(join(dir, '.aictors', 'aictors.json')).then(
@@ -241,11 +237,10 @@ test('studio setup: the guided flow on an empty project, then the first checklis
       .fill(JSON.stringify(draft().checklists[1]!, null, 2).replace('"slug": "pricing",', ''));
     const config = page.locator('textarea[name="aictors.json"]');
     await config.fill((await config.inputValue()).replace('"headless": false', '"headless": true'));
-    await page.getByText('Two lines for Claude Code').click();
-    await page.getByRole('button', { name: 'Write 5 files' }).click();
+    await page.getByRole('button', { name: 'Save 5 files' }).click();
 
-    // 5. Written; the first run, locally.
-    await step('First run').waitFor();
+    // 2. Saved; the first run, locally.
+    await step('Watch your aictors perform').waitFor();
     const sd = join(dir, '.aictors');
     assert.deepEqual((await readdir(join(sd, 'checklists'))).sort(), [
       'first-look.json',
@@ -265,7 +260,7 @@ test('studio setup: the guided flow on an empty project, then the first checklis
       );
     }
     assert.match((await page.locator('.snippet pre').first().textContent()) ?? '', /## Aictors/);
-    await page.getByRole('button', { name: 'Run in Studio' }).click();
+    await page.getByRole('button', { name: 'Start the first run' }).click();
     await page.waitForURL(/\/runs\//);
 
     // The run finishes on the scripted model, and the page shows its verdicts.
@@ -332,7 +327,7 @@ test('studio setup: files written by a coding agent are picked up while the setu
     await page.goto(url);
     await page.getByText('Vite, npm run dev').waitFor();
     // The paste-in prompts are there.
-    await page.getByText('Set up with Claude Code or Codex instead').click();
+    await page.getByText('Rather set it up from Claude Code or Codex?').click();
     await page.getByText('/aictors:setup', { exact: true }).waitFor();
 
     // The agent writes the files; the open page leaves the setup by itself.
@@ -351,7 +346,7 @@ test('studio setup: files written by a coding agent are picked up while the setu
       })
     );
     await writeFile(join(sd, 'aictors.json'), JSON.stringify({ format: 'aictors/1' }));
-    await page.getByText('No runs yet').waitFor();
+    await page.getByRole('heading', { name: 'What will your first run find?' }).waitFor();
     assert.equal(await page.locator('.steps').count(), 0);
   } finally {
     await page.close();

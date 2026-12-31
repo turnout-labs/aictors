@@ -98,7 +98,7 @@ export function createServer(session: LocalSession): McpServer {
     'evaluate_check',
     {
       description:
-        'Record the verdict on one check, as soon as you have observed it. A passed verdict needs a locator for evidence visible on the page now; a failure may describe something missing. Use "informational" only for informational checks, and "blocked" when you could not reach what the check is about. Saves a screenshot of the evidence and returns the next check.',
+        'Record the verdict on one check, as soon as you have observed it. A passed verdict needs a locator for evidence visible on the page now; a failure may describe something missing, and needs a fix: what to change in the product so the check would pass. Use "informational" only for informational checks, and "blocked" when you could not reach what the check is about. Saves a screenshot of the evidence and returns the next check.',
       inputSchema: {
         check: z.string().describe('The check key, e.g. "guest-checkout".'),
         status: z.enum(['passed', 'failed', 'informational', 'blocked']),
@@ -106,6 +106,12 @@ export function createServer(session: LocalSession): McpServer {
           .string()
           .min(1)
           .describe('What you observed, in a sentence or two, quoting the page where you can.'),
+        fix: z
+          .string()
+          .optional()
+          .describe(
+            'Required for failed, left out otherwise. One or two plain sentences, at most 300 characters, telling the person who owns the product what to change so this check would pass, e.g. "Show the delivery cost in the basket, before the payment step." One change, about the product and not about you, with no blame, drawn only from what you saw.'
+          ),
         locator: z
           .object({
             text: z.string().optional().describe('Distinctive text visible on the page.'),

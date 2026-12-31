@@ -160,6 +160,15 @@ test('a checklist runs end to end over MCP in headless Chrome', { timeout: 60_00
       'doctor',
     ]
   );
+  // A fix is offered with a verdict and is not required by the schema: the session asks for it
+  // with a failure, in its own words, and has no length limit here to answer in its place.
+  const evaluate = tools.find((tool) => tool.name === 'evaluate_check')!;
+  assert.match(evaluate.description!, /a failure may describe something missing, and needs a fix:/);
+  const props = evaluate.inputSchema.properties as Record<string, Record<string, unknown>>;
+  assert.equal(props.fix!.type, 'string');
+  assert.equal(props.fix!.maxLength, undefined);
+  assert.match(String(props.fix!.description), /^Required for failed, left out otherwise\./);
+  assert.deepEqual(evaluate.inputSchema.required, ['check', 'status', 'evidence']);
   // doctor needs no shell: the same lines as the CLI, read only.
   const checked = await call('doctor');
   assert.match(checked.text, /^ok {3}Node /m);
@@ -218,6 +227,17 @@ test('a checklist runs end to end over MCP in headless Chrome', { timeout: 60_00
   });
   assert.match(hidden.text, /not visible on the current page/);
 
+  // A failure that does not say what to change is refused, and nothing is kept of it.
+  const unfixed = await call('evaluate_check', {
+    check: 'free-shipping',
+    status: 'failed',
+    evidence: 'Nothing on the home page mentions shipping.',
+    locator: { text: 'Prices include GST' },
+  });
+  assert.equal(unfixed.result.isError, true);
+  assert.match(unfixed.text, /^Not recorded: a failed verdict needs a fix\./);
+  assert.match(unfixed.text, /Send the same verdict again with "fix"/);
+
   // Two verdicts at once (one turn, two checks) are both recorded.
   const [search, shipping] = await Promise.all([
     call('evaluate_check', {
@@ -231,6 +251,7 @@ test('a checklist runs end to end over MCP in headless Chrome', { timeout: 60_00
       status: 'failed',
       evidence:
         'Nothing on the home page mentions shipping; the footer only says prices include GST.',
+      fix: 'Say on the home page whether shipping is free.',
       locator: { text: 'Prices include GST' },
     }),
   ]);
@@ -265,6 +286,16 @@ test('a checklist runs end to end over MCP in headless Chrome', { timeout: 60_00
   const run = RunSchema.parse(JSON.parse(await readFile(join(runDir, 'run.json'), 'utf8')));
   assert.equal(run.status, 'completed');
   assert.equal(run.url, `${base}/`);
+  // The fix that came with the failure is in the file, and only there.
+  assert.deepEqual(run.results.map((r) => [r.check, r.status, r.fix]).sort(), [
+    ['free-shipping', 'failed', 'Say on the home page whether shipping is free.'],
+    ['guest-checkout', 'passed', undefined],
+    ['search-box', 'passed', undefined],
+  ]);
+  assert.match(
+    finished.text,
+    /To fix:\n- \[free-shipping\] Suggested fix: Say on the home page whether shipping is free\.\n {2}Evidence: Nothing on the home page mentions shipping;/
+  );
   assert.deepEqual(run.score, {
     score: 75,
     unit: null,

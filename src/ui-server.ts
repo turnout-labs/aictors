@@ -157,6 +157,8 @@ function runSummary(root: string, run: Run, names: Map<string, string>) {
     actor_name: names.get(run.actor) ?? null,
     checklist_name: typeof checklist_snapshot.name === 'string' ? checklist_snapshot.name : null,
     tally: tallyRun(run),
+    // The checks that failed. A check that was not judged is not one of them.
+    failed: run.results.filter((r) => r.status === 'failed').length,
   };
 }
 

@@ -94,6 +94,7 @@ before(async () => {
             check: 'free-shipping',
             status: 'failed',
             evidence: 'Nothing on the home page mentions shipping.',
+            fix: 'Say on the home page whether shipping is free.',
           },
         },
         { name: 'navigate', arguments: { url: `${base}/checkout` } },
@@ -276,11 +277,36 @@ test('studio: onboarding, editing, a run on a scripted model, and the run in the
     );
     await page.getByRole('heading', { name: 'Shop' }).waitFor();
     assert.ok(await page.getByText('Studio, scripted, self-judged').first().isVisible());
-    // Highlights lead: the actor's summary, and the failure that goes to its evidence.
+    // Highlights lead: the actor's summary, and what to fix, which goes to its evidence.
     const highlights = page.getByRole('region', { name: 'Highlights' });
     assert.ok(await highlights.getByText('Guest checkout works; no shipping offer.').isVisible());
+    assert.ok(await highlights.getByRole('heading', { name: 'What to fix' }).isVisible());
+    assert.ok(
+      await highlights.getByText('Say on the home page whether shipping is free.').isVisible()
+    );
+    // The fix is never alone: the start of its evidence sits under it.
+    assert.ok(
+      await highlights
+        .locator('.fixes')
+        .getByText('Evidence: Nothing on the home page mentions shipping.')
+        .isVisible()
+    );
+    // The score counts it in the same words.
+    assert.match(
+      await page.getByRole('region', { name: 'Score' }).locator('.counts').innerText(),
+      /To fix/
+    );
     await highlights.getByRole('button', { name: 'Free shipping is offered' }).click();
     await page.locator('#check-free-shipping .check-detail').waitFor();
+    // The check leads with the fix, labelled as a suggestion, then what the actor saw.
+    const detail = page.locator('#check-free-shipping .check-detail');
+    assert.match(
+      await detail.locator(':scope > :first-child').innerText(),
+      /^Suggested fix\s+Say on the home page whether shipping is free\./i
+    );
+    assert.match(await detail.innerText(), /Nothing on the home page mentions shipping\./);
+    assert.equal(await page.locator('#label-free-shipping').innerText(), 'Fix');
+    assert.ok(await page.getByRole('heading', { name: /^To fix/ }).isVisible());
     assert.ok(await page.getByRole('button', { name: 'Run again' }).isVisible());
     // The journey: the page opened and each verdict where it was recorded.
     await page.getByRole('tab', { name: /Journey/ }).click();
@@ -290,6 +316,7 @@ test('studio: onboarding, editing, a run on a scripted model, and the run in the
       .first()
       .waitFor();
     assert.equal(await journey.locator('img').count(), 3);
+    assert.ok(await journey.getByText('Suggested fix').isVisible());
     await page.getByRole('tab', { name: /Screenshots/ }).click();
     await page.locator('.shots').waitFor();
     assert.equal(await page.locator('.shots figure').count(), 3);

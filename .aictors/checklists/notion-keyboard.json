@@ -1,0 +1,24 @@
+{
+  "name": "Notion: to the prices by keyboard",
+  "actor": "keyboard-only-user",
+  "url": "https://www.notion.com/",
+  "instructions": "Using only the keyboard, get past the header, open a menu in the main navigation, go to the pricing page and switch between monthly and yearly prices. Do not sign up.",
+  "checks": [
+    {
+      "key": "skip-link",
+      "description": "The first Tab press reaches a link that skips to the main content"
+    },
+    {
+      "key": "menu-opens",
+      "description": "A main navigation menu opens with Enter or Space and its links can be reached with Tab or the arrow keys"
+    },
+    {
+      "key": "pricing-reachable",
+      "description": "The pricing page can be opened from the header with the keyboard"
+    },
+    {
+      "key": "billing-switch",
+      "description": "On the pricing page, the monthly and yearly switch can be reached and changed with the keyboard"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Notion: usability",
+  "actor": "keyboard-only-user",
+  "url": "https://www.notion.com/",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "Using only the keyboard, open a menu in the main navigation, go to the pricing page and switch between monthly and yearly prices."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}

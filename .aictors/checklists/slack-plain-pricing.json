@@ -1,0 +1,28 @@
+{
+  "name": "Slack: can I work out what to buy?",
+  "actor": "cautious-beginner",
+  "url": "https://slack.com/pricing",
+  "instructions": "Your small office has been told to pick a plan. Work out which plan you need, what it costs for eight people, whether you can stay on the free one, and who to ask if you are unsure. Do not sign up.",
+  "checks": [
+    {
+      "key": "prices-plain",
+      "description": "Each paid plan shows a price per person as a number"
+    },
+    {
+      "key": "free-limit",
+      "description": "It says in plain words what the free plan cannot do"
+    },
+    {
+      "key": "terms-explained",
+      "description": "The differences between plans are described without unexplained technical terms"
+    },
+    {
+      "key": "ask-a-person",
+      "description": "There is a way to ask a question before buying that does not need an account"
+    },
+    {
+      "key": "cancel-terms",
+      "description": "The pricing page or its questions say how to cancel or whether you get a refund"
+    }
+  ]
+}

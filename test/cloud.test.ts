@@ -106,6 +106,7 @@ const runJson = (more: object = {}) =>
         check: 'price',
         status: 'failed',
         evidence: 'No \u001b[31mprice.',
+        fix: 'Show the \u001b[31mprice on the product page.',
         screenshot: '../../../secret.png',
       },
     ],
@@ -439,7 +440,11 @@ test('a run is followed through failures and an expired token, then saved like a
   const [id] = await readdir(join(project, '.aictors/runs'));
   assert.match(id!, /^\d{8}-\d{6}-home$/);
   assert.match(report, new RegExp(`^Run ${id}: failed. 1/2 checks passed. It used 2 browser min`));
-  assert.match(report, /Failed:\n- \[price\] No {2}\[31mprice\./, 'no control characters');
+  assert.match(
+    report,
+    /To fix:\n- \[price\] Suggested fix: Show the {2}\[31mprice on the product page\.\n {2}Evidence: No {2}\[31mprice\./,
+    'no control characters'
+  );
   const root = join(project, '.aictors');
   const entry = await readRun(root, id!);
   assert.ok(entry && 'run' in entry, inspect(entry));
@@ -462,6 +467,9 @@ test('a run is followed through failures and an expired token, then saved like a
     ['shots/heading.png', undefined],
     'only a picture that was written is named'
   );
+  // The fix is kept as Backsaw sent it: the files hold the text, the terminal a plain copy.
+  assert.equal(run.results[1]!.fix, 'Show the \u001b[31mprice on the product page.');
+  assert.equal(run.results[0]!.fix, undefined);
   const activity = await readFile(join(root, 'runs', id!, 'activity.jsonl'), 'utf8');
   assert.equal(activity.trim().split('\n').length, 2);
   assert.doesNotMatch(activity, /shot|half/);
@@ -480,6 +488,57 @@ test('a run is followed through failures and an expired token, then saved like a
   } finally {
     await ui.close();
   }
+});
+
+test('a hosted result with no fix shows its evidence', async () => {
+  await signIn();
+  giveResults();
+  service.files.set(
+    'run.json',
+    runJson({
+      results: [
+        { check: 'heading', status: 'passed', evidence: 'It says Mug Shop.' },
+        { check: 'price', status: 'failed', evidence: 'No price.' },
+      ],
+    })
+  );
+  service.setStates([{ state: 'done', outcome: 'failed' }]);
+  const { passed, report } = await start();
+  assert.equal(passed, false);
+  assert.match(report, /To fix:\n- \[price\] Evidence: No price\./);
+  assert.doesNotMatch(report, /Suggested fix/);
+  const [entry] = await readRuns(join(project, '.aictors'));
+  assert.ok(entry && 'run' in entry, inspect(entry));
+  assert.deepEqual(
+    entry.run.results.map((r) => [r.check, r.status, 'fix' in r]),
+    [
+      ['heading', 'passed', false],
+      ['price', 'failed', false],
+    ]
+  );
+  const raw = await readFile(join(project, '.aictors/runs', entry.run.id, 'run.json'), 'utf8');
+  assert.doesNotMatch(raw, /"fix"/);
+});
+
+// A fix that is not a short string is dropped, and the run is still saved.
+test('a hosted fix this version cannot read is left out, not the run', async () => {
+  await signIn();
+  giveResults();
+  service.files.set(
+    'run.json',
+    runJson({
+      results: [
+        { check: 'heading', status: 'passed', evidence: 'It says Mug Shop.' },
+        { check: 'price', status: 'failed', evidence: 'No price.', fix: 'x'.repeat(301) },
+      ],
+    })
+  );
+  service.setStates([{ state: 'done', outcome: 'failed' }]);
+  const { report } = await start();
+  assert.match(report, /To fix:\n- \[price\] Evidence: No price\./);
+  const [entry] = await readRuns(join(project, '.aictors'));
+  assert.ok(entry && 'run' in entry, inspect(entry));
+  assert.equal(entry.run.results[1]!.fix, undefined);
 });
 
 test('only known files are written, in a new folder, whatever the service lists', async () => {

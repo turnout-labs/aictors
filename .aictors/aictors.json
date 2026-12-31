@@ -1,0 +1,6 @@
+{
+  "format": "aictors/1",
+  "headless": true,
+  "model_screenshots": "on_request",
+  "safety": "third_party"
+}

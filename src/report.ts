@@ -1,6 +1,6 @@
-// A run's findings as one self-contained HTML page: the verdicts with the
-// evidence the actor cited and the screenshot taken at that moment, what
-// changed since the run before, what the browser measured, and the journey the
+// A run's findings as one self-contained HTML page: what to fix, then the
+// verdicts with the suggested fix and the evidence the actor cited and the
+// screenshot taken at that moment, what changed since the run before, what the browser measured, and the journey the
 // actor took through the product drawn as a map of pages with the steps between
 // them. It is built from the run's own files (run.json, activity.jsonl,
 // audits.json, shots/, steps/) and opens offline, so it can be attached to a
@@ -152,13 +152,22 @@ export function runFileReader(root: string, id: string): Reader {
 }
 
 const STATUS_ORDER = ['failed', 'error', 'passed', 'informational', 'skipped'] as const;
+// A check's stamp. A failed check reads "Fix"; a run's outcome keeps "failed",
+// which the lead stamp prints from the run itself.
 const STATUS_LABEL: Record<string, string> = {
-  failed: 'Failed',
+  failed: 'Fix',
   error: 'Not judged',
   passed: 'Passed',
   informational: 'Informational',
   skipped: 'Skipped',
 };
+/** The heading over a group of findings, which counts them: "To fix (2)". */
+const GROUP_LABEL: Record<string, string> = { ...STATUS_LABEL, failed: 'To fix' };
+/**
+ * A verdict in a before and after table keeps the word the files use. "Fix" is
+ * a call to action, and a check that failed before may pass now.
+ */
+const VERDICT_LABEL: Record<string, string> = { ...STATUS_LABEL, failed: 'Failed' };
 
 // The Aictors brand (docs/brand.md): the same tokens and type stacks as
 // ui.html, with the steel surface behind the header. Nothing is loaded, so every
@@ -182,6 +191,9 @@ h1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
 .card{background:var(--card);border:1px solid var(--border);padding:var(--space-4);margin:var(--space-3) 0}
 .card h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:var(--space-2);font-size:16px;font-weight:500;margin:0 0 6px}.card p{margin:6px 0}
 .card img{max-width:100%;border:1px solid var(--border);border-radius:var(--radius-page);margin-top:8px}
+.card .label{font:500 11px/1 var(--font-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-foreground);margin:var(--space-3) 0 var(--space-1)}
+.card .fix-text{font-size:17px;max-width:76ch}
+.fixes li{margin:var(--space-2) 0}.fixes a{color:inherit;text-underline-offset:.2em}
 .map{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:8px}
 .node{fill:var(--muted);stroke:var(--border)}.t{font:500 13px var(--font-sans);fill:var(--foreground)}.s,.n{font:11px var(--font-mono);fill:var(--muted-foreground)}
 .edge{fill:none;stroke:var(--muted-foreground);stroke-width:1.5}.edge.back{stroke-dasharray:4 3}.head{fill:var(--muted-foreground)}
@@ -209,8 +221,9 @@ function duration(run: Run): string {
   return s < 90 ? `${Math.round(s)}s` : `${Math.round(s / 60)} min`;
 }
 
+/** A verdict in the comparison table: see VERDICT_LABEL. */
 const stamp = (status: string): string =>
-  `<span class="stamp ${esc(status)}">${esc(STATUS_LABEL[status] ?? status)}</span>`;
+  `<span class="stamp ${esc(status)}">${esc(VERDICT_LABEL[status] ?? status)}</span>`;
 
 const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
 
@@ -438,16 +451,39 @@ export async function buildReport(options: {
     const cards: string[] = [];
     for (const r of group) {
       const check = checks.get(r.check);
+      // A failed check leads with what to change, labelled as a suggestion,
+      // then what the actor saw. With no fix, the evidence as before.
+      const fix = status === 'failed' && r.fix ? r.fix : '';
       cards.push(
-        `<div class="card"><h3>${esc(check?.description ?? r.check)} <span class="stamp ${status}">${STATUS_LABEL[status]}</span></h3>` +
+        `<div class="card" id="check-${esc(r.check)}"><h3>${esc(check?.description ?? r.check)} <span class="stamp ${status}">${STATUS_LABEL[status]}</span></h3>` +
+          (fix
+            ? `<p class="label">Suggested fix</p><p class="fix-text">${esc(fix)}</p><p class="label">Evidence</p>`
+            : '') +
           `<p>${esc(r.evidence)}</p>` +
           (r.locator?.text ? `<p class="muted">Cited: "${esc(r.locator.text)}"</p>` : '') +
           (await picture(r.screenshot, `Screenshot for ${r.check}`)) +
           '</div>'
       );
     }
-    findings.push(`<h2>${STATUS_LABEL[status]} (${group.length})</h2>${cards.join('')}`);
+    findings.push(`<h2>${GROUP_LABEL[status]} (${group.length})</h2>${cards.join('')}`);
   }
+
+  // The list a person acts on: every failed check, each going to its card. The
+  // fix when there is one, then the start of the evidence, labelled and quieter,
+  // so a suggestion is never read without what it rests on. One without a fix,
+  // from an older run or a cloud run, has the evidence line alone.
+  const toFix = run.results.filter((r) => r.status === 'failed');
+  const whatToFix = toFix.length
+    ? `<h2 class="sub">What to fix</h2><ol class="notes fixes">${toFix
+        .map(
+          (r) =>
+            `<li><a href="#check-${esc(encodeURIComponent(r.check))}">${esc(checks.get(r.check)?.description ?? r.check)}</a><br>${r.fix ? `${esc(r.fix)}<br>` : ''}<span class="muted">Evidence: ${esc(clip(r.evidence, 220))}</span></li>`
+        )
+        .join('')}</ol>` +
+      (toFix.some((r) => r.fix)
+        ? '<p class="muted">Suggested by the actor from what it saw in this run. Read each against its evidence.</p>'
+        : '')
+    : '';
 
   const map = journeyMap(activity);
   // The rail: pages opened, the steps between them (a few with pictures) and each verdict.
@@ -490,13 +526,14 @@ export async function buildReport(options: {
 <p class="muted">Run ${esc(run.id)} · ${esc(options.actorName ?? run.actor)} · ${esc(run.url)}${run.runner.kind === 'local' ? ' · self-judged by the actor' : ''}</p>
 <dl>${run.score?.score == null ? '' : `<div><dt>Score</dt><dd>${esc(run.score.score)}${run.score.unit ? ` ${esc(run.score.unit)}` : ''}</dd></div>`}
 <div><dt>Passed</dt><dd>${tally.passed} of ${tally.total}</dd></div>
-<div><dt>Failed</dt><dd>${counts.get('failed') ?? 0}</dd></div>
+<div><dt>To fix</dt><dd>${counts.get('failed') ?? 0}</dd></div>
 ${counts.has('error') ? `<div><dt>Not judged</dt><dd>${counts.get('error')}</dd></div>` : ''}
 <div><dt>Duration</dt><dd>${esc(duration(run))}</dd></div>
 <div><dt>Pages visited</dt><dd>${map.pages.length}</dd></div>
 <div><dt>Browser steps</dt><dd>${map.steps}</dd></div></dl>
 ${meter ? `<div class="meter" aria-hidden="true">${meter}</div>` : ''}
 ${run.summary ? `<p>${esc(run.summary)}</p>` : ''}
+${whatToFix}
 </section>
 ${findings.join('')}
 ${options.comparison ? comparisonSection(options.comparison) : ''}
