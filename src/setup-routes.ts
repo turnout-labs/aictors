@@ -121,7 +121,7 @@ export function setupRoutes(options: SetupOptions) {
     }
     const connection = await options.connection();
     if (!connection) {
-      return json(res, 400, { error: 'Connect a model first: Settings, then Connection.' });
+      return json(res, 400, { error: 'Connect a model first: Settings, then Model.' });
     }
     try {
       const result = await draftWithModel({

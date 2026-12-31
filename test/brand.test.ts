@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { iconSvg, lockupSvg, steelSvg } from '../src/brand.ts';
+import { iconSvg, lockupSvg, steelSvg, studioNameSvg } from '../src/brand.ts';
 
 test('the site and plugin ship the same marks as Studio and the kit', () => {
   for (const path of ['docs/brand/aictors-icon.svg', 'site/favicon.svg']) {
@@ -35,6 +35,12 @@ test('the site sets the name alone, drawn as in the lockup', () => {
   const site = readFileSync('site/index.html', 'utf8');
   assert.ok(site.includes(`d="${name}"`), 'the name');
   assert.ok(!site.includes(`d="${mark}"`), 'no mark beside the name');
+});
+
+test('Studio sets the name alone in its bar, as the site does', () => {
+  const [mark, name] = [...lockupSvg().matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(studioNameSvg().includes(`d="${name}"`), 'the name');
+  assert.ok(!studioNameSvg().includes(`d="${mark}"`), 'no mark beside the name');
 });
 
 test('text and verdicts have at least 4.5:1 contrast', () => {

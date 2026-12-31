@@ -6,7 +6,7 @@
 // as markup, and only http(s) addresses become links. The page never sees a
 // key: the server says only whether one is set and where from.
 
-/* global window, document, history, location, CSS */
+/* global window, document, history, location, CSS, requestAnimationFrame */
 
 (() => {
   const sd = window.aictors;
@@ -26,28 +26,35 @@
     play: '<path d="M7 4.5l12 7.5-12 7.5z"/>',
     sparkles:
       '<path d="M10 5q1 7 8 8-7 1-8 8-1-7-8-8 7-1 8-8z"/><path d="M18 3v4"/><path d="M16 5h4"/>',
+    // Where a run can happen, in the page's ink, as on aictors.app.
+    window: '<path d="M3 5h18v14H3z"/><path d="M3 9h18"/>',
+    terminal: '<path d="M3 5h18v14H3z"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    claude:
+      '<path fill="currentColor" stroke="none" d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/>',
+    mcp: '<path fill="currentColor" stroke="none" d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"/>',
   });
 
   // ── Styles the forms need, on the viewer's tokens ─────────────────────────
   const style = document.createElement('style');
   style.textContent = `
-    .form { display: grid; gap: 2rem; max-width: 42rem; }
-    .form-section { display: grid; gap: 1rem; }
-    .form-section > h2 { font-size: 0.9375rem; }
+    .form { display: grid; gap: 2.5rem; max-width: 42rem; }
+    .form-section { display: grid; gap: 1.25rem; }
+    .form-section > h2 { font: 500 1.125rem/1.4 var(--font-sans); letter-spacing: -0.02em; }
     .form-section > .section-note { margin-top: -0.5rem; }
-    .fields { display: grid; gap: 1rem; }
+    .fields { display: grid; gap: 1.25rem; }
     @media (min-width: 40rem) { .fields.two { grid-template-columns: 1fr 1fr; } }
     .field { display: grid; gap: 0.375rem; min-width: 0; align-content: start; }
-    .field > label, .field > .label { font-size: 0.8125rem; font-weight: 500; }
-    .field .hint { font-size: 0.75rem; color: var(--muted-foreground); }
-    .field-error { font-size: 0.75rem; color: var(--destructive); }
+    .field > label, .field > .label { font-size: 0.875rem; font-weight: 500; }
+    .field .hint { font-size: 0.8125rem; color: var(--muted-foreground); }
+    .field-error { font-size: 0.8125rem; color: var(--destructive); }
     .field-error:empty { display: none; }
     .input {
       width: 100%; min-width: 0; height: var(--control-md); padding: var(--space-1) var(--space-3);
       border: 1px solid var(--input); border-radius: var(--radius-md);
       background: var(--background); color: var(--foreground);
       font: 400 16px/1.4 var(--font-sans);
-      transition: border-color var(--duration-quick) ease, box-shadow var(--duration-quick) ease;
+      transition: border-color var(--duration-quick) var(--ease-snap), box-shadow var(--duration-quick) var(--ease-snap);
     }
     @media (min-width: 48rem) { .input { font-size: 14px; } }
     textarea.input { height: auto; min-height: 5.5rem; padding-block: 0.5rem; resize: vertical; }
@@ -57,13 +64,15 @@
     .input:focus-visible { outline-offset: 2px; border-color: var(--ring); }
     .input[aria-invalid='true'] { border-color: var(--destructive); }
     .input.mono { font-family: var(--font-mono); }
-    .check-label { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.8125rem; }
+    .check-label { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.875rem; }
     .check-label input { margin-top: 0.2rem; accent-color: var(--primary); }
-    .form-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+    .check-field { display: grid; gap: 0.25rem; }
+    .check-field .hint { padding-left: 1.75rem; font-size: 0.8125rem; color: var(--muted-foreground); }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
     .form-actions .note { font-size: 0.8125rem; color: var(--muted-foreground); }
     .rows { display: grid; }
-    .rows > .row-card { padding: 1rem; display: grid; gap: 0.75rem; }
-    .rows > .row-card + .row-card { border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent); }
+    .rows > .row-card { padding: 1.25rem 1rem; display: grid; gap: 1rem; }
+    .rows > .row-card + .row-card { border-top: 1px solid var(--border); }
     .row-top { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; }
     .row-top .overline { margin: 0; }
     .row-tools { display: flex; gap: 0.25rem; }
@@ -75,35 +84,28 @@
       .row-fields.knowledge-row .wide { grid-column: 1 / -1; }
       .row-fields.rules { grid-template-columns: repeat(3, 1fr); }
     }
-    .btn.ghost { border-color: transparent; background: transparent; color: var(--muted-foreground); }
-    .btn.ghost:hover { background: var(--accent); color: var(--accent-foreground); }
-    .btn.icon-only { width: 2rem; padding: 0; }
-    .btn.icon-only:has(> svg) { padding: 0; }
     .choice { display: grid; gap: 0.5rem; }
     .choice label {
       display: grid; grid-template-columns: auto 1fr; gap: 0.25rem 0.75rem; align-items: start;
-      padding: 0.875rem 1rem; border: 1px solid var(--border); border-radius: var(--radius-lg);
-      background: var(--card); cursor: pointer;
+      padding: 1rem; border: 1px solid var(--border); background: var(--card); cursor: pointer;
+      transition: background-color var(--duration-quick) var(--ease-snap);
     }
-    .choice label:has(input:checked) { border-color: var(--ring); box-shadow: 0 0 0 1px var(--ring); }
-    .choice label:has(input:disabled) { cursor: default; opacity: 0.6; }
+    .choice label:has(input:checked) { border-color: var(--input); background: var(--accent); box-shadow: inset 2px 0 0 var(--foreground); }
+    /* Unavailable: the title goes quiet, and the hint that says how to get it back stays readable. */
+    .choice label:has(input:disabled) { cursor: default; }
+    .choice label:has(input:disabled) strong { color: var(--muted-foreground); }
     .choice input { margin-top: 0.2rem; accent-color: var(--primary); }
-    .choice strong { font-weight: 500; }
+    .choice strong { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; }
     .choice .hint { grid-column: 2; font-size: 0.8125rem; color: var(--muted-foreground); }
-    .def-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; padding-left: 1.5rem; }
     .usage { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0.75rem 1rem; font-size: 0.8125rem; color: var(--muted-foreground); }
     .usage .fact { display: inline-flex; gap: 0.375rem; align-items: center; }
     .usage .mono { font-variant-numeric: tabular-nums; color: var(--foreground); }
     .presets { display: flex; flex-wrap: wrap; gap: 0.375rem; }
-    .settings-card { padding: 1.25rem; display: grid; gap: 1rem; }
+    .settings-card { padding: clamp(1rem, 3vw, 1.5rem); display: grid; gap: 1.25rem; }
     .agent-top { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; justify-content: space-between; }
-    .agent-top strong { font-weight: 500; }
+    .agent-top strong, .agent-name { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+    .agent-list { display: grid; gap: 1rem; }
     .agent-block { display: grid; gap: 0.5rem; }
-    .agent-block pre {
-      margin: 0; padding: 0.75rem 1rem; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere;
-      border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--muted);
-      font-family: var(--font-mono); font-size: 0.8125rem;
-    }
     .agent-block .label { font-size: 0.8125rem; color: var(--muted-foreground); }
     .handoff { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
     .account-state { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
@@ -130,8 +132,8 @@
   document
     .querySelector('footer p')
     .replaceChildren(
-      'Studio runs use your own model connection and a browser on this computer, one at a time. Every run is saved as a file in .aictors/ that you can commit. ',
-      h('a', { href: 'https://github.com/turnout-labs/aictors#readme' }, 'Documentation')
+      'Everything runs on your computer, one run at a time. Each run is saved as a file in .aictors/, next to your code. ',
+      h('a', { href: 'https://github.com/turnout-labs/aictors#readme' }, 'Docs')
     );
 
   // ── Helpers ───────────────────────────────────────────────────────────────
@@ -239,8 +241,8 @@
             'p',
             {},
             issues.length === 1
-              ? 'Fix the field marked below.'
-              : 'Fix the ' + issues.length + ' fields marked below.'
+              ? 'One thing needs fixing. It’s marked below.'
+              : issues.length + ' things need fixing. They’re marked below.'
           ),
           loose.map((m) => h('p', {}, m))
         )
@@ -248,7 +250,7 @@
       const first = form.querySelector('[aria-invalid="true"]');
       (first || notice).focus?.();
       announce(
-        issues.length === 1 ? 'One field needs fixing' : issues.length + ' fields need fixing'
+        issues.length === 1 ? 'One thing needs fixing' : issues.length + ' things need fixing'
       );
     }
   }
@@ -268,6 +270,37 @@
   // ── Onboarding ────────────────────────────────────────────────────────────
   // The guided setup lives in studio-setup.js, served right after this file.
   const renderWelcome = () => sd.renderSetup();
+  // The loop, in the site's words.
+  const LOOP = [
+    [
+      'Personas and user journeys, created automatically',
+      'Aictors looks at your product and drafts a persona and the journeys to try. Change anything you like, in plain sentences.',
+    ],
+    [
+      'Watch your aictors perform',
+      'Your actors use your product in a real browser, the way a first-time visitor or a busy manager would, while you watch.',
+    ],
+    // The site adds that a finding says what to change. A result here holds what
+    // was tried, what was seen and a screenshot, so this line promises those.
+    [
+      'Know exactly what to fix',
+      'Every finding comes with what they tried, what they saw and a screenshot to back it up.',
+    ],
+  ];
+  const loopList = () =>
+    h(
+      'ol',
+      { class: 'loop' },
+      LOOP.map(([title, line], i) =>
+        h(
+          'li',
+          {},
+          h('span', { class: 'n', 'aria-hidden': 'true' }, String(i + 1)),
+          h('h2', {}, title),
+          h('p', {}, line)
+        )
+      )
+    );
   sd.studio = {
     field,
     input,
@@ -280,117 +313,359 @@
     showErrors,
     noticeBox,
     status: () => status,
+    loop: LOOP,
   };
 
   // ── Lists ─────────────────────────────────────────────────────────────────
-  function unreadable(entry) {
-    return h(
-      'li',
-      { class: 'def' },
-      h(
-        'div',
-        { class: 'def-head' },
+  // List and detail: rows are tabs and the detail is their one panel, as the site draws Studio.
+  // Which row is open, by list. Editing or running one picks it, so the way back lands on it.
+  const picked = {};
+  let eased = false;
+  const pickOf = (kind, entries) =>
+    entries.some((e) => e.slug === picked[kind]) ? picked[kind] : entries[0].slug;
+  const firstLine = (text) => {
+    const line = String(text).split('\n')[0];
+    return line.length > 160 ? line.slice(0, 159) + '…' : line;
+  };
+  const listed = (names) =>
+    names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names.at(-1);
+  /** Why a file cannot be read, and where to mend it. */
+  const fixIt = (error, folder, slug) =>
+    String(error).replace(/[.\s]*$/, '.') +
+    ' Fix it in .aictors/' +
+    folder +
+    '/' +
+    slug +
+    '.json, then come back.';
+
+  function split(kind, label, entries, current, row, detail) {
+    const slugs = entries.map((e) => e.slug);
+    const at = slugs.indexOf(current);
+    // A file can have any name, so the rows are numbered: an id holds no spaces.
+    const tabId = (i) => kind + '-tab-' + i;
+    const pick = (slug, focus) => {
+      picked[kind] = slug;
+      eased = true;
+      const drawn = sd.render(false);
+      if (focus) drawn.then(() => document.getElementById(tabId(slugs.indexOf(slug)))?.focus());
+    };
+    const list = h(
+      'div',
+      {
+        class: 'split-list',
+        role: 'tablist',
+        'aria-label': label,
+        'aria-orientation': 'vertical',
+        onkeydown: (event) => {
+          const to = {
+            ArrowDown: at + 1,
+            ArrowRight: at + 1,
+            ArrowUp: at - 1,
+            ArrowLeft: at - 1,
+            Home: 0,
+            End: slugs.length - 1,
+          }[event.key];
+          if (to === undefined) return;
+          event.preventDefault();
+          pick(slugs[(to + slugs.length) % slugs.length], true);
+        },
+      },
+      entries.map((entry, i) =>
         h(
-          'span',
-          { class: 'def-name' },
-          icon('alert-triangle', 'tone-error'),
-          h('code', {}, entry.slug)
-        ),
-        h('span', { class: 'badge warning' }, 'Unreadable')
-      ),
-      h('p', { class: 'def-body error-text' }, entry.error)
+          'button',
+          {
+            type: 'button',
+            role: 'tab',
+            id: tabId(i),
+            'aria-selected': String(i === at),
+            'aria-controls': kind + '-panel',
+            tabindex: i === at ? '0' : '-1',
+            'data-focus-key': kind + ':' + entry.slug,
+            onclick: () => pick(entry.slug),
+          },
+          row(entry)
+        )
+      )
     );
+    // Below 900px the list scrolls sideways: keep the chosen row in sight, without moving the page.
+    requestAnimationFrame(() => {
+      const on = list.querySelector('[aria-selected="true"]');
+      if (on && list.scrollWidth > list.clientWidth) list.scrollLeft = on.offsetLeft - 16;
+    });
+    const panel = h(
+      'div',
+      {
+        class: 'split-detail' + (eased ? ' animate-panel' : ''),
+        role: 'tabpanel',
+        id: kind + '-panel',
+        'aria-labelledby': tabId(at),
+      },
+      detail(entries[at])
+    );
+    eased = false;
+    return h('div', { class: 'split' }, list, panel);
   }
 
+  /** A row and a detail for a file that does not parse. */
+  const unreadableRow = (entry) =>
+    h(
+      'span',
+      { class: 't' },
+      h('strong', { class: 'mono' }, entry.slug),
+      h('span', {}, 'Can’t be read')
+    );
+  const unreadableSheet = (entry, folder) =>
+    h(
+      'article',
+      { class: 'run-sheet' },
+      h('header', {}, h('h2', { class: 'name mono' }, entry.slug)),
+      h(
+        'div',
+        { class: 'notice warning' },
+        icon('alert-triangle'),
+        h('p', {}, fixIt(entry.error, folder, entry.slug))
+      )
+    );
+
   async function renderChecklists() {
-    const { checklists } = await getJson('/api/definitions');
+    const [{ checklists, actors }, runs] = await Promise.all([
+      getJson('/api/definitions'),
+      getJson('/api/runs'),
+    ]);
+    const description =
+      'What should be true of your product, in plain sentences. An actor checks each one on every run.';
+    if (checklists.length === 0) {
+      const empty = emptyState(
+        'checklist',
+        'What should be true?',
+        'Write down what you’d check yourself, in plain sentences. That’s your checklist.'
+      );
+      empty.firstChild.append(
+        h(
+          'a',
+          { class: 'btn primary lg', href: '/checklists/new', 'data-nav': true },
+          icon('plus'),
+          h('span', {}, 'Write your first checklist')
+        )
+      );
+      return [pageHeader({ title: 'Checklists', description }), empty];
+    }
+    const actorName = (slug) => actors.find((a) => a.slug === slug && a.data)?.data.name ?? slug;
+    const lastOf = (slug) => runs.find((r) => !r.error && r.checklist === slug);
+    const current = pickOf('checklists', checklists);
+    const readable = checklists.some((c) => c.slug === current && c.data);
+    const last = lastOf(current);
+    // The one extra request: what each check got on the open checklist's last run.
+    const reply =
+      readable && last
+        ? await getJson('/api/runs/' + encodeURIComponent(last.id)).catch(() => null)
+        : null;
+    const judgements = (reply && reply.run && reply.run.results) || [];
+    const results = new Map(judgements.map((r) => [r.check, r]));
+
+    const row = (entry) => {
+      if (entry.error) return unreadableRow(entry);
+      const ran = lastOf(entry.slug);
+      return [
+        h(
+          'span',
+          { class: 't' },
+          h('strong', {}, entry.data.name),
+          h('span', {}, actorName(entry.data.actor))
+        ),
+        ran && sd.stateBadge(ran, 'sm', true),
+      ];
+    };
+    const detail = (entry) => {
+      if (entry.error) return unreadableSheet(entry, 'checklists');
+      const data = entry.data;
+      const counts = { passed: 0, failed: 0, error: 0 };
+      for (const r of judgements) if (r.status in counts) counts[r.status]++;
+      const judged = counts.passed + counts.failed + counts.error;
+      // The bar is as long as the checks that count, so one still to come (a run
+      // going, or stopped early) leaves the track showing, as its row leaves a box.
+      const scored = data.checks.filter(
+        (c) => c.type !== 'informational' && results.get(c.key)?.status !== 'skipped'
+      ).length;
+      const href = '/checklists/' + encodeURIComponent(entry.slug);
+      const when = last && sd.time(last.started_at, 'relative');
+      return h(
+        'article',
+        { class: 'run-sheet' },
+        h(
+          'header',
+          {},
+          h('h2', { class: 'name' }, data.name),
+          last && sd.stateBadge(last, 'lg', true)
+        ),
+        judged > 0 &&
+          h(
+            'div',
+            { class: 'meter', 'aria-hidden': 'true' },
+            Object.entries(counts).map(
+              ([state, n]) =>
+                n > 0 &&
+                h('span', {
+                  class: state,
+                  style: 'width:' + (n / Math.max(judged, scored)) * 100 + '%',
+                })
+            )
+          ),
+        h(
+          'p',
+          { class: 'who' },
+          actorName(data.actor) + ' on ' + data.url.replace(/^https?:\/\//, '')
+        ),
+        h('p', { class: 'lede' }, data.instructions),
+        // In the checklist's own order: a later check can depend on an earlier one.
+        h(
+          'ul',
+          { class: 'rows' },
+          data.checks.map((check) => {
+            const r = results.get(check.key);
+            const [word, kind] = (r && sd.STAMP[r.status]) || [];
+            return h(
+              'li',
+              {},
+              word
+                ? h('span', { class: 'stamp sm' + kind }, word)
+                : h('span', { class: 'box', 'aria-hidden': 'true' }),
+              h(
+                'span',
+                {},
+                h('strong', {}, check.description),
+                r && r.evidence && firstLine(r.evidence)
+              )
+            );
+          })
+        ),
+        last
+          ? h(
+              'p',
+              { class: 'muted ran' },
+              when ? 'Last run ' : 'It has run',
+              when,
+              '. ',
+              h(
+                'a',
+                { class: 'link', href: '/runs/' + encodeURIComponent(last.id), 'data-nav': true },
+                'Open the run'
+              )
+            )
+          : h('p', { class: 'muted ran' }, 'Not run yet.'),
+        h(
+          'div',
+          { class: 'sheet-actions' },
+          h(
+            'a',
+            { class: 'btn primary', href: href + '/run', 'data-nav': true },
+            icon('play'),
+            h('span', {}, 'Run checklist')
+          ),
+          h(
+            'a',
+            { class: 'btn outline', href, 'data-nav': true },
+            icon('pencil'),
+            h('span', {}, 'Edit')
+          )
+        )
+      );
+    };
     return [
       pageHeader({
         title: 'Checklists',
-        description:
-          'What an actor checks on each run. Each one is a file in .aictors/checklists/.',
+        description,
+        // The page's one primary action is in the detail: run the open checklist.
         actions: h(
           'a',
-          { class: 'btn primary', href: '/checklists/new', 'data-nav': true },
+          { class: 'btn outline', href: '/checklists/new', 'data-nav': true },
           icon('plus'),
           h('span', {}, 'New checklist')
         ),
       }),
-      checklists.length === 0
-        ? emptyState(
-            'checklist',
-            'No checklists yet',
-            'A checklist says where the actor starts, what it does and what to check.'
-          )
-        : h(
-            'ul',
-            { class: 'group card' },
-            checklists.map((entry) =>
-              entry.error
-                ? unreadable(entry)
-                : h(
-                    'li',
-                    { class: 'def' },
-                    h(
-                      'div',
-                      { class: 'def-head' },
-                      h(
-                        'span',
-                        { class: 'def-name' },
-                        icon('checklist'),
-                        h('span', { class: 'truncate' }, entry.data.name)
-                      )
-                    ),
-                    h(
-                      'div',
-                      { class: 'def-facts' },
-                      h('code', {}, entry.slug),
-                      h('span', { class: 'fact' }, icon('actor'), entry.data.actor),
-                      h('span', { class: 'fact truncate' }, icon('globe'), entry.data.url),
-                      h(
-                        'span',
-                        { class: 'fact mono' },
-                        String(entry.data.checks.length).padStart(2, '0') + ' checks'
-                      )
-                    ),
-                    h('p', { class: 'def-body' }, entry.data.instructions),
-                    h(
-                      'div',
-                      { class: 'def-actions' },
-                      h(
-                        'a',
-                        {
-                          class: 'btn outline',
-                          href: '/checklists/' + encodeURIComponent(entry.slug) + '/run',
-                          'data-nav': true,
-                        },
-                        icon('play'),
-                        h('span', {}, 'Run')
-                      ),
-                      h(
-                        'a',
-                        {
-                          class: 'btn ghost',
-                          href: '/checklists/' + encodeURIComponent(entry.slug),
-                          'data-nav': true,
-                        },
-                        icon('pencil'),
-                        h('span', {}, 'Edit')
-                      )
-                    )
-                  )
-            )
-          ),
+      split('checklists', 'Checklists', checklists, current, row, detail),
     ];
   }
 
   async function renderActors() {
-    const { actors } = await getJson('/api/definitions');
+    const { actors, checklists } = await getJson('/api/definitions');
+    const description =
+      'AI personas who use your product the way a real person would. Give each one a role and a point of view.';
+    if (actors.length === 0) {
+      const empty = emptyState(
+        'actor',
+        'Who should try it?',
+        'An actor is an AI persona with a role and a point of view, say a first-time visitor or a busy manager.'
+      );
+      empty.firstChild.append(
+        h(
+          'a',
+          { class: 'btn primary lg', href: '/actors/new', 'data-nav': true },
+          icon('plus'),
+          h('span', {}, 'Add your first actor')
+        )
+      );
+      return [pageHeader({ title: 'Actors', description }), empty];
+    }
+    const plays = (slug) => checklists.filter((c) => c.data && c.data.actor === slug);
+    const row = (entry) => {
+      if (entry.error) return unreadableRow(entry);
+      const n = plays(entry.slug).length;
+      return h(
+        'span',
+        { class: 't' },
+        h('strong', {}, entry.data.name),
+        h(
+          'span',
+          {},
+          n === 0 ? 'Not in a checklist yet' : n === 1 ? '1 checklist' : n + ' checklists'
+        )
+      );
+    };
+    const fact = (term, ...value) => h('div', {}, h('dt', {}, term), h('dd', {}, value));
+    const detail = (entry) => {
+      if (entry.error) return unreadableSheet(entry, 'actors');
+      const data = entry.data;
+      const names = plays(entry.slug).map((c) => c.data.name);
+      return h(
+        'article',
+        { class: 'run-sheet' },
+        h('header', {}, h('h2', { class: 'name' }, data.name)),
+        h(
+          'p',
+          { class: 'who' },
+          names.length ? 'Plays ' + listed(names) : 'Not in a checklist yet'
+        ),
+        data.description && h('p', { class: 'lede' }, data.description),
+        h(
+          'dl',
+          { class: 'brief' },
+          data.system_prompt && fact('How they behave', data.system_prompt),
+          data.knowledge.length > 0 &&
+            fact('What they know', data.knowledge.map((k) => k.title).join(', ')),
+          data.persist_login && fact('Between runs', 'Stays signed in'),
+          fact('File', h('code', {}, '.aictors/actors/' + entry.slug + '.json'))
+        ),
+        h(
+          'div',
+          { class: 'sheet-actions' },
+          h(
+            'a',
+            {
+              class: 'btn outline',
+              href: '/actors/' + encodeURIComponent(entry.slug),
+              'data-nav': true,
+            },
+            icon('pencil'),
+            h('span', {}, 'Edit')
+          )
+        )
+      );
+    };
     return [
       pageHeader({
         title: 'Actors',
-        description:
-          'The personas who run your checklists. Each one is a file in .aictors/actors/.',
+        description,
         actions: h(
           'a',
           { class: 'btn primary', href: '/actors/new', 'data-nav': true },
@@ -398,62 +673,7 @@
           h('span', {}, 'New actor')
         ),
       }),
-      actors.length === 0
-        ? emptyState(
-            'actor',
-            'No actors yet',
-            'An actor is a persona described by role, such as a first-time visitor or a busy finance manager.'
-          )
-        : h(
-            'ul',
-            { class: 'group card' },
-            actors.map((entry) =>
-              entry.error
-                ? unreadable(entry)
-                : h(
-                    'li',
-                    { class: 'def' },
-                    h(
-                      'div',
-                      { class: 'def-head' },
-                      h(
-                        'span',
-                        { class: 'def-name' },
-                        icon('actor'),
-                        h('span', { class: 'truncate' }, entry.data.name)
-                      )
-                    ),
-                    h(
-                      'div',
-                      { class: 'def-facts' },
-                      h('code', {}, entry.slug),
-                      entry.data.persist_login && h('span', {}, 'Stays signed in between runs')
-                    ),
-                    entry.data.description && h('p', { class: 'def-body' }, entry.data.description),
-                    entry.data.knowledge.length > 0 &&
-                      h(
-                        'p',
-                        { class: 'def-body fact' },
-                        icon('knowledge'),
-                        'Knows: ' + entry.data.knowledge.map((k) => k.title).join(', ')
-                      ),
-                    h(
-                      'div',
-                      { class: 'def-actions' },
-                      h(
-                        'a',
-                        {
-                          class: 'btn ghost',
-                          href: '/actors/' + encodeURIComponent(entry.slug),
-                          'data-nav': true,
-                        },
-                        icon('pencil'),
-                        h('span', {}, 'Edit')
-                      )
-                    )
-                  )
-            )
-          ),
+      split('actors', 'Actors', actors, pickOf('actors', actors), row, detail),
     ];
   }
 
@@ -494,7 +714,7 @@
             h(
               'div',
               { class: 'row-top' },
-              h('p', { class: 'overline' }, label + ' ' + String(i + 1).padStart(2, '0')),
+              h('p', { class: 'overline' }, label + ' ' + (i + 1)),
               h(
                 'div',
                 { class: 'row-tools' },
@@ -576,7 +796,9 @@
       return [
         pageHeader({
           back: { href: '/checklists', label: 'Checklists' },
-          title: 'No checklist called ' + slug,
+          title: 'There’s no checklist called ' + slug,
+          description:
+            'It may have been renamed or deleted. Go back to Checklists to see what’s there.',
         }),
       ];
     if (entry && entry.error) {
@@ -589,10 +811,11 @@
           'div',
           { class: 'notice warning' },
           icon('alert-triangle'),
-          h('p', {}, entry.error + ' Fix it in the file, then come back.')
+          h('p', {}, fixIt(entry.error, 'checklists', slug))
         ),
       ];
     }
+    if (entry) picked.checklists = slug;
     const data = entry ? entry.data : { checks: [] };
     const notice = noticeBox();
     const name = input({ name: 'name', value: data.name ?? '', maxlength: 200 });
@@ -663,8 +886,8 @@
           {},
           [
             ['pass_fail', 'Pass or fail'],
-            ['weighted', 'Weighted'],
-            ['informational', 'Observation'],
+            ['weighted', 'Scored, with a weight'],
+            ['informational', 'Note only, not scored'],
           ],
           check.type
         );
@@ -676,7 +899,7 @@
         });
         const weightField = field('Weight', weight, {
           path: p + 'weight',
-          hint: 'A negative weight is a penalty.',
+          hint: 'How many points it’s worth. A negative number takes points away.',
         });
         const syncWeight = () => (weightField.hidden = type.value !== 'weighted');
         type.addEventListener('change', syncWeight);
@@ -702,15 +925,15 @@
           node: h(
             'div',
             { class: 'row-fields check-row' },
-            field('Key', key, {
+            field('Short name', key, {
               path: p + 'key',
-              hint: 'A short name for this check. Keep it the same so runs can be compared.',
+              hint: 'Runs are compared by this name, so keep it the same once you’ve run it.',
             }),
-            field('What must be true', description, { path: p + 'description' }),
+            field('What should be true', description, { path: p + 'description' }),
             h(
               'div',
               { class: 'row-fields rules wide' },
-              field('Type', type, { path: p + 'type' }),
+              field('How it counts', type, { path: p + 'type' }),
               field('When it runs', condition, { path: p + 'run_condition' }),
               field('If it fails', onFailure, { path: p + 'on_failure' })
             ),
@@ -817,7 +1040,7 @@
           slugInput &&
             field('File name', slugInput, {
               path: 'slug',
-              hint: 'checklists/<name>.json, and the name you run it by.',
+              hint: 'Lowercase letters, digits and hyphens. It’s the name you run it by.',
             })
         ),
         h(
@@ -826,7 +1049,7 @@
           field('Actor', actor, { path: 'actor' }),
           field('Start at', url, {
             path: 'url',
-            hint: 'The page the actor opens first. A run on this computer uses your local address instead, when one is set.',
+            hint: 'The first page the actor opens. If aictors.json sets a local address, runs on this computer start there instead.',
           })
         ),
         field('Instructions', instructions, {
@@ -841,7 +1064,7 @@
         h(
           'p',
           { class: 'section-note' },
-          'Each one is judged with evidence from the page, in this order.'
+          'Plain statements that should be true. The actor judges each one in this order and says what it saw.'
         ),
         checks.node
       ),
@@ -852,13 +1075,13 @@
         h(
           'div',
           { class: 'fields two' },
-          field('Pass threshold', threshold, {
+          field('Score needed to pass', threshold, {
             path: 'pass_threshold',
-            hint: 'The score a run needs to pass. For weighted checks only. Leave empty to require every point.',
+            hint: 'Only for checks with a weight. Leave it empty and a run passes only with every point.',
           }),
-          field('Score in', scoreType, { path: 'score_type' })
+          field('Show the score as', scoreType, { path: 'score_type' })
         ),
-        field('Browser', preset, { path: 'browser_config' })
+        field('Screen size', preset, { path: 'browser_config' })
       ),
       h(
         'div',
@@ -873,7 +1096,7 @@
               'data-nav': true,
             },
             icon('play'),
-            h('span', {}, 'Run')
+            h('span', {}, 'Run checklist')
           ),
         saved
       )
@@ -882,7 +1105,9 @@
       pageHeader({
         back: { href: '/checklists', label: 'Checklists', trail: isNew ? null : slug },
         title: isNew ? 'New checklist' : data.name,
-        description: isNew ? 'Saved as a file in .aictors/checklists/, ready to commit.' : null,
+        description: isNew
+          ? 'Write down what you’d check yourself, in plain sentences. It’s saved as a file in your project.'
+          : null,
       }),
       form,
     ];
@@ -968,7 +1193,8 @@
       return [
         pageHeader({
           back: { href: '/actors', label: 'Actors' },
-          title: 'No actor called ' + slug,
+          title: 'There’s no actor called ' + slug,
+          description: 'It may have been renamed or deleted. Go back to Actors to see who’s there.',
         }),
       ];
     if (entry && entry.error) {
@@ -978,10 +1204,11 @@
           'div',
           { class: 'notice warning' },
           icon('alert-triangle'),
-          h('p', {}, entry.error + ' Fix it in the file, then come back.')
+          h('p', {}, fixIt(entry.error, 'actors', slug))
         ),
       ];
     }
+    if (entry) picked.actors = slug;
     const data = entry ? entry.data : { knowledge: [] };
     const notice = noticeBox();
     const name = input({ value: data.name ?? '', placeholder: 'First-time shopper' });
@@ -999,12 +1226,16 @@
       data.description
     );
     const prompt = textarea({ rows: 3, maxlength: 1000 }, data.system_prompt);
-    const persist = h('input', { type: 'checkbox', id: 'persist-login' });
+    const persist = h('input', {
+      type: 'checkbox',
+      id: 'persist-login',
+      'aria-describedby': 'persist-login-hint',
+    });
     persist.checked = Boolean(data.persist_login);
     const knowledge = rowEditor({
       items: data.knowledge,
       blank: () => ({ kind: 'reference' }),
-      label: 'Entry',
+      label: 'Knowledge',
       addLabel: 'Add knowledge',
       path: 'knowledge',
       build: (k, i) => {
@@ -1030,7 +1261,7 @@
             field('Details', content, {
               path: p + 'content',
               className: 'wide',
-              hint: 'Test accounts only, never real passwords: this file is committed.',
+              hint: 'Use a test account, never a real password. This file is saved in your project.',
             })
           ),
           read: () => ({
@@ -1097,7 +1328,7 @@
         h(
           'p',
           { class: 'hint', id: 'personas-hint' },
-          'Fills in the form for you to edit. Anything you have written stays as it is.'
+          'Fills in the form for you to edit. Anything you’ve written stays as it is.'
         )
       );
     const save = h('button', { type: 'submit', class: 'btn primary' }, h('span', {}, 'Save actor'));
@@ -1145,25 +1376,37 @@
         h(
           'div',
           { class: 'fields two' },
-          field('Name', name, { path: 'name', hint: 'A role, never a person’s name.' }),
-          slugInput && field('File name', slugInput, { path: 'slug' })
+          field('Name', name, {
+            path: 'name',
+            hint: 'A role, such as “Busy manager”, not a person’s name.',
+          }),
+          slugInput &&
+            field('File name', slugInput, {
+              path: 'slug',
+              hint: 'Lowercase letters, digits and hyphens.',
+            })
         ),
         field('Description', description, {
           path: 'description',
           hint: 'Background, goals and how comfortable they are with technology.',
         }),
-        field('Extra instructions', prompt, {
+        field('How they behave', prompt, {
           path: 'system_prompt',
-          hint: 'Optional. Anything else the actor should keep in mind, up to 1,000 characters.',
+          hint: 'Anything else the actor should keep in mind, up to 1,000 characters. You can leave it empty.',
         }),
         h(
-          'label',
-          { class: 'check-label', for: 'persist-login' },
-          persist,
+          'div',
+          { class: 'check-field' },
           h(
-            'span',
-            {},
-            'Keep this actor signed in between runs (its browser profile is kept in ~/.aictors/profiles/)'
+            'label',
+            { class: 'check-label', for: 'persist-login' },
+            persist,
+            h('span', {}, 'Keep this actor signed in between runs')
+          ),
+          h(
+            'p',
+            { class: 'hint', id: 'persist-login-hint' },
+            'Its browser profile is kept on this computer, in ~/.aictors/profiles/.'
           )
         )
       ),
@@ -1189,52 +1432,65 @@
       go('/runs/' + encodeURIComponent(res.data.run_id));
       return null;
     }
-    return res.data.error || 'The run did not start.';
+    return res.data.error || 'The run didn’t start. Try again.';
   }
 
   async function renderRunPicker(slug) {
     await refresh();
-    const { checklists } = await getJson('/api/definitions');
+    const { checklists, actors } = await getJson('/api/definitions');
     const entry = checklists.find((c) => c.slug === slug && c.data);
     if (!entry)
       return [
         pageHeader({
           back: { href: '/checklists', label: 'Checklists' },
-          title: 'No checklist called ' + slug,
+          title: 'There’s no checklist called ' + slug,
+          description:
+            'It may have been renamed or deleted. Go back to Checklists to see what’s there.',
         }),
       ];
+    picked.checklists = slug;
+    const actorName =
+      actors.find((a) => a.slug === entry.data.actor && a.data)?.data.name ?? entry.data.actor;
+    const count = entry.data.checks.length;
     const c = status.connection;
     const { agents } = await getJson('/api/studio/agents').catch(() => ({ agents: [] }));
     const agentHint = (kind, name) =>
       agents.some((a) => a.kind === kind)
-        ? 'Connected. Paste a prompt into ' + name + ' and it runs the checklist on your own plan.'
-        : 'Not connected yet. Set it up in Settings, under Agents, then paste a prompt into ' +
+        ? 'Connected. Paste the prompt into ' + name + ' and it plays the actor itself.'
+        : 'Not connected yet. Connect it in Settings, under Coding agents, then paste the prompt into ' +
           name +
           '.';
     const local = c.configured && !(c.key === 'none' && c.provider === 'anthropic');
-    const option = (value, title, hint, enabled) =>
+    const option = (value, title, hint, enabled, mark) =>
       h(
         'label',
         {},
         h('input', { type: 'radio', name: 'where', value, disabled: !enabled }),
-        h('strong', {}, title),
+        h('strong', {}, icon(mark), title),
         h('span', { class: 'hint' }, hint)
       );
     const choice = h(
       'div',
-      { class: 'choice', role: 'radiogroup', 'aria-label': 'Where to run it' },
+      { class: 'choice', role: 'radiogroup', 'aria-label': 'Who plays the actor' },
       option(
         'local',
-        'In Studio',
+        'Here, with your model',
         local
-          ? 'A Chrome window on this computer, driven by ' +
+          ? 'A Chrome window opens on this computer and ' +
               c.model +
-              ' on your own connection. It can reach localhost.'
-          : 'Connect a model in Settings first: an Anthropic API key or an OpenAI-compatible endpoint.',
-        local
+              ' plays the actor. It can reach localhost.'
+          : 'Studio needs a model to play the actor. Add one in Settings, under Model.',
+        local,
+        'window'
       ),
-      option('claude-code', 'In Claude Code', agentHint('claude-code', 'Claude Code'), true),
-      option('codex', 'In Codex', agentHint('codex', 'Codex'), true)
+      option(
+        'claude-code',
+        'In Claude Code',
+        agentHint('claude-code', 'Claude Code'),
+        true,
+        'claude'
+      ),
+      option('codex', 'In Codex', agentHint('codex', 'Codex'), true, 'terminal')
     );
     const first = choice.querySelector('input:not(:disabled)');
     if (first) first.checked = true;
@@ -1260,7 +1516,8 @@
       stopWaiting();
       clearTimeout(start.resetLabel);
       delete label.dataset.label;
-      label.textContent = agent ? 'Copy prompt and wait' : 'Start run';
+      label.textContent = agent ? 'Copy the prompt' : 'Start run';
+      start.firstChild.replaceWith(icon(agent ? 'copy' : 'play'));
       handoff.hidden = !agent;
       if (!agent) return;
       const prompt = agentPrompt(where, slug);
@@ -1270,18 +1527,20 @@
           { class: 'hint' },
           'Paste this into ' + (where === 'codex' ? 'Codex' : 'Claude Code') + ':'
         ),
-        h('div', { class: 'agent-block' }, h('pre', {}, prompt))
+        h('div', { class: 'code plain' }, h('pre', {}, prompt))
       );
     };
     choice.addEventListener('change', sync);
     sync();
-    const waitFor = async () => {
+    const waitFor = async (where) => {
       const known = new Set((await getJson('/api/runs')).map((r) => r.id));
       const since = Date.now();
       const note = h(
         'p',
         { class: 'result-text', role: 'status' },
-        'Waiting for the run to start. Paste the prompt into your agent.'
+        'Now paste it into ' +
+          (where === 'codex' ? 'Codex' : 'Claude Code') +
+          '. The run opens here as soon as it starts.'
       );
       handoff.append(note);
       waiting = setInterval(async () => {
@@ -1312,7 +1571,7 @@
           if (where === 'claude-code' || where === 'codex') {
             const prompt = agentPrompt(where, slug);
             await sd.copy(prompt, start);
-            if (!waiting) await waitFor();
+            if (!waiting) await waitFor(where);
             return;
           }
           error.textContent = (await startRun(slug, where, false, start)) || '';
@@ -1339,9 +1598,10 @@
         back: { href: '/checklists/' + encodeURIComponent(slug), label: entry.data.name },
         title: 'Run ' + entry.data.name,
         description:
-          entry.data.checks.length +
-          ' checks, as ' +
-          entry.data.actor +
+          actorName +
+          ' works through ' +
+          count +
+          (count === 1 ? ' check' : ' checks') +
           ', starting at ' +
           entry.data.url +
           '.',
@@ -1387,7 +1647,7 @@
         ),
       job &&
         job.usage &&
-        h('span', { class: 'fact' }, 'of at most ' + status.limits.maxSteps + ' calls')
+        h('span', { class: 'fact' }, 'stops at ' + status.limits.maxSteps + ' calls')
     );
   }
   sd.runExtras = usageLine;
@@ -1413,7 +1673,11 @@
         },
       },
       icon('play'),
-      h('span', {}, resumable && run.runner.kind === 'local' ? 'Resume' : 'Run again')
+      h(
+        'span',
+        {},
+        resumable && run.runner.kind === 'local' ? 'Pick up where it stopped' : 'Run again'
+      )
     );
     return [again, error].filter(Boolean);
   };
@@ -1461,22 +1725,20 @@
       ],
       codex: [
         {
-          label: 'Add Aictors to Codex, once:',
-          text: 'codex mcp add aictors --env ' + shellQuote(env) + ' -- npx -y aictors mcp',
+          label: 'Install the Aictors plugin, once:',
+          text: [
+            'codex plugin marketplace add turnout-labs/aictors',
+            'codex plugin add aictors@aictors',
+          ].join('\n'),
         },
         {
-          label: 'Or put this in ~/.codex/config.toml:',
-          text: [
-            '[mcp_servers.aictors]',
-            'command = "npx"',
-            'args = ["-y", "aictors", "mcp"]',
-            'env = { AICTORS_PROJECT_DIR = ' + JSON.stringify(project) + ' }',
-          ].join('\n'),
+          label: 'Or, without the plugin (use one or the other, not both):',
+          text: 'codex mcp add aictors --env ' + shellQuote(env) + ' -- npx -y aictors mcp',
         },
       ],
       other: [
         {
-          label: 'Have your client start Aictors with this command:',
+          label: 'Any MCP client can start Aictors with this command:',
           text: shellQuote(env) + ' npx -y aictors mcp',
         },
       ],
@@ -1484,9 +1746,9 @@
   }
 
   const AGENTS = [
-    ['claude-code', 'Claude Code'],
-    ['codex', 'Codex'],
-    ['other', 'Other MCP client'],
+    ['claude-code', 'Claude Code', 'claude'],
+    ['codex', 'Codex', 'terminal'],
+    ['other', 'Other MCP clients', 'mcp'],
   ];
 
   /** The prompt a person pastes into their agent to run a checklist. */
@@ -1501,15 +1763,6 @@
     );
   }
 
-  function copyButton(text, label) {
-    return h(
-      'button',
-      { type: 'button', class: 'btn outline', onclick: (e) => sd.copy(text, e.currentTarget) },
-      icon('copy'),
-      h('span', {}, label || 'Copy')
-    );
-  }
-
   function connectedBadge(agents) {
     return agents.length
       ? h(
@@ -1521,18 +1774,18 @@
   }
 
   function agentsSection() {
-    const list = h('div', { class: 'stack' });
+    const list = h('div', { class: 'agent-list' });
     const setup = agentSetup(status.project);
     const draw = (agents) =>
       list.replaceChildren(
-        ...AGENTS.map(([kind, title]) =>
+        ...AGENTS.map(([kind, title, mark]) =>
           h(
             'div',
             { class: 'card settings-card' },
             h(
               'div',
               { class: 'agent-top' },
-              h('strong', {}, title),
+              h('strong', {}, icon(mark), title),
               connectedBadge(agents.filter((a) => a.kind === kind))
             ),
             ...setup[kind].map((block) =>
@@ -1540,8 +1793,7 @@
                 'div',
                 { class: 'agent-block' },
                 h('span', { class: 'label' }, block.label),
-                h('pre', {}, block.text),
-                h('div', {}, copyButton(block.text, 'Copy'))
+                sd.codeBlock(block.text)
               )
             )
           )
@@ -1560,11 +1812,11 @@
     return h(
       'section',
       { class: 'section' },
-      h('h2', { class: 'section-title' }, 'Agents'),
+      h('h2', { class: 'section-title' }, 'Coding agents'),
       h(
         'p',
         { class: 'section-note' },
-        'Your coding agent can run checklists for this project, on its own plan. It connects to Studio: Studio never starts it and never reads its sign-in.'
+        'Claude Code or Codex can play the actor instead, on the plan you already have. You connect them to Studio once. Studio never starts them and never reads their sign-in.'
       ),
       list
     );
@@ -1690,7 +1942,7 @@
             h(
               'div',
               { class: 'agent-block' },
-              h('span', { class: 'label', id: 'account-projects' }, 'This computer can reach:'),
+              h('span', { class: 'label', id: 'account-projects' }, 'Your Backsaw projects:'),
               h(
                 'ul',
                 { class: 'account-projects', role: 'list', 'aria-labelledby': 'account-projects' },
@@ -1755,9 +2007,9 @@
       h(
         'p',
         { class: 'section-note' },
-        'Optional: runs on this computer do not need an account. Signing in lets you run a checklist in a browser hosted by Backsaw, from your terminal, in projects that have hosted checklists turned on: ',
-        h('code', {}, 'npx aictors run <checklist> --cloud')
+        'You don’t need an account to run on this computer. Signing in to Backsaw is for cloud runs, which you start from a terminal in a project that has hosted checklists turned on:'
       ),
+      sd.cmd('npx aictors run <checklist> --cloud'),
       card
     );
   }
@@ -1770,7 +2022,7 @@
       { name: 'provider' },
       [
         ['anthropic', 'Anthropic API'],
-        ['openai', 'OpenAI-compatible endpoint'],
+        ['openai', 'OpenAI-compatible service'],
       ],
       c.configured ? c.provider : 'anthropic'
     );
@@ -1799,7 +2051,9 @@
       if (c.key === 'stored')
         return 'A key is stored on this computer. Leave this empty to keep it.';
       if (c.key === 'env')
-        return 'Using ' + c.key_env + ' from the environment. A key entered here takes its place.';
+        return (
+          'Using ' + c.key_env + ' from your environment. A key you enter here is used instead.'
+        );
       return 'No key yet.';
     };
     const keyHint = h('span', {});
@@ -1811,7 +2065,7 @@
     );
     const presets = h(
       'div',
-      { class: 'presets', role: 'group', 'aria-label': 'Fill in a known endpoint' },
+      { class: 'presets', role: 'group', 'aria-label': 'Fill in a known service' },
       PRESETS.map(([label, url, suggested]) =>
         h(
           'button',
@@ -1828,14 +2082,14 @@
         )
       )
     );
-    const baseField = field('Endpoint', baseUrl, {
+    const baseField = field('Address', baseUrl, {
       path: 'base_url',
-      hint: 'The address before /chat/completions. Ollama and LM Studio need no key.',
+      hint: 'The service’s base address, which usually ends in /v1. Ollama and LM Studio need no key.',
     });
     const presetRow = h(
       'div',
       { class: 'field' },
-      h('span', { class: 'label' }, 'Known endpoints'),
+      h('span', { class: 'label' }, 'Quick fill'),
       presets
     );
     const sync = () => {
@@ -1853,11 +2107,7 @@
     sync();
 
     const result = h('p', { class: 'result-text', role: 'status' });
-    const save = h(
-      'button',
-      { type: 'submit', class: 'btn primary' },
-      h('span', {}, 'Save connection')
-    );
+    const save = h('button', { type: 'submit', class: 'btn primary' }, h('span', {}, 'Save model'));
     const test = h(
       'button',
       {
@@ -1871,7 +2121,7 @@
           result.textContent = res.data.message || res.data.error || '';
         },
       },
-      h('span', {}, 'Test connection')
+      h('span', {}, 'Test the model')
     );
     const form = h(
       'form',
@@ -1902,7 +2152,7 @@
           Object.assign(c, status.connection);
           sync();
           result.className = 'result-text ok';
-          result.textContent = 'Saved. Test it to make sure the key works.';
+          result.textContent = 'Saved. Test it to make sure it answers.';
         },
       },
       notice,
@@ -1924,7 +2174,7 @@
       pageHeader({
         title: 'Settings',
         description:
-          'Your settings are kept in ~/.aictors/credentials.json on this computer, never in the project and never shown here.',
+          'Your keys and sign-ins stay on this computer, in ~/.aictors/credentials.json. They’re never saved in your project and never shown on this page.',
       }),
       h(
         'div',
@@ -1932,11 +2182,11 @@
         h(
           'section',
           { class: 'section' },
-          h('h2', { class: 'section-title' }, 'Connection'),
+          h('h2', { class: 'section-title' }, 'Model'),
           h(
             'p',
             { class: 'section-note' },
-            'The AI model that plays the actor in a Studio run. Use your own Anthropic API key, or an OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM Studio. Studio never uses a Claude plan.'
+            'The AI model that plays the actor when you run a checklist here. Use your own Anthropic API key, or any OpenAI-compatible service such as OpenAI, OpenRouter, Ollama or LM Studio. Studio can’t use a Claude subscription.'
           ),
           form
         ),
@@ -1949,24 +2199,26 @@
   // ── Runs, with the Studio's empty state ───────────────────────────────────
   async function renderHome() {
     const runs = await getJson('/api/runs');
-    if (runs.length) return sd.renderRuns();
+    const action = (href, label, mark = 'play') =>
+      h('a', { class: 'btn primary', href, 'data-nav': true }, icon(mark), h('span', {}, label));
+    if (runs.length) return sd.renderRuns(action('/checklists', 'Run a checklist'));
+    const { checklists } = await getJson('/api/definitions');
+    const ready = checklists.filter((c) => c.data);
+    const first = ready.find((c) => c.slug === 'first-look') || ready[0];
+    // One heading, one action and the three steps.
     return [
-      h('h1', { class: 'sr-only' }, 'Runs'),
-      emptyState(
-        'checklist',
-        'No runs yet',
-        'Run a checklist and its verdicts, screenshots and activity appear here as it goes.'
-      ),
-      h(
-        'div',
-        { class: 'form-actions', style: 'justify-content: center; margin-top: 1rem' },
-        h(
-          'a',
-          { class: 'btn primary', href: '/checklists', 'data-nav': true },
-          icon('play'),
-          h('span', {}, 'Choose a checklist')
-        )
-      ),
+      pageHeader({
+        title: 'What will your first run find?',
+        description:
+          'Run a checklist and watch an actor work through it. Every check comes back as a pass or a fail, with what they saw.',
+        actions: first
+          ? action(
+              '/checklists/' + encodeURIComponent(first.slug) + '/run',
+              'Run ' + first.data.name
+            )
+          : action('/checklists/new', 'Write your first checklist', 'plus'),
+      }),
+      loopList(),
     ];
   }
 

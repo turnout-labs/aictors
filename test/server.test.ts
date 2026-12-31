@@ -73,6 +73,7 @@ test('the key in the link becomes an HttpOnly, SameSite=Strict cookie', async ()
   const page = await get('/', { Cookie: cookie });
   assert.equal(page.status, 200);
   assert.match(page.body, /<title>Aictors Studio<\/title>/);
+  assert.match(page.body, /<svg class="wordmark" viewBox="312 0 1956 256"/);
   assert.equal(page.headers['access-control-allow-origin'], undefined);
 });
 
@@ -150,11 +151,13 @@ test('the runs list sends a summary per run, and one run is read alone', async (
           { key: 'a', description: 'A' },
           { key: 'b', description: 'B' },
           { key: 'c', description: 'C', type: 'informational' },
+          { key: 'd', description: 'D' },
         ],
       },
       results: [
         { check: 'a', status: 'passed', evidence: 'x' },
         { check: 'b', status: 'failed', evidence: 'y' },
+        { check: 'd', status: 'error', evidence: 'z' },
       ],
       score: { score: null, outcome: 'failed' },
       summary: 'Half.',
@@ -163,13 +166,15 @@ test('the runs list sends a summary per run, and one run is read alone', async (
   );
   const list = JSON.parse((await get('/api/runs', { Cookie: cookie })).body);
   const r2 = list.find((e: { id: string }) => e.id === 'r2');
-  assert.deepEqual(r2.tally, { passed: 1, total: 2 });
+  assert.deepEqual(r2.tally, { passed: 1, total: 3 });
+  // One check failed. The one that was not judged is not counted as a failure.
+  assert.equal(r2.failed, 1);
   assert.equal(r2.checklist_name, 'Sign-up');
   assert.equal(r2.actor_name, 'First-time shopper');
   assert.equal(r2.results, undefined);
   assert.equal(r2.checklist_snapshot, undefined);
   const one = JSON.parse((await get('/api/runs/r2', { Cookie: cookie })).body);
-  assert.equal(one.run.results.length, 2);
+  assert.equal(one.run.results.length, 3);
   assert.equal(one.run.actor_name, 'First-time shopper');
   for (const id of ['..', '.live', 'r2%2f..', 'nope']) {
     assert.equal((await get(`/api/runs/${id}`, { Cookie: cookie })).status, 404, id);

@@ -37,7 +37,7 @@ AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 
 Studio and your coding agent work on the same project, so you can write checklists in Studio and have your agent run them.
 
-- **See who is connected.** In Studio, Settings lists each agent under Agents as Connected (with its version) or Not connected, with the setup to copy. Your agent connects to Studio; Studio never starts it, never reads its sign-in and never uses its plan.
+- **See who is connected.** In Studio, Settings lists each agent under Coding agents as Connected (with its version) or Not connected, with the setup to copy. Your agent connects to Studio; Studio never starts it, never reads its sign-in and never uses its plan.
 - **Hand a run to your agent.** When you run a checklist, pick **In Claude Code** or **In Codex**. Studio shows a prompt to paste into your agent (`/aictors:run <checklist>` for Claude Code, a short prompt for Codex), then opens the run live when it starts.
 - **One place to watch.** While Studio is open, a run your agent starts links to Studio's own run page instead of opening a second viewer. The runs list and the run page say who ran it: "Claude Code", "Codex" or `Local, <model>`.
 

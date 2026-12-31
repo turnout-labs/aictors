@@ -913,7 +913,7 @@ test('Settings: sign in, cancel, the projects, sign out', async (t) => {
   const link = section.getByRole('link', { name: 'Sign in with Backsaw' });
   await link.waitFor();
   assert.ok(await section.getByText('Not signed in').isVisible());
-  assert.ok(await section.getByText(/do not need an account/).isVisible());
+  assert.ok(await section.getByText(/don’t need an account/).isVisible());
   assert.ok(await section.getByText(/The connection acts as you/).isVisible());
   assert.deepEqual(seen, []);
   await shoot('signed-out');
