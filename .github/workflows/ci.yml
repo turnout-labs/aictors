@@ -14,18 +14,15 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, type-check, test, build (Node ${{ matrix.node }})
+    name: Lint, type-check, test, build
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [22, 24]
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ matrix.node }}
+          # The oldest Node we support. The release workflow tests on 24.
+          node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # The e2e tests run in headless Google Chrome and skip without it, so
