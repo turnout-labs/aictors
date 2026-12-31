@@ -46,6 +46,28 @@
     if (chip && !String(getSelection())) copy(chip.querySelector('.copy'));
   });
 
+  // The headline action copies a prompt for a coding agent. Without this script it is a link to the setup.
+  document.addEventListener('click', async (event) => {
+    const link = event.target.closest('a[data-prompt]');
+    if (!link) return;
+    event.preventDefault();
+    const label = link.querySelector('span');
+    link.dataset.label ??= label.textContent;
+    try {
+      await navigator.clipboard.writeText(link.dataset.prompt);
+    } catch {
+      location.hash = link.hash; // No clipboard here: go to the setup instead.
+      return;
+    }
+    label.textContent = 'Copied. Now paste it into your agent';
+    status.textContent = 'Prompt copied to the clipboard';
+    clearTimeout(link.timer);
+    link.timer = setTimeout(() => {
+      label.textContent = link.dataset.label;
+      status.textContent = '';
+    }, 4000);
+  });
+
   // Tabs: the WAI-ARIA pattern, with arrow keys. Groups nest (Studio's views hold lists).
   for (const group of document.querySelectorAll('[data-tabs]')) {
     const tabs = [...group.querySelectorAll('[role="tab"]')].filter(
