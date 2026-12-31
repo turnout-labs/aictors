@@ -1,6 +1,6 @@
 # From your coding agent
 
-If you design or build with a coding agent, such as Claude Code or Codex, it can run your checklists for you. The agent plays the actor itself, so there is no model connection to set up and Aictors never calls a model of its own. Back to the [README](../README.md).
+If you design or build with a coding agent, such as Claude Code or Codex, it can run your checklists for you: ask for a run, read what failed and have it fixed in the same session. The agent plays the actor itself, so there is nothing extra to connect and Aictors never calls a model of its own. Back to the [README](../README.md).
 
 Aictors reaches your agent as an MCP server, the standard way to give a coding agent new tools. Your agent starts it for you.
 

@@ -4,47 +4,19 @@
 
 User testing with AI personas. Find where your product loses people, before it loses you customers. Website: [aictors.app](https://aictors.app).
 
-An actor is an AI persona with a goal and a point of view: a first-time shopper, say, or a busy finance manager. It works through your product in a real Chrome browser on your computer, following a checklist you wrote, and brings back evidence for every check: the verdict, what it saw and a screenshot of the moment. You can watch it live.
+An AI persona uses your product in a real browser and shows you exactly what got in the way, with a screenshot as proof. Aictors is free and open source. It works on a prototype running locally, a staging site or the live product, with the coding agent or AI model you already have, and runs on your computer need no account.
 
-Aictors is free and open source. It works on a prototype running locally, a staging site or the live product, and it uses the coding agent or AI model you already have. Runs on your computer need no account.
+It does not replace testing with real people. It finds the friction a newcomer hits before you spend a research session on it.
 
-It does not replace testing with real people. It finds the friction a newcomer hits before you spend a research session on it. To see what it finds, read [eight real runs on well-known sites](https://aictors.app/#real), failures and passes alike.
+## How it works
 
-## Two ways to use it
+1. **Say what must be true.** Write a checklist in plain sentences: who is using your product, what they are trying to do and what has to be true. No test code.
+2. **An AI persona tries it.** An actor is an AI persona with a goal and a point of view: a first-time shopper, say, or a busy finance manager. It works through your product in a real Chrome browser on your computer. You can watch it live, and stop it whenever you like.
+3. **You get proof.** Every verdict comes with its evidence. A pass has to point to text or an element that is on the page. A failure says what the actor did and what it saw, with a screenshot of the moment.
 
-**In Aictors Studio.** Studio is a local app that opens in your browser. Run this in your project folder:
+### A checklist
 
-```sh
-npx aictors studio
-```
-
-Studio is where you set up a project, write actors and checklists, watch a run live and read the results. It needs a model connection of your own: an Anthropic API key, or an OpenAI-compatible endpoint such as OpenAI, OpenRouter, or a local model in Ollama or LM Studio. It never uses a Claude subscription.
-
-**From your coding agent.** If you design in code with Claude Code, install the plugin and ask for a run:
-
-```sh
-claude plugin marketplace add https://aictors.app/marketplace.json
-claude plugin install aictors@aictors
-```
-
-In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one. Your agent plays the actor itself, so there is no model connection to set up.
-
-In Codex or the ChatGPT desktop app, install the plugin and ask for the same things in your own words, such as "Set up Aictors in this project":
-
-```sh
-codex plugin marketplace add turnout-labs/aictors
-codex plugin add aictors@aictors
-```
-
-Other MCP clients work too: [setup for each](docs/coding-agents.md).
-
-Both keep everything in the same `.aictors/` folder in your project, so a run your agent starts shows up in Studio, and every run is a file you can commit and share with your team.
-
-<img src="https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/images/how-it-fits.svg" alt="Diagram: your coding agent (npx aictors mcp) and Aictors Studio (npx aictors studio) both read and write the .aictors/ folder in your project, and both drive Chrome on your computer. In the agent, your agent plays the actor; in Studio, your model connection does.">
-
-## A checklist
-
-A checklist says who is using your product, what they are trying to do and what has to be true. It is a small file in `.aictors/checklists/`, which Studio or your coding agent can draft for you:
+A checklist is a small file in `.aictors/checklists/`, which Studio or your coding agent can draft for you:
 
 ```json
 {
@@ -75,9 +47,9 @@ A checklist says who is using your product, what they are trying to do and what 
 
 `npx aictors run checkout` runs it on your model connection, and `/aictors:run checkout` runs it in Claude Code.
 
-## Personas to start from
+### Personas to start from
 
-You do not have to write your first actor from scratch. Studio's **New actor** form and `/aictors:setup` start from six common personas, for you to make your own. The actor file behind each is at [aictors.app/#personas](https://aictors.app/#personas).
+You do not have to write your first actor from scratch. Studio's **New actor** form and `/aictors:setup` start from six common personas, for you to make your own. The actor file behind each is in the Studio demo at [aictors.app/#demo](https://aictors.app/#demo).
 
 | Persona            | What it tends to find                         |
 | ------------------ | --------------------------------------------- |
@@ -88,23 +60,68 @@ You do not have to write your first actor from scratch. Studio's **New actor** f
 | Cautious beginner  | Jargon, unlabelled icons and missing help     |
 | Keyboard-only user | Controls you cannot reach without a mouse     |
 
-## The loop
-
-Run a checklist, read what failed, fix it, run it again.
-
-1. **Run it.** Watch the actor work through your product live, and stop it whenever you like.
-2. **Read what failed.** Every verdict comes with its evidence: a pass has to point to text or an element that is on the page, and a failure says what the actor did and what it saw, with a screenshot.
-3. **Fix it and run again.** Change the design yourself, hand the failure to your coding agent or [let Backsaw open the pull request](#fixing-what-a-run-finds), then run the checklist again. Each run is compared with the ones before it: which checks were fixed or broke, and which numbers moved further than they usually do.
-
-While the actor works, the browser takes its own measurements: steps, times it went back, load speed, layout shift, form fields and accessibility problems on each page. They are measured, not judged by the model. Comparisons and these measurements need Aictors 0.5 or later.
+### Interviews
 
 You can also ask your coding agent to run an interview: the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire. [How interviews work](docs/files-and-safety.md#interviews).
 
-## Inside Studio
+## Real results
 
-A new project starts with a guided setup on one page: Studio finds your product running locally and the pages in it, drafts an actor and two to four checklists, and shows you every file before it saves anything. After that, you edit actors and checklists as forms, and Studio tells you what to fix beside the field. Each one is saved as a JSON file in `.aictors/`.
+Eight real runs on public pages of well-known sites, made on 31 December 2026 with the starter personas, a coding agent playing the actor, without signing up. Five of the eight found something to fix: six failed checks out of 34. Explore each run, with its evidence, at [aictors.app/#demo](https://aictors.app/#demo).
 
-More on setup, the model connection and run limits: [docs/studio.md](docs/studio.md).
+| Site    | Persona            | Result | What failed                                                            |
+| ------- | ------------------ | ------ | ---------------------------------------------------------------------- |
+| Slack   | Cautious beginner  | 3 of 5 | Unexplained terms on every plan card; nothing on cancelling or refunds |
+| Shopify | Comparison shopper | 4 of 5 | Says you can cancel, not whether you get a refund                      |
+| Figma   | Comparison shopper | 3 of 4 | No number for how many files the free plan allows                      |
+| Notion  | Keyboard-only user | 3 of 4 | No skip link                                                           |
+| Stripe  | Comparison shopper | 3 of 4 | No volume figure for who qualifies for custom pricing                  |
+| Vercel  | Busy manager       | 4 of 4 |                                                                        |
+| Linear  | First-time visitor | 4 of 4 |                                                                        |
+| GitHub  | Keyboard-only user | 4 of 4 |                                                                        |
+
+A fail means that persona could not find or do something on that day. Sites change, so a run today may differ. Aictors is not affiliated with these companies, and their names belong to their owners.
+
+## Fix it, then prove it
+
+Change it yourself or hand the failure to your coding agent, then run the checklist again and watch it pass. Each run is compared with the ones before it: which checks were fixed or broke, and which numbers moved further than they usually do.
+
+While the actor works, the browser takes its own measurements: steps, times it went back, load speed, layout shift, form fields and accessibility problems on each page. They are measured, not judged by the model. Comparisons and these measurements need Aictors 0.5 or later.
+
+Or let [Backsaw](https://backsaw.app) ship the fix. Say what you need in plain words: it builds the change, can run your checklists against it, and brings back a pull request for you to approve.
+
+## Get started
+
+It runs on your computer, with the coding agent or model you already have.
+
+**In Aictors Studio.** A local app in your browser. Run this in your project folder:
+
+```sh
+npx aictors studio
+```
+
+A new project starts with a guided setup on one page: Studio finds your product running locally and the pages in it, drafts an actor and two to four checklists, and shows you every file before it saves anything. After that, you edit actors and checklists as forms, watch each run live and read the results. Studio needs a model connection of your own: an Anthropic API key, or an OpenAI-compatible endpoint such as OpenAI, OpenRouter, or a local model in Ollama or LM Studio. It never uses a Claude subscription. More on setup, the model connection and run limits: [docs/studio.md](docs/studio.md).
+
+**From Claude Code.** Claude Code plays the actor itself, so there is nothing extra to connect:
+
+```sh
+claude plugin marketplace add https://aictors.app/marketplace.json
+claude plugin install aictors@aictors
+```
+
+`/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one.
+
+**From Codex or the ChatGPT desktop app.** The same plugin, with your agent playing the actor. Ask in your own words, such as "Set up Aictors in this project":
+
+```sh
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
+```
+
+**From any other MCP client.** Point it at `npx -y aictors mcp`: [setup for each](docs/coding-agents.md).
+
+Every way in keeps everything in the same `.aictors/` folder in your project, so a run your agent starts shows up in Studio, and every run is a file you can commit and share with your team.
+
+<img src="https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/images/how-it-fits.svg" alt="Diagram: your coding agent (npx aictors mcp) and Aictors Studio (npx aictors studio) both read and write the .aictors/ folder in your project, and both drive Chrome on your computer. In the agent, your agent plays the actor; in Studio, your model connection does.">
 
 ## Free or in the cloud
 
@@ -129,9 +146,14 @@ npx aictors run checkout --cloud
 
 Cloud runs need Aictors 0.5 or later, and a Backsaw project with hosted checklists turned on, which is not everyone yet. Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
 
-## Fixing what a run finds
+## Built to be trusted
 
-A failed check tells you what to fix. Fix it yourself, ask your coding agent, or hand the failure to [Backsaw](https://backsaw.app), which turns a task into a reviewed pull request and can run your checklists against the change before it opens.
+- **Proof for every verdict.** A pass points to what is on the page. A fail comes with a screenshot.
+- **Only the model you chose.** Your coding agent, your own key or your Backsaw plan. Never anything else.
+- **A fresh browser every run.** A new Chrome profile each time, deleted afterwards. Yours is never touched.
+- **Nothing bought by accident.** On any other site, the actor refuses to pay, sign up or type a password.
+
+Your actors, checklists and runs are plain files in your project. The detail on each is under [Safety](#safety) and [Which AI model it uses](#which-ai-model-it-uses).
 
 ## Reference
 

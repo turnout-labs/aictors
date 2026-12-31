@@ -1,6 +1,6 @@
 # Files, scoring and safety
 
-The reference: where Aictors keeps things, how a run is scored and what an actor is not allowed to do. Back to the [README](../README.md).
+The reference behind the proof: where Aictors keeps things, how a run is scored, what the browser measures and what an actor is not allowed to do. Back to the [README](../README.md).
 
 ## Files
 
