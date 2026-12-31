@@ -34,7 +34,7 @@ npx aictors doctor
 ## Free and cloud
 
 - Free: runs in Chrome on the user's computer, so it can test localhost, sign in to the product and run interviews. The coding agent or the user's own model plays the actor.
-- Cloud: `npx aictors login`, then `npx aictors run <checklist> --cloud`, runs the checklist in a browser hosted by [Backsaw](https://backsaw.app) on the user's Backsaw plan, with no Chrome or model connection. Public `https://` addresses only, checklists only. A run started from the command line is signed out; a checklist run from Backsaw can start signed in with a saved sign-in (paid plans). Backsaw keeps a history and a replay of each run and can check each pull request's preview. It cannot reach localhost, sign in or run interviews. It needs Aictors 0.5 or later, and a Backsaw project with hosted checklists turned on.
+- Cloud: `npx aictors login`, then `npx aictors run <checklist> --cloud`, runs the checklist in a browser hosted by [Backsaw](https://backsaw.app) on the user's Backsaw plan, with no Chrome or model connection. Public `https://` addresses only, checklists only. A run started from the command line is signed out; a checklist run from Backsaw can start signed in with a saved sign-in (paid plans). Backsaw keeps a history and a replay of each run and can check each pull request's preview. It cannot reach localhost, sign in or run interviews. It needs Aictors 0.5 or later, and a project on a paid Backsaw plan (a trial counts).
 - Fixing what a run finds: [Backsaw](https://backsaw.app) turns a task into a reviewed pull request and can run the checklists against its change before the pull request opens.
 
 ## Personas to start from

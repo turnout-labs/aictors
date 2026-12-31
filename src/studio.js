@@ -1755,7 +1755,7 @@
       h(
         'p',
         { class: 'section-note' },
-        'Optional: runs on this computer do not need an account. Signing in lets you run a checklist in a browser hosted by Backsaw, from your terminal, in projects that have hosted checklists turned on: ',
+        'Optional: runs on this computer do not need an account. Signing in lets you run a checklist in a browser hosted by Backsaw, from your terminal, on a paid Backsaw plan: ',
         h('code', {}, 'npx aictors run <checklist> --cloud')
       ),
       card

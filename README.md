@@ -104,7 +104,7 @@ npx aictors login
 npx aictors run checkout --cloud
 ```
 
-Cloud runs need Aictors 0.5 or later, and a Backsaw project with hosted checklists turned on, which is not everyone yet. Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
+Cloud runs need Aictors 0.5 or later, and a project on a paid Backsaw plan (a trial counts). Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
 
 ## Built to be trusted
 
