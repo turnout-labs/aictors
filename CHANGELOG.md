@@ -1,5 +1,11 @@
 # aictors
 
+## 0.2.0
+
+### Minor Changes
+
+- [#21](https://github.com/turnout-labs/aictors/pull/21) [`f375440`](https://github.com/turnout-labs/aictors/commit/f375440edfde6608ef5d7eb2c4cdb5185c11bc3a) Thanks [@mrprkr](https://github.com/mrprkr)! - Start a new actor in Studio from a common persona: first-time visitor, comparison shopper, returning customer, busy manager, cautious beginner or keyboard-only user. Choosing one fills in the form for you to edit and keeps anything you have already written.
+
 ## 0.1.2
 
 ### Patch Changes
