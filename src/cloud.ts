@@ -18,11 +18,13 @@ import {
   type Checklist,
   ChecklistSchema,
   ConfigSchema,
+  FIX_MAX_LENGTH,
   readJson,
   type Run,
   RunSchema,
   sdDir,
   tallyRun,
+  toFixLine,
   writeFileAtomic,
   writeJsonAtomic,
 } from './files.ts';
@@ -372,11 +374,22 @@ export async function runCloud(options: {
       ? `${title}:\n${of.map((r) => `- [${plain(r.check)}] ${plain(r.evidence, 2_000)}`).join('\n')}`
       : '';
   };
+  const toFix = saved.results.filter((r) => r.status === 'failed');
   return {
     passed: run.state === 'done' && run.outcome === 'passed',
     report: [
       `Run ${saved.id}: ${plain(outcome ?? '')}. ${tally.passed}/${tally.total} checks passed.${why}${minutes}`,
-      lines('failed', 'Failed'),
+      toFix.length
+        ? `To fix:\n${toFix
+            .map((r) =>
+              toFixLine({
+                check: plain(r.check),
+                evidence: plain(r.evidence, 2_000),
+                fix: (r.fix && plain(r.fix, FIX_MAX_LENGTH)) || undefined,
+              })
+            )
+            .join('\n')}`
+        : '',
       lines('error', 'Not judged'),
       `Report: .aictors/runs/${saved.id}/ (open it with \`npx aictors studio\`)${page ? `, or ${page}` : ''}`,
     ]

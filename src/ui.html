@@ -871,6 +871,24 @@
       .evidence.observed {
         color: var(--foreground);
       }
+      /* A failed check leads with what to change, then what the actor saw.
+         Each label sits closer to its own text than to the text above it. */
+      .fix,
+      .saw {
+        display: grid;
+        gap: var(--space-1);
+      }
+      .fix + .saw {
+        margin-top: var(--space-1);
+      }
+      .fix-text {
+        max-width: 64ch;
+        color: var(--foreground);
+        overflow-wrap: anywhere;
+      }
+      .check-detail .fix-text {
+        font-size: 1rem;
+      }
       .cited {
         font-size: 0.75rem;
         color: var(--muted-foreground);
@@ -1132,6 +1150,19 @@
         color: var(--muted-foreground);
         overflow-wrap: anywhere;
       }
+      .fixes,
+      .fixes ol,
+      .noted {
+        display: grid;
+        gap: var(--space-2);
+      }
+      .fixes .fix-text {
+        color: var(--foreground);
+      }
+      .fixes-note {
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
+      }
       .linkish {
         padding: 0;
         border: 0;
@@ -1391,6 +1422,10 @@
         overflow-wrap: anywhere;
         font-size: 0.8125rem;
         color: var(--muted-foreground);
+      }
+      /* The fix on a check that broke leads, as it does everywhere else. */
+      .change-note.fix-text {
+        color: var(--foreground);
       }
       .unchanged {
         font-size: 0.875rem;
@@ -2013,7 +2048,8 @@
 
       const RESULT = {
         passed: ['Passed', 'success', 'check-circle'],
-        failed: ['Failed', 'destructive', 'x-circle'],
+        // The fourth word is the one a count reads with: "1 To fix".
+        failed: ['Fix', 'destructive', 'x-circle', 'To fix'],
         informational: ['Observed', 'arc', 'info'],
         error: ['Not judged', 'warning', 'alert-triangle'],
         skipped: ['Skipped', 'quiet', 'minus-circle'],
@@ -2262,6 +2298,28 @@
       // picture already loaded rather than fetching it again.
       let frameVersion = Date.now();
 
+      // What a verdict says. A failed check leads with what to change, labelled as
+      // the actor's suggestion, then what it saw. With no fix, the evidence as before.
+      const fixOf = (result) => (result.status === 'failed' && result.fix) || '';
+      function finding(result) {
+        const evidence = h(
+          'p',
+          { class: 'evidence' + (result.status === 'informational' ? ' observed' : '') },
+          result.evidence
+        );
+        const fix = fixOf(result);
+        if (!fix) return [evidence];
+        return [
+          h(
+            'div',
+            { class: 'fix' },
+            h('p', { class: 'overline' }, 'Suggested fix'),
+            h('p', { class: 'fix-text' }, fix)
+          ),
+          h('div', { class: 'saw' }, h('p', { class: 'overline' }, 'Evidence'), evidence),
+        ];
+      }
+
       function checkRow(run, check, result, opts) {
         if (!result) {
           return h(
@@ -2288,11 +2346,7 @@
         const detail = h(
           'div',
           { class: 'check-detail', id: 'detail-' + check.key, hidden: !open },
-          h(
-            'p',
-            { class: 'evidence' + (result.status === 'informational' ? ' observed' : '') },
-            result.evidence
-          ),
+          finding(result),
           result.locator &&
             h(
               'p',
@@ -2444,7 +2498,7 @@
                     { class: 'badge lg ' + RESULT[s][1] },
                     icon(RESULT[s][2]),
                     h('span', { class: 'mono' }, n),
-                    RESULT[s][0]
+                    RESULT[s][3] || RESULT[s][0]
                   )
                 )
               )
@@ -2659,11 +2713,7 @@
               h('strong', {}, m.check.description),
               h('span', { class: 'badge sm ' + tone }, label)
             ),
-            h(
-              'p',
-              { class: 'evidence' + (m.result.status === 'informational' ? ' observed' : '') },
-              m.result.evidence
-            ),
+            finding(m.result),
             shot &&
               h(
                 'a',
@@ -2735,15 +2785,16 @@
       }
 
       // What somebody opens a report to find, before any detail: the actor's
-      // own summary, what went wrong, what it noticed and where the product
-      // kept it waiting. Each line goes to its evidence.
+      // own summary, what to fix, what was not judged, what it noticed and where
+      // the product kept it waiting. Each line goes to its evidence.
       const HIGHLIGHTS = 3;
       function highlightsCard(run, journey) {
         const checks = run.checklist_snapshot.checks;
         const results = new Map(run.results.map((r) => [r.check, r]));
         const pick = (statuses) =>
           checks.filter((c) => results.has(c.key) && statuses.includes(results.get(c.key).status));
-        const attention = pick(['failed', 'error']);
+        const toFix = pick(['failed']);
+        const notJudged = pick(['error']);
         const observed = pick(['informational']);
         const items = [];
         const checkItem = (check) => {
@@ -2762,9 +2813,9 @@
             h('p', {}, firstLine(result.evidence, 220))
           );
         };
-        items.push(...attention.slice(0, HIGHLIGHTS).map(checkItem));
-        items.push(...observed.slice(0, Math.max(1, HIGHLIGHTS - attention.length)).map(checkItem));
-        const more = attention.length - Math.min(attention.length, HIGHLIGHTS);
+        items.push(...notJudged.slice(0, HIGHLIGHTS).map(checkItem));
+        items.push(...observed.slice(0, Math.max(1, HIGHLIGHTS - notJudged.length)).map(checkItem));
+        const more = notJudged.length - Math.min(notJudged.length, HIGHLIGHTS);
         if (more > 0) {
           items.push(
             h(
@@ -2774,7 +2825,7 @@
               h(
                 'p',
                 {},
-                more + ' more ' + (more === 1 ? 'check needs' : 'checks need') + ' attention below.'
+                more + ' more ' + (more === 1 ? 'check was' : 'checks were') + ' not judged, below.'
               )
             )
           );
@@ -2802,7 +2853,7 @@
             )
           );
         }
-        if (!run.summary && items.length === 0) return null;
+        if (!run.summary && items.length === 0 && toFix.length === 0) return null;
         return h(
           'section',
           { class: 'card highlights', 'aria-label': 'Highlights' },
@@ -2816,7 +2867,56 @@
                   h('p', {}, run.summary)
                 )
               : h('p', { class: 'quote' }, run.summary)),
-          items.length > 0 && h('ul', {}, items)
+          toFix.length > 0 &&
+            h(
+              'div',
+              { class: 'fixes' },
+              h('h2', { class: 'overline', id: 'fixes-title' }, 'What to fix'),
+              h(
+                'ol',
+                { 'aria-labelledby': 'fixes-title' },
+                toFix.map((check) => {
+                  // The fix when there is one, then the start of the evidence,
+                  // labelled and quieter, so a suggestion is never read without
+                  // what it rests on. With no fix, the evidence line alone.
+                  const result = results.get(check.key);
+                  return h(
+                    'li',
+                    { class: 'highlight' },
+                    icon('x-circle', 'tone-failed'),
+                    h(
+                      'button',
+                      {
+                        type: 'button',
+                        class: 'linkish',
+                        onclick: () => openCheck(run, check.key),
+                      },
+                      check.description
+                    ),
+                    fixOf(result) && [h('span'), h('p', { class: 'fix-text' }, fixOf(result))],
+                    h('span'),
+                    h('p', {}, 'Evidence: ' + firstLine(result.evidence, 220))
+                  );
+                })
+              ),
+              toFix.some((c) => fixOf(results.get(c.key))) &&
+                h(
+                  'p',
+                  { class: 'fixes-note' },
+                  'Suggested by the actor from what it saw in this run. Read each against its evidence.'
+                )
+            ),
+          // Under its own heading beside a list of fixes, so that what was only
+          // noted does not read as more to fix.
+          items.length > 0 &&
+            (toFix.length > 0
+              ? h(
+                  'div',
+                  { class: 'noted' },
+                  h('h2', { class: 'overline', id: 'noted-title' }, 'Also noted'),
+                  h('ul', { 'aria-labelledby': 'noted-title' }, items)
+                )
+              : h('ul', {}, items))
         );
       }
 
@@ -3038,8 +3138,16 @@
         new: ['New check', 'outline', 'info', 'tone-skipped'],
         removed: ['Removed', 'quiet', 'minus-circle', 'tone-skipped'],
       };
+      // A verdict in prose and a run's outcome keep the word the files use,
+      // "failed"; only a check's stamp reads "Fix".
       const verdictWord = (status) =>
-        status ? (RESULT[status] ? RESULT[status][0] : status) : 'Not reached';
+        status === 'failed'
+          ? 'Failed'
+          : status
+            ? RESULT[status]
+              ? RESULT[status][0]
+              : status
+            : 'Not reached';
 
       function changeNote(c) {
         const now = verdictWord(c.after).toLowerCase() + ' now.';
@@ -3085,6 +3193,10 @@
           .sort((a, b) => order.indexOf(a.change) - order.indexOf(b.change));
         const same = comparison.checks.filter((c) => c.change === 'same');
         const judged = new Set(run.results.map((r) => r.check));
+        // A check that broke shows what this run suggests, with the start of the
+        // evidence it rests on; one that was fixed shows nothing, since the
+        // earlier suggestion is history.
+        const broke = new Map(run.results.filter((r) => fixOf(r)).map((r) => [r.check, r]));
         const key = run.id + ':unchanged';
         const counts = new Map();
         for (const c of same) counts.set(c.after, (counts.get(c.after) || 0) + 1);
@@ -3119,7 +3231,23 @@
                         c.description
                       )
                     : c.description,
-                  h('p', { class: 'change-note' }, changeNote(c)),
+                  [
+                    h('p', { class: 'change-note' }, changeNote(c)),
+                    ...(c.after === 'failed' && broke.has(c.key)
+                      ? [
+                          h(
+                            'p',
+                            { class: 'change-note fix-text' },
+                            'Suggested fix: ' + broke.get(c.key).fix
+                          ),
+                          h(
+                            'p',
+                            { class: 'change-note' },
+                            'Evidence: ' + firstLine(broke.get(c.key).evidence, 220)
+                          ),
+                        ]
+                      : []),
+                  ],
                   h('span', { class: 'badge sm ' + tone }, label)
                 );
               })
@@ -3138,7 +3266,12 @@
                 plural(same.length, 'check') +
                   ' did not change: ' +
                   [...counts]
-                    .map(([status, n]) => n + ' ' + verdictWord(status).toLowerCase())
+                    .map(
+                      ([status, n]) =>
+                        n +
+                        ' ' +
+                        (status === 'failed' ? 'to fix' : verdictWord(status).toLowerCase())
+                    )
                     .join(', ')
               ),
               h(
@@ -3150,7 +3283,11 @@
                     null,
                     c.description,
                     null,
-                    h('span', { class: 'badge sm quiet' }, verdictWord(c.after))
+                    h(
+                      'span',
+                      { class: 'badge sm quiet' },
+                      RESULT[c.after] ? RESULT[c.after][0] : verdictWord(c.after)
+                    )
                   )
                 )
               )
@@ -3731,11 +3868,12 @@
               })
           );
 
-        // What went wrong first, since that is what somebody opens a report to
-        // find, then what held, then what was only read off the page, then what
-        // never ran.
+        // What to fix first, since that is what somebody opens a report to
+        // find, then what was not judged, then what held, then what was only
+        // read off the page, then what never ran.
         const groups = [
-          ['Needs attention', ['failed', 'error'], true],
+          ['To fix', ['failed'], true],
+          ['Not judged', ['error'], true],
           ['Passed', ['passed'], false],
           ['Observations', ['informational'], true],
           ['Skipped', ['skipped'], false],

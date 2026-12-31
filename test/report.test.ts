@@ -76,18 +76,139 @@ test('buildReport: findings first by severity, pictures inlined, run text escape
     actorName: 'First-time visitor',
     readImage: async (rel) => Buffer.from(`img:${rel}`),
   });
-  assert.ok(html.indexOf('Failed (1)') < html.indexOf('Passed (1)'));
+  assert.ok(html.indexOf('To fix (1)') < html.indexOf('Passed (1)'));
   assert.match(
     html,
     new RegExp(`data:image/png;base64,${Buffer.from('img:shots/pay.png').toString('base64')}`)
   );
   assert.match(html, /data:image\/jpeg;base64/);
   assert.match(html, /First-time visitor/);
-  assert.ok(html.indexOf('Failed (1)') < html.indexOf('<h2>Journey'));
+  assert.ok(html.indexOf('To fix (1)') < html.indexOf('<h2>Journey'));
   assert.match(html, /class="stamp lead failed"/);
   assert.doesNotMatch(html, /<script>alert|<b>/);
   assert.match(html, /&lt;script&gt;/);
   assert.doesNotMatch(html, /<script|src="http|href="http/);
+});
+
+test('buildReport: a failed check with no fix shows its evidence, as an older run would', async () => {
+  const html = await buildReport({ run, activity, readImage: async () => null });
+  assert.doesNotMatch(html, /Suggested fix|Suggested by the actor/);
+  assert.match(html, /<p>No pay button<\/p>/);
+  // It is still on the list of what to fix, with its evidence labelled as evidence.
+  assert.match(html, /<h2 class="sub">What to fix<\/h2>/);
+  assert.match(
+    html,
+    /<li><a href="#check-pay">Pay works<\/a><br><span class="muted">Evidence: No pay button<\/span><\/li>/
+  );
+  assert.match(html, /id="check-pay"/);
+  assert.match(html, /<dt>To fix<\/dt><dd>1<\/dd>/);
+  // A check's stamp reads "Fix"; the run's outcome keeps the word in the file.
+  assert.match(html, /Pay works <span class="stamp failed">Fix<\/span>/);
+  assert.match(html, /<span class="stamp lead failed">failed<\/span>/);
+});
+
+test('buildReport: a failed check leads with its suggested fix, then the evidence', async () => {
+  const fixed: Run = {
+    ...run,
+    results: [run.results[0]!, { ...run.results[1]!, fix: 'Add a pay button <b>' }],
+  };
+  const html = await buildReport({
+    run: fixed,
+    activity,
+    readImage: async (rel) => Buffer.from(`img:${rel}`),
+  });
+  const card = html.slice(html.indexOf('id="check-pay"'));
+  const at = [
+    'Suggested fix',
+    'Add a pay button &lt;b&gt;',
+    '<p class="label">Evidence</p>',
+    'No pay button',
+    `data:image/png;base64,${Buffer.from('img:shots/pay.png').toString('base64')}`,
+  ].map((part) => card.indexOf(part));
+  assert.ok(at[0]! > 0);
+  assert.deepEqual(
+    at,
+    [...at].sort((a, b) => a - b)
+  );
+  // The list of what to fix sits in the summary, above the findings.
+  assert.ok(html.indexOf('What to fix') > 0);
+  assert.ok(html.indexOf('What to fix') < html.indexOf('To fix (1)'));
+  // Each line of it gives the fix, then the evidence it rests on.
+  assert.match(
+    html,
+    /<li><a href="#check-pay">Pay works<\/a><br>Add a pay button &lt;b&gt;<br><span class="muted">Evidence: No pay button<\/span><\/li>/
+  );
+  assert.match(html, /Suggested by the actor from what it saw in this run\./);
+  assert.doesNotMatch(html, /<b>/);
+  assert.doesNotMatch(html, /<script|src="http|href="http/);
+});
+
+test('buildReport: on the list of what to fix, evidence is never read as a fix', async () => {
+  const long = `The basket said "Delivery: calculated at the next step". ${'x'.repeat(300)}`;
+  const html = await buildReport({
+    run: {
+      ...run,
+      checklist_snapshot: {
+        ...run.checklist_snapshot,
+        checks: [
+          ...run.checklist_snapshot.checks,
+          { key: 'delivery', description: 'Delivery cost is shown' },
+        ],
+      },
+      results: [
+        { ...run.results[1]!, fix: 'Add a pay button.' },
+        { check: 'delivery', status: 'failed', evidence: long },
+      ],
+    } as Run,
+    activity,
+    readImage: async () => null,
+  });
+  const list = html.slice(html.indexOf('<ol class="notes fixes">'), html.indexOf('</ol>'));
+  const [, withFix, without] = list.split('<li>');
+  // One with a fix: the fix in the page's ink, then the evidence, quieter.
+  assert.match(
+    withFix!,
+    /Pay works<\/a><br>Add a pay button\.<br><span class="muted">Evidence: No pay button<\/span>/
+  );
+  // One without: the evidence alone, labelled and clipped, never in the fix's place.
+  assert.match(
+    without!,
+    /Delivery cost is shown<\/a><br><span class="muted">Evidence: The basket said &quot;Delivery: calculated at the next step&quot;\. x+\.\.\.<\/span>/
+  );
+  assert.equal(without!.split('<br>').length, 2);
+  assert.ok(without!.length < 400);
+});
+
+test('buildReport: a fix on a check that did not fail is not shown', async () => {
+  const html = await buildReport({
+    run: {
+      ...run,
+      results: [
+        { ...run.results[0]!, fix: 'Make the price bigger.' },
+        { check: 'pay', status: 'error', evidence: 'A bot check.', fix: 'Remove the bot check.' },
+      ],
+      score: { score: null, outcome: 'inconclusive' },
+    },
+    activity,
+    readImage: async () => null,
+  });
+  assert.doesNotMatch(html, /Suggested fix|Make the price bigger|Remove the bot check|What to fix/);
+  assert.match(html, /<dt>To fix<\/dt><dd>0<\/dd>/);
+});
+
+test('buildReport: a check key from a hosted run is escaped where it is linked', async () => {
+  const html = await buildReport({
+    run: {
+      ...run,
+      results: [
+        { check: 'pay "now"', status: 'failed', evidence: 'No pay button', fix: 'Add one.' },
+      ],
+    },
+    activity: [],
+    readImage: async () => null,
+  });
+  assert.match(html, /<a href="#check-pay%20%22now%22">pay &quot;now&quot;<\/a><br>Add one\./);
+  assert.match(html, /id="check-pay &quot;now&quot;"/);
 });
 
 test('buildReport: carries the Aictors lockup and favicon, loading nothing', async () => {
@@ -267,6 +388,8 @@ test('buildReport: what changed and what was measured sit between findings and j
   assert.match(words, /1 broke \(pay\)\./);
   assert.match(words, /Before is run 20251231-000000-checkout, 31 December 2025.* 09:30 UTC/);
   assert.match(words, /The two runs used different actors\./);
+  // A verdict in the before and after table keeps "Failed": "Fix" is for a
+  // check's own card, and a check that failed before may pass now.
   assert.match(words, /Pay works Passed Failed Broke Passed 4 of 5 earlier runs/);
   assert.match(words, /Terms are linked - Passed New check - /);
   assert.doesNotMatch(words, /Unchanged check/);
@@ -295,6 +418,30 @@ test('buildReport: what changed and what was measured sit between findings and j
     assert.match(t, /<tbody><tr><th scope="row"/);
   }
   assert.equal(html.match(/role="region" tabindex="0" aria-label="[^"]+"/g)!.length, 5);
+});
+
+test('buildReport: a check that was fixed reads Failed before, never a Fix stamp', async () => {
+  const html = await buildReport({
+    run: {
+      ...run,
+      results: [run.results[0]!, { ...run.results[1]!, status: 'passed', evidence: 'Paid.' }],
+      score: { score: 1, outcome: 'passed' },
+    },
+    activity,
+    readImage: async () => null,
+    comparison: {
+      ...comparison,
+      headline: '1 fixed (pay).',
+      checks: [{ ...comparison.checks[0]!, before: 'failed', after: 'passed', change: 'fixed' }],
+    },
+  });
+  const row = html.slice(html.indexOf('<th scope="row">Pay works</th>'));
+  assert.match(
+    row.slice(0, row.indexOf('</tr>')),
+    /<td><span class="stamp failed">Failed<\/span><\/td><td><span class="stamp passed">Passed<\/span><\/td><td>Fixed<\/td>/
+  );
+  // Nothing in this report is left to fix, so no stamp says so.
+  assert.doesNotMatch(html, /<span class="stamp failed">Fix<\/span>/);
 });
 
 test('buildReport: sections with nothing to say are left out', async () => {

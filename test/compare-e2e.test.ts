@@ -148,6 +148,33 @@ before(async () => {
     measured: false,
     run: { checklist: 'old' },
   });
+  // A check that broke with a fix, one that stays failed, and a fix left on a pass.
+  await writeRun('mend-1', 20, ['passed', 'passed', 'failed', 'passed'], {
+    run: { checklist: 'mend' },
+  });
+  await writeRun('mend-2', 21, ['passed', 'failed', 'failed', 'passed'], {
+    run: {
+      checklist: 'mend',
+      results: [
+        { check: 'search', status: 'passed', evidence: 'A search box.', fix: 'Never shown.' },
+        { check: 'pay', status: 'failed', evidence: 'Pay asks for an account.', fix: HOSTILE },
+        { check: 'delivery', status: 'failed', evidence: 'No delivery cost.' },
+        { check: 'basket', status: 'passed', evidence: 'Two mugs.' },
+      ],
+    },
+  });
+  // A fix beside an observation: what was only noted gets its own heading.
+  await writeRun('noted-1', 22, ['failed', 'passed', 'passed', 'passed'], {
+    run: {
+      checklist: 'noted',
+      results: [
+        { check: 'search', status: 'failed', evidence: 'No search box.', fix: 'Add a search box.' },
+        { check: 'pay', status: 'informational', evidence: 'The shop sounds friendly.' },
+        { check: 'delivery', status: 'passed', evidence: 'Shown in the basket.' },
+        { check: 'basket', status: 'passed', evidence: 'Two mugs.' },
+      ],
+    },
+  });
   ui = await startUi({ root: dir, port: 4900 });
   browser = await chromium.launch({ channel: 'chrome', headless: true }).catch(() => null);
 });
@@ -222,6 +249,11 @@ test('a finished run shows what changed since the run before', async (t) => {
   // A changed check goes to its evidence.
   await panel.getByRole('button', { name: 'A guest can pay without an account' }).click();
   await page.locator('#check-pay .check-detail').waitFor();
+  // A run.json from before fixes were recorded: the evidence alone, under the new stamp.
+  assert.equal(await page.locator('#check-pay .check-detail .fix').count(), 0);
+  assert.ok(await page.locator('#check-pay .check-detail .evidence').isVisible());
+  assert.equal(await page.locator('#label-pay').innerText(), 'Fix');
+  assert.equal(await panel.getByText('Suggested fix').count(), 0);
 
   // Enough runs with the same results: the number is judged.
   await page.goto(ui.link('/runs/steady-7'));
@@ -230,6 +262,99 @@ test('a finished run shows what changed since the run before', async (t) => {
   assert.deepEqual(await cells(page), ['1.2 s', '4.2 s', '0.9 s to 1.6 s over 5 runs', 'Worse']);
   assert.deepEqual(errors, []);
   await close();
+});
+
+test('a check that broke shows the fix this run suggests, as text', async (t) => {
+  if (!browser) return t.skip('No Chrome on this machine');
+  const { page, errors, close } = await open('mend-2');
+  // The list to act on: every failed check, with its fix when it has one, then
+  // its evidence, labelled, so that evidence is never read as a suggestion.
+  const fixes = page.getByRole('region', { name: 'Highlights' }).locator('.fixes');
+  assert.equal(await fixes.getByRole('heading', { name: 'What to fix' }).count(), 1);
+  const items = fixes.getByRole('listitem');
+  const listed = await items.allInnerTexts();
+  assert.equal(listed.length, 2);
+  assert.ok(listed[0]!.includes('A guest can pay without an account'));
+  assert.ok(listed[0]!.indexOf(HOSTILE) > 0);
+  assert.ok(listed[0]!.indexOf(HOSTILE) < listed[0]!.indexOf('Evidence: Pay asks for an account.'));
+  assert.equal(await items.nth(0).locator('.fix-text').count(), 1);
+  // One with no fix, as an older run has: the evidence line alone.
+  assert.ok(listed[1]!.includes('Evidence: No delivery cost.'));
+  assert.equal(await items.nth(1).locator('.fix-text').count(), 0);
+  assert.equal(await items.nth(1).locator('p').count(), 1);
+  assert.ok(
+    await fixes.getByText('Suggested by the actor from what it saw in this run.').isVisible()
+  );
+  assert.equal(await page.getByText('Never shown.').count(), 0);
+  assert.match(await page.locator('.counts').innerText(), /2\s*To fix/);
+
+  await tab(page, 'Compare').click();
+  await headline(page).waitFor();
+  const panel = page.getByRole('tabpanel');
+  const rows = await panel
+    .locator('.section')
+    .first()
+    .locator('ul.group > .change')
+    .allInnerTexts();
+  assert.equal(rows.filter((r) => /Broke|Fixed/.test(r)).length, 1);
+  assert.match(rows[0]!, /Passed before, failed now\./);
+  assert.ok(rows[0]!.includes('Suggested fix: ' + HOSTILE));
+  // The fix leads in the page's ink, and the evidence it rests on follows, quieter.
+  assert.ok(
+    rows[0]!.indexOf('Suggested fix: ') < rows[0]!.indexOf('Evidence: Pay asks for an account.')
+  );
+  const notes = panel.locator('.section').first().locator('ul.group > .change').first();
+  const ink = (selector: string) =>
+    notes
+      .locator(selector)
+      .last()
+      .evaluate((el) => getComputedStyle(el).color);
+  assert.equal(
+    await ink('.change-note.fix-text'),
+    await page.evaluate(() => getComputedStyle(document.body).color)
+  );
+  assert.notEqual(await ink('.change-note.fix-text'), await ink('.change-note:not(.fix-text)'));
+  // What stayed the same is counted in the words of the stamps.
+  await panel.locator('details.unchanged summary').click();
+  assert.match(
+    await panel.locator('details.unchanged summary').innerText(),
+    /3 checks did not change: 2 passed, 1 to fix/
+  );
+  const same = await panel.locator('details.unchanged .change').allInnerTexts();
+  assert.equal(same.filter((r) => /Fix$/.test(r.trim())).length, 1);
+  assert.equal(same.filter((r) => /Suggested fix/.test(r)).length, 0);
+
+  assert.equal(await page.evaluate(() => 'pwned' in window), false);
+  assert.equal(await page.locator('#app b, #app img[src="x"]').count(), 0);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('what was only noted sits under its own heading beside a list of fixes', async (t) => {
+  if (!browser) return t.skip('No Chrome on this machine');
+  const { page, errors, close } = await open('noted-1');
+  const highlights = page.getByRole('region', { name: 'Highlights' });
+  assert.ok(await highlights.getByRole('heading', { name: 'What to fix' }).isVisible());
+  assert.ok(await highlights.getByRole('heading', { name: 'Also noted' }).isVisible());
+  // The observation is in the second list, not among the fixes.
+  const noted = highlights.getByRole('list', { name: 'Also noted' });
+  assert.ok(await noted.getByText('The shop sounds friendly.').isVisible());
+  assert.equal(
+    await highlights.locator('.fixes').getByText('The shop sounds friendly.').count(),
+    0
+  );
+  assert.equal(await highlights.locator('.fixes').getByRole('listitem').count(), 1);
+  assert.deepEqual(errors, []);
+  await close();
+
+  // With nothing to fix there is one list, and no heading to set it apart.
+  const passed = await open('steady-1');
+  const calm = passed.page.getByRole('region', { name: 'Highlights' });
+  await calm.getByText('Reached the payment step.').waitFor();
+  assert.equal(await calm.getByRole('heading', { name: 'Also noted' }).count(), 0);
+  assert.equal(await calm.getByRole('heading', { name: 'What to fix' }).count(), 0);
+  assert.deepEqual(passed.errors, []);
+  await passed.close();
 });
 
 test('text from files is shown as text', async (t) => {

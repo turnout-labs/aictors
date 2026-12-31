@@ -66,6 +66,7 @@ function made(options: Options = {}): MeasuredRun {
       check,
       status,
       evidence: SECRET,
+      fix: SECRET,
     })),
     score: null,
     summary: SECRET,
@@ -611,6 +612,20 @@ test('headline: says what else differs, in fixed words and no values', () => {
   assert.equal(
     headline({}, made({ day: 20, status: 'interrupted', results: { pay: 'failed' } })),
     `${start} The run compared with is newer. The run compared with did not finish.`
+  );
+  // Nothing an actor wrote is carried over: not the evidence, the summary or a suggested fix,
+  // whether the check was fixed or broke.
+  const broke = made({ results: { pay: 'failed' } });
+  for (const [from, run] of [
+    [base, made({ results: { pay: 'passed' } })],
+    [made({ day: 1, results: { pay: 'passed' } }), broke],
+  ] as const) {
+    assert.ok(run.run.results.every((r) => r.fix === SECRET));
+    assert.doesNotMatch(JSON.stringify(compareRuns(from, run, [from])), /jane@example/);
+  }
+  assert.equal(
+    compareRuns(made({ day: 1, results: { pay: 'passed' } }), broke, []).headline,
+    '1 broke (pay).'
   );
 });
 

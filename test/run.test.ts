@@ -273,6 +273,7 @@ test('a run starts, refuses bad verdicts, is interrupted, resumes and finishes',
     check: 'shipping-early',
     status: 'failed',
     evidence: 'Shipping first appears on the payment step.',
+    fix: 'Show the shipping cost in the basket, before the payment step.',
   });
   await stat(join(dir, '.aictors', 'runs', id, 'shots', 'search-box.png'));
 
@@ -315,7 +316,10 @@ test('a run starts, refuses bad verdicts, is interrupted, resumes and finishes',
     summary: 'Guest checkout works; shipping shows late.',
   });
   assert.match(finished, /completed: failed\. Scored 0% against a 80% threshold/);
-  assert.match(finished, /Failed:\n- \[shipping-early\] Shipping first appears/);
+  assert.match(
+    finished,
+    /To fix:\n- \[shipping-early\] Suggested fix: Show the shipping cost in the basket, before the payment step\.\n {2}Evidence: Shipping first appears/
+  );
   assert.ok(second.isClosed());
 
   const run = await runJson(dir, id);
@@ -352,6 +356,225 @@ test('a run starts, refuses bad verdicts, is interrupted, resumes and finishes',
   await restarted.close();
 });
 
+test('run.json takes a fix on a result, and reads as before without one', () => {
+  const parse = (result: Record<string, unknown>) =>
+    RunSchema.parse({
+      format: 'aictors.run/1',
+      id: '20261103-150000-checkout',
+      runner: { kind: 'local', judged: false },
+      status: 'completed',
+      url: 'https://staging.example.com',
+      started_at: '2026-11-03T04:00:00Z',
+      finished_at: '2026-11-03T04:05:00Z',
+      checklist: 'checkout',
+      actor: 'shopper',
+      checklist_snapshot: { checks: [{ key: 'shipping-early', description: 'Shipping early' }] },
+      results: [
+        {
+          check: 'shipping-early',
+          status: 'failed',
+          evidence: 'Late.',
+          locator: { text: 'Shipping' },
+          screenshot: 'shots/shipping-early.png',
+          at: '2026-11-03T04:01:00Z',
+          ...result,
+        },
+      ],
+      score: { score: 0, outcome: 'failed' },
+      summary: 'Late.',
+      cloud: null,
+    }).results[0]!;
+  const rest = {
+    check: 'shipping-early',
+    status: 'failed',
+    evidence: 'Late.',
+    locator: { text: 'Shipping' },
+    screenshot: 'shots/shipping-early.png',
+    at: '2026-11-03T04:01:00Z',
+  };
+  assert.deepEqual(parse({ fix: 'x' }), { ...rest, fix: 'x' });
+  assert.equal(parse({ fix: 'x'.repeat(300) }).fix?.length, 300);
+  // A file from an older version: no key going in, none coming out.
+  const old = parse({});
+  assert.ok(!('fix' in old));
+  assert.deepEqual(old, rest);
+  // A fix that is not a short string is dropped, and the rest of the file stands.
+  for (const bad of [null, 7, 'x'.repeat(301)]) {
+    const read = parse({ fix: bad });
+    assert.equal(read.fix, undefined, `fix: ${String(bad).slice(0, 8)}`);
+    assert.deepEqual(JSON.parse(JSON.stringify(read)), rest);
+  }
+});
+
+test('a failed verdict needs a fix', async () => {
+  const dir = await project();
+  const session = new LocalSession({ project: dir, launch: async () => fakeBrowser([]).driver });
+  const id = runId(await session.startRun({ checklist: 'checkout' }));
+  const verdict = {
+    check: 'shipping-early',
+    status: 'failed' as const,
+    evidence: 'Shipping first appears on the payment step.',
+  };
+  const nothingKept = async () => {
+    assert.deepEqual((await runJson(dir, id)).results, []);
+    await assert.rejects(stat(join(dir, '.aictors', 'runs', id, 'shots', 'shipping-early.png')), {
+      code: 'ENOENT',
+    });
+  };
+
+  await assert.rejects(
+    session.evaluateCheck(verdict),
+    /^Error: Not recorded: a failed verdict needs a fix\. Send the same verdict again with "fix"/
+  );
+  await nothingKept();
+  await assert.rejects(
+    session.evaluateCheck({ ...verdict, fix: '   ' }),
+    /a failed verdict needs a fix\. Send the same verdict again with "fix"/
+  );
+  await nothingKept();
+  await assert.rejects(
+    session.evaluateCheck({ ...verdict, fix: 'x'.repeat(301) }),
+    /Not recorded: the fix is 301 characters and the most is 300\./
+  );
+  await nothingKept();
+  // The refusals that came first still answer first, fix or no fix.
+  await assert.rejects(
+    session.evaluateCheck({ check: 'order-total', status: 'failed', evidence: 'x' }),
+    /is informational/
+  );
+  await assert.rejects(
+    session.evaluateCheck({ check: 'nope', status: 'failed', evidence: 'x' }),
+    /No check "nope"/
+  );
+
+  // The same verdict with a fix is recorded, and the fix is kept without the space around it.
+  const recorded = await session.evaluateCheck({
+    ...verdict,
+    fix: '  Show the shipping cost in the basket, before the payment step.\n',
+  });
+  assert.match(recorded, /^Recorded \[shipping-early\] as failed\.\n/);
+  const [result, ...others] = (await runJson(dir, id)).results;
+  assert.deepEqual(others, []);
+  assert.equal(result!.fix, 'Show the shipping cost in the basket, before the payment step.');
+  assert.equal(result!.evidence, verdict.evidence);
+  assert.equal(result!.screenshot, 'shots/shipping-early.png');
+  await stat(join(dir, '.aictors', 'runs', id, 'shots', 'shipping-early.png'));
+  // A fix of exactly the most it may be is taken.
+  await session.evaluateCheck({
+    check: 'search-box',
+    status: 'failed',
+    evidence: 'None.',
+    fix: 'x'.repeat(300),
+  });
+  assert.equal((await runJson(dir, id)).results[1]!.fix?.length, 300);
+  await session.close();
+});
+
+test('a fix on a verdict that is not a failure is left out', async () => {
+  const dir = await project();
+  const session = new LocalSession({
+    project: dir,
+    launch: async () => fakeBrowser(['Search mugs']).driver,
+  });
+  const id = runId(await session.startRun({ checklist: 'checkout' }));
+  const passed = await session.evaluateCheck({
+    check: 'search-box',
+    status: 'passed',
+    evidence: 'In the header.',
+    fix: 'x',
+    locator: { text: 'Search mugs' },
+  });
+  assert.match(passed, /^Recorded \[search-box\] as passed\.\n/);
+  await session.evaluateCheck({
+    check: 'order-total',
+    status: 'informational',
+    evidence: '$27.45 including shipping',
+    fix: 'x',
+  });
+  await session.evaluateCheck({
+    check: 'shipping-early',
+    status: 'failed',
+    evidence: 'Late.',
+    fix: ' Show shipping earlier. ',
+  });
+  await session.evaluateCheck({
+    check: 'guest-checkout',
+    status: 'blocked',
+    evidence: 'A sign-in wall.',
+    fix: 'x',
+  });
+
+  const run = await runJson(dir, id);
+  assert.deepEqual(
+    run.results.map((r) => [r.check, r.status, r.fix]),
+    [
+      ['search-box', 'passed', undefined],
+      ['order-total', 'informational', undefined],
+      ['shipping-early', 'failed', 'Show shipping earlier.'],
+      ['guest-checkout', 'error', undefined],
+    ]
+  );
+  const raw = await readFile(join(dir, '.aictors', 'runs', id, 'run.json'), 'utf8');
+  assert.equal(raw.match(/"fix"/g)?.length, 1, 'one fix in the file, the failed one');
+  // The activity log agrees with run.json.
+  const logged = (await readFile(join(dir, '.aictors', 'runs', id, 'activity.jsonl'), 'utf8'))
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line) as { tool: string; input: Record<string, unknown> })
+    .filter((line) => line.tool === 'evaluate_check')
+    .map((line) => [line.input.check, 'fix' in line.input ? line.input.fix : null]);
+  assert.deepEqual(logged, [
+    ['search-box', null],
+    ['order-total', null],
+    ['shipping-early', 'Show shipping earlier.'],
+    ['guest-checkout', null],
+  ]);
+  await session.close();
+});
+
+test('finish_run leads a failed check with its fix, and falls back to the evidence', async () => {
+  const dir = await project();
+  const session = new LocalSession({ project: dir, launch: async () => fakeBrowser([]).driver });
+  const id = runId(await session.startRun({ checklist: 'checkout' }));
+  await session.evaluateCheck({
+    check: 'shipping-early',
+    status: 'failed',
+    evidence: 'Shipping first appears on the payment step.',
+    fix: 'Show shipping earlier.',
+  });
+  await session.close();
+  // As an older version left it: a failed result with no fix, in a run cut short.
+  const path = join(dir, '.aictors', 'runs', id, 'run.json');
+  const written = await runJson(dir, id);
+  await writeFile(
+    path,
+    JSON.stringify({
+      ...written,
+      status: 'running',
+      pid: 2 ** 31 - 1,
+      results: written.results.map(({ fix: _fix, ...result }) => result),
+    })
+  );
+  assert.doesNotMatch(await readFile(path, 'utf8'), /"fix"/);
+
+  const restarted = new LocalSession({
+    project: dir,
+    launch: async () => fakeBrowser([]).driver,
+  });
+  const resumed = await restarted.startRun({ checklist: 'checkout', resume: true });
+  assert.equal(runId(resumed), id);
+  assert.doesNotMatch(resumed, /- \[shipping-early\]/);
+  const finished = await restarted.finishRun({ summary: 'Shipping shows late.' });
+  assert.match(
+    finished,
+    /\n\nTo fix:\n- \[shipping-early\] Evidence: Shipping first appears on the payment step\.\n\nNot judged:\n- \[search-box\] Not judged before the run finished\./
+  );
+  assert.doesNotMatch(finished, /Suggested fix:/);
+  assert.match(finished, /\n\nReport: http/);
+  assert.equal((await runJson(dir, id)).results[0]!.fix, undefined);
+  await restarted.close();
+});
+
 test('a failed stop check skips the rest, and Stop ends the run at the next call', async () => {
   const dir = await project();
   const session = new LocalSession({ project: dir, launch: async () => fakeBrowser([]).driver });
@@ -360,6 +583,7 @@ test('a failed stop check skips the rest, and Stop ends the run at the next call
     check: 'guest-checkout',
     status: 'failed',
     evidence: 'Checkout asks for an account first.',
+    fix: 'Let a guest check out without an account.',
   });
   assert.match(
     halted,
@@ -381,7 +605,12 @@ test('a failed stop check skips the rest, and Stop ends the run at the next call
 
   // A run still open in this process (the actor was interrupted) is resumed in place.
   const open = runId(await session.startRun({ checklist: 'checkout' }));
-  await session.evaluateCheck({ check: 'shipping-early', status: 'failed', evidence: 'Late.' });
+  await session.evaluateCheck({
+    check: 'shipping-early',
+    status: 'failed',
+    evidence: 'Late.',
+    fix: 'Show shipping earlier.',
+  });
   await assert.rejects(
     session.startRun({ checklist: 'checkout' }),
     new RegExp(`Run ${open} of checkout is still going: .*resume`)
@@ -482,7 +711,12 @@ test('a checklist without weights says it has no score, at start and finish', as
     evidence: 'In the header.',
     locator: { text: 'Search mugs' },
   });
-  await session.evaluateCheck({ check: 'guest-checkout', status: 'failed', evidence: 'No.' });
+  await session.evaluateCheck({
+    check: 'guest-checkout',
+    status: 'failed',
+    evidence: 'No.',
+    fix: 'Add guest checkout.',
+  });
   const finished = await session.finishRun({ summary: 'Half.' });
   assert.match(
     finished,
@@ -652,7 +886,12 @@ test('open_ui lists the latest runs with their outcome and tally', async () => {
   const dir = await project(PASS_FAIL);
   const session = new LocalSession({ project: dir, launch: async () => fakeBrowser([]).driver });
   const id = runId(await session.startRun({ checklist: 'checkout' }));
-  await session.evaluateCheck({ check: 'guest-checkout', status: 'failed', evidence: 'No.' });
+  await session.evaluateCheck({
+    check: 'guest-checkout',
+    status: 'failed',
+    evidence: 'No.',
+    fix: 'Add guest checkout.',
+  });
   await session.finishRun({ summary: 'Failed.' });
   const overview = await session.overview();
   assert.match(overview, /^http:\/\/127\.0\.0\.1:\d+\/\?t=/);

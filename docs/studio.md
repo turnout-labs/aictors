@@ -62,12 +62,13 @@ A Studio run works the same way as a run from your coding agent, with the model 
 
 What you see:
 
-- **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded.
+- **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded, and a suggested fix with each failed check.
+- **What to fix** (0.8 or later). On a finished run: one list of the failed checks, each with its suggested fix and the start of its evidence, and each opening its check, where the fix comes first, then the evidence and the screenshot. They are the actor's suggestions, so read each against its evidence.
 - **Usage.** Model calls, tokens and the cost so far, where the provider reports it or the price is known.
 - **Stop.** Ends the run at the next step, without another model call.
 - **Compare** (0.5 or later). On a finished run: what was fixed, what broke and which numbers moved since the run before, or any earlier run you pick.
 - **Measured** (0.5 or later). What the browser measured along the way, for the whole run and for each page.
-- **Download report.** On a finished run: the findings by severity with their evidence and screenshots, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
+- **Download report.** On a finished run: what to fix, then the findings by severity with their evidence and screenshots, a suggested fix on each check to fix, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
 
 Limits and costs:
 

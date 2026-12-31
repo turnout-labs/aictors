@@ -26,6 +26,8 @@ A Studio run's `run.json` says which model it ran on: `runner` gains `model` (`{
 
 A [cloud run](cloud.md) has `runner.kind` `cloud`, with `run_id` and `url`, its page in Backsaw. It keeps no step pictures, so it has no `steps/` folder and its activity lines name no `shot`. It has no `audits.json` either, so its pages have no load or accessibility numbers.
 
+A failed result in `run.json` also carries `fix`: one or two sentences, at most 300 characters, on what to change so the check would pass, written by the actor as it records the verdict. It is optional, so older files read as before, and a result without one shows its evidence alone. A cloud run has it when Backsaw sends it. Fixes need Aictors 0.8 or later.
+
 `activity.jsonl` has a line per tool call (`at`, `tool`, `input`, `text`). Since `run.json` revision 2, a browser step's line also has:
 
 - `ms`: how long the step took.
@@ -68,7 +70,7 @@ A session is written to `interview-runs/<stamp>-<interview>/`, not `runs/`, so v
 
 ## Scoring
 
-The actor records its own verdicts, which is what "self-judged" means on a run. To keep it honest, a pass must point to text or an element that is on the page at that moment, and the screenshot is saved with it.
+The actor records its own verdicts, which is what "self-judged" means on a run. To keep it honest, a pass must point to text or an element that is on the page at that moment, and the screenshot is saved with it. A failed verdict must also say what to change. That fix is the actor's suggestion, not a measurement, so Studio and the report label it "Suggested fix" and show the evidence beneath it.
 
 A check is one of three types:
 

@@ -199,6 +199,7 @@ test('a page is measured before a check scrolls it to its evidence', async () =>
     check: 'heading',
     status: 'failed',
     evidence: 'None.',
+    fix: 'Add a heading.',
     locator: { text: 'Shop' },
   });
   await session.close();

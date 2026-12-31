@@ -22,7 +22,7 @@ If you added Aictors with `codex mcp add` before, remove that first: `codex mcp 
 Ask in your own words:
 
 - "Set up Aictors in this project" finds your product running locally and drafts an actor and checklists from its pages, showing each change first.
-- "Run the checkout checklist" goes through it in Chrome and reports each failed check with its evidence and a link to watch.
+- "Run the checkout checklist" goes through it in Chrome and reports each failed check with a suggested fix, its evidence and a link to watch.
 - "Show my Aictors runs" opens the viewer, with every run's verdicts and screenshots.
 - "Check that Aictors can run here" looks at Node, Chrome, the viewer port and the project.
 
