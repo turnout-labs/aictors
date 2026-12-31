@@ -986,29 +986,7 @@
         font-weight: 500;
       }
 
-      /* Big numbers, then Studio. */
-      dl.stats {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 24px;
-        margin: 0 0 40px;
-      }
-      dl.stats div {
-        display: flex;
-        flex-direction: column-reverse;
-        border-top: 1px solid var(--foreground);
-        padding-top: var(--space-3);
-      }
-      dl.stats dt {
-        color: var(--muted-foreground);
-        font-size: 0.9375rem;
-      }
-      dl.stats dd {
-        margin: 0;
-        font: 400 clamp(2rem, 4vw, 3rem) / 1.1 var(--font-display);
-        letter-spacing: var(--tracking-display);
-        font-variant-numeric: tabular-nums;
-      }
+      /* Studio. */
       .studio {
         background: var(--card);
         border: 1px solid var(--border);
@@ -1305,9 +1283,6 @@
         .way {
           grid-template-columns: 1fr;
         }
-        dl.stats {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
         .split {
           grid-template-columns: 1fr;
         }
@@ -1341,10 +1316,6 @@
         .studio-bar {
           gap: var(--space-4);
         }
-        .studio-name {
-          font-size: 0;
-          gap: 0;
-        }
         .faq p {
           padding-right: 0;
         }
@@ -1367,20 +1338,6 @@
       .head {
         max-width: 46rem;
         margin-bottom: clamp(40px, 5vw, 72px);
-      }
-      .eyebrow {
-        margin: 0 0 var(--space-3);
-        color: var(--muted-foreground);
-        font-weight: 500;
-      }
-      .eyebrow::before {
-        content: '';
-        display: inline-block;
-        width: var(--space-6);
-        height: 1px;
-        margin-right: var(--space-3);
-        vertical-align: middle;
-        background: currentColor;
       }
       h2 {
         font-size: clamp(2.25rem, 4.6vw, 3.5rem);
@@ -1691,17 +1648,66 @@
           grid-template-columns: 1fr;
         }
       }
+
+      /* Details: one height for a command and a button, evidence as pictures, quiet notes. */
+      .cmd {
+        min-height: var(--control-lg);
+        padding-left: var(--space-4);
+      }
+      .cmd .copy {
+        min-height: calc(var(--control-lg) - 10px);
+      }
+      .install {
+        align-items: center;
+      }
+      .hero .install {
+        margin-top: var(--space-8);
+      }
+      .shot-img {
+        display: block;
+        grid-column: 2;
+        width: 100%;
+        max-width: 34rem;
+        height: auto;
+        margin-top: var(--space-3);
+        border: 1px solid var(--border);
+      }
+      .ti {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+      }
+      .ti.line {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.75;
+      }
+      .tabs > [role='tablist'] [role='tab'] {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+      }
+      .runs-note {
+        flex-basis: 100%;
+        max-width: 62em;
+        margin: 0 0 var(--space-4);
+        scroll-margin-top: 96px;
+      }
+      .runs-note b {
+        font-weight: 500;
+        color: var(--foreground);
+      }
+      .runs-note:target {
+        color: var(--foreground);
+      }
     </style>
   </head>
   <body>
     <div class="wrap">
       <header class="bar">
         <a class="brand" href="/" aria-label="Aictors home">
-          <svg viewBox="16 0 1273 256" fill="currentColor" aria-hidden="true">
-            <path
-              fill-rule="evenodd"
-              d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
-            />
+          <svg viewBox="312 0 977 256" fill="currentColor" aria-hidden="true">
             <path
               d="M341.0 232L312 232L401.1 24.0L433.7 24.0L522.6 232L493.0 232L466.3 169.9L367.5 169.9L341.0 232ZM416.8 51.7L377.0 144.7L457.3 144.7L418.1 51.7L416.8 51.7ZM569.0 232L540.3 232L540.3 77.9L569.0 77.9L569.0 232ZM554.7 56.9L554.7 56.9Q547.5 56.9 542.3 51.7Q537.2 46.6 537.2 39.4L537.2 39.4Q537.2 32.2 542.3 27.1Q547.5 21.9 554.7 21.9L554.7 21.9Q561.9 21.9 567.0 27.1Q572.1 32.2 572.1 39.4L572.1 39.4Q572.1 46.6 567.0 51.7Q561.9 56.9 554.7 56.9ZM674.8 235.1L674.8 235.1Q651.5 235.1 634.0 225.2Q616.6 215.3 606.9 197.3Q597.3 179.4 597.3 155.0L597.3 155.0Q597.3 130.6 606.8 112.6Q616.3 94.6 633.8 84.7Q651.2 74.8 674.8 74.8L674.8 74.8Q703.1 74.8 722.0 88.8Q740.8 102.8 746.7 129.0L746.7 129.0L717.7 129.0Q713.4 114.1 702.7 107.1Q692.0 100.0 674.8 100.0L674.8 100.0Q652.0 100.0 639.0 114.4Q626.1 128.8 626.1 155.0L626.1 155.0Q626.1 180.9 639.0 195.4Q652.0 209.9 674.8 209.9L674.8 209.9Q710.5 209.9 718.8 178.3L718.8 178.3L747.8 178.3Q742.1 205.8 723.1 220.4Q704.1 235.1 674.8 235.1ZM852.3 232L805.3 232Q793.0 232 786.2 225.7Q779.4 219.4 779.4 206.8L779.4 206.8L779.4 100.0L750.6 100.0L750.6 77.9L779.6 77.9L779.6 31.7L807.9 31.7L807.9 77.9L848.2 77.9L848.2 100.0L808.1 100.0L808.1 209.4L852.3 209.4L852.3 232ZM943.4 235.1L943.4 235.1Q919.6 235.1 901.7 225.2Q883.9 215.3 874.1 197.3Q864.4 179.4 864.4 155.0L864.4 155.0Q864.4 130.6 874.1 112.6Q883.9 94.6 901.7 84.7Q919.6 74.8 943.4 74.8L943.4 74.8Q968.1 74.8 985.7 84.6Q1003.3 94.4 1012.9 112.3Q1022.5 130.3 1022.5 155.0L1022.5 155.0Q1022.5 179.4 1012.9 197.5Q1003.3 215.6 985.6 225.3Q967.8 235.1 943.4 235.1ZM943.4 209.9L943.4 209.9Q967.3 209.9 980.6 195.4Q993.8 180.9 993.8 155.0L993.8 155.0Q993.8 128.8 980.6 114.4Q967.3 100.0 943.4 100.0L943.4 100.0Q919.8 100.0 906.5 114.5Q893.1 129.0 893.1 155.0L893.1 155.0Q893.1 180.9 906.5 195.4Q919.8 209.9 943.4 209.9ZM1087.2 232L1058.7 232L1058.7 107.7L1043.9 107.7L1043.9 77.9L1074.7 77.9L1074.7 106.7L1085.5 106.7Q1091.9 92.6 1105.4 84.6Q1118.8 76.6 1137.1 76.6L1137.1 76.6L1149.6 76.6L1149.6 101.3L1135.5 101.3Q1112.4 101.3 1099.8 114.9Q1087.2 128.5 1087.2 151.6L1087.2 151.6L1087.2 232ZM1225.1 235.1L1225.1 235.1Q1193.0 235.1 1174.6 221.7Q1156.1 208.4 1154.3 184.5L1154.3 184.5L1182.8 184.5Q1184.6 198.6 1195.1 205.3Q1205.6 212.0 1226.2 212.0L1226.2 212.0Q1262.1 212.0 1262.1 189.4L1262.1 189.4Q1262.1 180.1 1256.6 175.1Q1251.1 170.1 1238.0 167.8L1238.0 167.8L1204.3 161.6Q1161.5 153.7 1161.5 120.8L1161.5 120.8Q1161.5 99.5 1177.6 87.2Q1193.8 74.8 1221.8 74.8L1221.8 74.8Q1250.8 74.8 1267.9 87.4Q1285.0 100.0 1287.3 122.9L1287.3 122.9L1259.3 122.9Q1256.7 110.0 1247.4 103.9Q1238.0 97.7 1221.0 97.7L1221.0 97.7Q1205.4 97.7 1196.8 103.1Q1188.2 108.5 1188.2 118.8L1188.2 118.8Q1188.2 126.7 1193.7 131.2Q1199.2 135.7 1211.5 138.0L1211.5 138.0L1245.2 144.4Q1267.8 148.5 1278.3 159.1Q1288.8 169.6 1288.8 187.3L1288.8 187.3Q1288.8 209.9 1272.4 222.5Q1256.0 235.1 1225.1 235.1Z"
             />
@@ -1731,10 +1737,7 @@
               Aictors sends an AI persona through your product in a real browser, the way a new
               customer would. You get back what tripped them up, with a screenshot of the moment.
             </p>
-            <div class="ctas">
-              <a class="btn primary" href="#start">Try it free</a>
-              <a class="btn" href="#demo">See real results</a>
-            </div>
+
             <div class="install">
               <div class="cmd" data-copy="npx aictors studio">
                 <svg class="npm" viewBox="0 0 16 16" role="img" aria-label="npm">
@@ -1747,7 +1750,7 @@
                   ><span>Copy</span>
                 </button>
               </div>
-              <span>Free and open source</span>
+              <span>Run it in your project. Free and open source.</span>
             </div>
           </div>
           <div class="record" role="group" aria-label="Example: part of a run">
@@ -1772,7 +1775,6 @@
 
         <section id="how" aria-labelledby="how-h">
           <header class="head" data-reveal>
-            <p class="eyebrow">How it works</p>
             <h2 id="how-h">Like a usability test, without the scheduling</h2>
           </header>
           <ol class="steps">
@@ -1838,42 +1840,17 @@
         <section id="demo" aria-labelledby="demo-h">
           <span id="real"></span><span id="personas"></span>
           <header class="head" data-reveal>
-            <p class="eyebrow">Real results</p>
             <h2 id="demo-h">We tried it on sites you know</h2>
             <p class="sub">
               Eight runs on public pages, about a minute each. Five turned up something worth
               fixing.
             </p>
           </header>
-          <dl class="stats" data-reveal>
-            <div>
-              <dt>Real runs</dt>
-              <dd>8</dd>
-            </div>
-            <div>
-              <dt>Checks judged</dt>
-              <dd>34</dd>
-            </div>
-            <div>
-              <dt>Things to fix</dt>
-              <dd>6</dd>
-            </div>
-            <div>
-              <dt>Time for each run</dt>
-              <dd>1 min</dd>
-            </div>
-          </dl>
+
           <div data-reveal>
             <div class="studio" data-tabs>
               <div class="studio-bar">
-                <span class="studio-name"
-                  ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                    <path
-                      fill-rule="evenodd"
-                      d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
-                    /></svg
-                  >Aictors Studio</span
-                >
+                <span class="studio-name">Aictors Studio</span>
                 <div role="tablist" aria-label="Studio views">
                   <button
                     role="tab"
@@ -2022,6 +1999,15 @@
                             management” and “EMM integration support”. Unlike the items above them,
                             they have no “More information” button.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/slack-terms.jpg"
+                            alt="Slack’s pricing page, part of the plan cards, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="fail">
                           <span class="stamp fail">Fail</span
@@ -2091,6 +2077,15 @@
                             “simply cancel your account”. The word refund does not appear on the
                             pricing page, and yearly billing means paying 12 months up front.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/shopify-cancel.jpg"
+                            alt="Shopify’s pricing page, the question on cancelling, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2159,6 +2154,15 @@
                             given for the free plan, even with every row of the comparison table
                             showing.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/figma-free-limits.jpg"
+                            alt="Figma’s pricing page, the comparison table, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2217,6 +2221,15 @@
                             in the middle of the header and the second “Product”. No skip link
                             appeared, and none could be found on the page.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/notion-skip-link.jpg"
+                            alt="Notion’s home page after the first Tab press, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2276,6 +2289,15 @@
                             large payments volumes or unique business models”. No volume figure on
                             either pricing page.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/stripe-custom-pricing.jpg"
+                            alt="Stripe’s pricing page, the question on discounts, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2334,6 +2356,15 @@
                             $25”. The card does not say how many people that covers: the table lists
                             “Developer seat” at “$20 / month”.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/vercel-plan-price.jpg"
+                            alt="Vercel’s pricing page, the first screen, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2388,6 +2419,15 @@
                             headline “Where your teams plan, build, and review software”, though no
                             line names the kind of tool.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/linear-first-screen.jpg"
+                            alt="Linear’s home page, the first screen, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2442,6 +2482,15 @@
                             ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown
                             at the top left.</span
                           >
+                          <img
+                            class="shot-img"
+                            src="/shots/github-skip-link.jpg"
+                            alt="GitHub’s home page after the first Tab press, as the actor saw it."
+                            width="960"
+                            height="540"
+                            loading="lazy"
+                            decoding="async"
+                          />
                         </li>
                         <li class="pass">
                           <span class="stamp">Pass</span
@@ -2851,18 +2900,13 @@
               </div>
             </div>
           </div>
-          <p class="fine">
-            We ran these on 31 December 2026 with the six starter personas, played by a coding
-            agent, on public pages and without signing up. A fail means that persona couldn’t find
-            or do something that day. Sites change, so a run today may differ. We’re not affiliated
-            with these companies, and their names belong to their owners.
-          </p>
+
+          <p class="fine"><a href="#about-runs">About these runs</a></p>
         </section>
 
         <section id="fix" aria-labelledby="fix-h">
           <div class="prove">
             <header class="head" data-reveal>
-              <p class="eyebrow">Then fix it</p>
               <h2 id="fix-h">Fix it, run it again, watch it pass</h2>
               <p class="sub">
                 Make the change yourself or hand the failure to your coding agent. Then run the same
@@ -2908,7 +2952,6 @@
               </p>
               <div class="ctas">
                 <a class="btn primary" href="https://backsaw.app">Try Backsaw free</a>
-                <a class="btn" href="https://backsaw.app/how-it-works">See how it works</a>
               </div>
             </div>
             <div
@@ -2942,7 +2985,6 @@
 
         <section id="start" aria-labelledby="start-h">
           <header class="head" data-reveal>
-            <p class="eyebrow">Get started</p>
             <h2 id="start-h">Up and running in one command</h2>
             <p class="sub">
               It runs on your computer, with the coding agent or AI model you already use. No
@@ -2958,6 +3000,10 @@
                 aria-controls="way-studio"
                 aria-selected="true"
               >
+                <svg class="ti line" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18v14H3z" />
+                  <path d="M3 9h18" />
+                </svg>
                 Aictors Studio</button
               ><button
                 role="tab"
@@ -2966,6 +3012,11 @@
                 aria-controls="way-claude"
                 aria-selected="false"
               >
+                <svg class="ti" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"
+                  />
+                </svg>
                 Claude Code</button
               ><button
                 role="tab"
@@ -2974,6 +3025,10 @@
                 aria-controls="way-codex"
                 aria-selected="false"
               >
+                <svg class="ti line" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 5h18v14H3z" />
+                  <path d="m7 10 3 2.5L7 15M12.5 15H17" />
+                </svg>
                 Codex and ChatGPT</button
               ><button
                 role="tab"
@@ -2982,6 +3037,11 @@
                 aria-controls="way-mcp"
                 aria-selected="false"
               >
+                <svg class="ti" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M13.85 0a4.16 4.16 0 0 0-2.95 1.217L1.456 10.66a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l9.442-9.442a2.49 2.49 0 0 1 3.541 0 2.49 2.49 0 0 1 0 3.541L8.59 12.97l-.1.1a.835.835 0 0 0 0 1.18.835.835 0 0 0 1.18 0l.1-.098 7.03-7.034a2.49 2.49 0 0 1 3.542 0l.049.05a2.49 2.49 0 0 1 0 3.54l-8.54 8.54a1.96 1.96 0 0 0 0 2.755l1.753 1.753a.835.835 0 0 0 1.18 0 .835.835 0 0 0 0-1.18l-1.753-1.753a.266.266 0 0 1 0-.394l8.54-8.54a4.185 4.185 0 0 0 0-5.9l-.05-.05a4.16 4.16 0 0 0-2.95-1.218c-.2 0-.401.02-.6.048a4.17 4.17 0 0 0-1.17-3.552A4.16 4.16 0 0 0 13.85 0m0 3.333a.84.84 0 0 0-.59.245L6.275 10.56a4.186 4.186 0 0 0 0 5.902 4.186 4.186 0 0 0 5.902 0L19.16 9.48a.835.835 0 0 0 0-1.18.835.835 0 0 0-1.18 0l-6.985 6.984a2.49 2.49 0 0 1-3.54 0 2.49 2.49 0 0 1 0-3.54l6.983-6.985a.835.835 0 0 0 0-1.18.84.84 0 0 0-.59-.245"
+                  />
+                </svg>
                 Other MCP clients
               </button>
             </div>
@@ -3127,7 +3187,6 @@ npx aictors run checkout --cloud</pre>
 
         <section id="trust" aria-labelledby="trust-h">
           <header class="head" data-reveal>
-            <p class="eyebrow">Built to be trusted</p>
             <h2 id="trust-h">Safe to point at your product</h2>
             <p class="sub">
               It’s free and open source, and everything it makes is a plain file in your project.
@@ -3170,7 +3229,6 @@ npx aictors run checkout --cloud</pre>
 
         <section id="faq" aria-labelledby="faq-h">
           <header class="head" data-reveal>
-            <p class="eyebrow">Questions</p>
             <h2 id="faq-h">Questions, answered</h2>
           </header>
           <div class="faq" data-reveal>
@@ -3273,7 +3331,6 @@ npx aictors run checkout --cloud</pre>
                   ><span>Copy</span>
                 </button>
               </div>
-              <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
           </div>
         </section>
@@ -3282,6 +3339,12 @@ npx aictors run checkout --cloud</pre>
 
     <footer>
       <div class="wrap">
+        <p class="runs-note" id="about-runs">
+          <b>About the runs.</b> We ran these on 31 December 2026 with the six starter personas,
+          played by a coding agent, on public pages and without signing up. A fail means that
+          persona couldn’t find or do something that day. Sites change, so a run today may differ.
+          We’re not affiliated with these companies, and their names belong to their owners.
+        </p>
         <span
           >Aictors is a trademark of <a href="https://turnoutlabs.ai">Turnout Labs Ltd</a>.</span
         >
@@ -3290,7 +3353,6 @@ npx aictors run checkout --cloud</pre>
           <a href="https://github.com/turnout-labs/aictors#readme">Docs</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="https://www.npmjs.com/package/aictors">npm</a>
-          <a href="mailto:hello@turnoutlabs.ai">hello@turnoutlabs.ai</a>
         </nav>
       </div>
     </footer>
