@@ -18,7 +18,7 @@ test('the site lists every persona Studio offers', () => {
 
 test('the site runs one script of its own and nothing inline', () => {
   const site = readFileSync('site/index.html', 'utf8');
-  const scripts = [...site.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1].trim());
+  const scripts = [...site.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1].trim());
   assert.deepEqual(scripts.sort(), ['src="/site.js" defer', 'type="application/ld+json"']);
   assert.doesNotMatch(site, /\son[a-z]+="/, 'no inline event handlers');
   assert.match(readFileSync('site/_headers', 'utf8'), /script-src 'self';/);
