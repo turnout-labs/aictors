@@ -1,5 +1,11 @@
 # aictors
 
+## 0.6.0
+
+### Minor Changes
+
+- [#44](https://github.com/turnout-labs/aictors/pull/44) [`3a69c29`](https://github.com/turnout-labs/aictors/commit/3a69c297210e11c2791c43b9ad38223b9f4285dd) Thanks [@mrprkr](https://github.com/mrprkr)! - A run on your computer with blocked or unjudged checks no longer reads as passed. When nothing failed but a scored check was not judged, for example because a bot check replaced the page, the run is now `inconclusive` in `finish_run`, `run.json`, Studio and the report, and `aictors run` exits with 1. Checks skipped by their run condition do not count, and a run with a failure that decides it still reads `failed`.
+
 ## 0.5.1
 
 ### Patch Changes
