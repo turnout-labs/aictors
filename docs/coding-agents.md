@@ -18,7 +18,12 @@ claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 # then, in Claude Code: /aictors:setup, and /aictors:run <checklist>
 
-# Codex (the same as this block in ~/.codex/config.toml: [mcp_servers.aictors],
+# Codex and the ChatGPT desktop app: the plugin starts the server for you
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
+# then ask: "Set up Aictors in this project", and "Run the <checklist> checklist"
+
+# Codex without the plugin (the same as this block in ~/.codex/config.toml: [mcp_servers.aictors],
 # command = "npx", args = ["-y", "aictors", "mcp"], env = { AICTORS_PROJECT_DIR = "..." })
 codex mcp add aictors --env AICTORS_PROJECT_DIR=/path/to/project -- npx -y aictors mcp
 
@@ -26,7 +31,7 @@ codex mcp add aictors --env AICTORS_PROJECT_DIR=/path/to/project -- npx -y aicto
 AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 ```
 
-`AICTORS_PROJECT_DIR` is your project folder. Without it, Aictors uses the folder it was started in.
+`AICTORS_PROJECT_DIR` is your project folder. Without it, Aictors uses the folder it was started in, which for either plugin is the folder your session is open in. Use the Codex plugin or `codex mcp add`, not both. The plugin works in sessions on your computer, not in ChatGPT on the web or in cloud tasks.
 
 ## Studio and your agent together
 

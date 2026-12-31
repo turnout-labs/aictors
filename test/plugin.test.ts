@@ -54,3 +54,39 @@ test('plugin: no file the directory would hold or refuse', () => {
     assert.ok(statSync(file).size < 256 * 1024, `${file} is over 256 KiB`);
   }
 });
+
+const chatgpt = join(root, 'plugin-chatgpt');
+
+test('chatgpt plugin: the marketplace lists it, and every file its manifest names exists', () => {
+  const market = JSON.parse(read(root, '.agents', 'plugins', 'marketplace.json'));
+  assert.equal(join(root, market.plugins[0].source.path), chatgpt);
+  const manifest = JSON.parse(read(chatgpt, '.codex-plugin', 'plugin.json'));
+  assert.equal(manifest.name, market.plugins[0].name);
+  assert.equal(manifest.version, pkg.version);
+  const { composerIcon, logo } = manifest.interface;
+  for (const path of [manifest.skills, manifest.mcpServers, composerIcon, logo]) {
+    assert.ok(statSync(join(chatgpt, path)), path);
+  }
+});
+
+test('chatgpt plugin: its server and every pin are the exact package version', () => {
+  const { mcpServers } = JSON.parse(read(chatgpt, '.mcp.json'));
+  assert.deepEqual(mcpServers.aictors.args, ['-y', `aictors@${pkg.version}`, 'mcp']);
+  // The portable layout, or a cwd, would start the server away from the project.
+  assert.equal(mcpServers.aictors.cwd, undefined);
+  assert.ok(!readdirSync(chatgpt).some((f) => f === 'plugin.json' || f === 'mcp.json'));
+  for (const file of files(chatgpt)) {
+    for (const [, version] of readFileSync(file, 'utf8').matchAll(/aictors@(\d[^\s"'`)]*)/g)) {
+      assert.equal(version, pkg.version, file);
+    }
+  }
+});
+
+test('chatgpt plugin: the skills share the file format and name no Claude Code command', () => {
+  const format = (dir: string) =>
+    read(dir, 'skills', 'setup', 'files.md').match(/```jsonc[\s\S]*?```/)![0];
+  assert.equal(format(chatgpt), format(plugin));
+  for (const file of files(join(chatgpt, 'skills'))) {
+    assert.doesNotMatch(readFileSync(file, 'utf8'), /\/aictors:|CLAUDE\.md|mcp__plugin_/, file);
+  }
+});

@@ -25,7 +25,16 @@ claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 ```
 
-In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one. Your agent plays the actor itself, so there is no model connection to set up. Codex and other MCP clients work too: [setup for each](docs/coding-agents.md).
+In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one. Your agent plays the actor itself, so there is no model connection to set up.
+
+In Codex or the ChatGPT desktop app, install the plugin and ask for the same things in your own words, such as "Set up Aictors in this project":
+
+```sh
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
+```
+
+Other MCP clients work too: [setup for each](docs/coding-agents.md).
 
 Both keep everything in the same `.aictors/` folder in your project, so a run your agent starts shows up in Studio, and every run is a file you can commit and share with your team.
 
