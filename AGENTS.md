@@ -9,7 +9,7 @@ Use pnpm; before pushing run `pnpm format:check`, `pnpm lint`, `pnpm type-check`
 Keep these distinctions right in code, copy and docs:
 
 - **On the person's computer: free, open source, no account.** Either their coding agent plays the actor over MCP (Claude Code and Codex have plugins), or Studio and `aictors run` use a model connection they set up. Both share the project's `.aictors/` folder.
-- **Cloud runs: optional, hosted by [Backsaw](https://backsaw.app).** `aictors run <checklist> --cloud`, on the person's Backsaw plan. Checklists only, public `https://` addresses only. Never switched on for anyone.
+- **Cloud runs: optional, hosted by [Backsaw](https://backsaw.app).** `aictors run <checklist> --cloud`, on the person's paid Backsaw plan (a trial counts). Checklists only, public `https://` addresses only. Never switched on for anyone.
 - **Interviews** run from a coding agent only.
 
 ## Where things are
