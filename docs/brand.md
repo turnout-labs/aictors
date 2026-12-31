@@ -129,7 +129,7 @@ Check the kit and site at 320px and desktop width in both schemes. Tab through a
 
 ## Voice
 
-Plain and specific, in the second person, British English in docs and prose. Say what the product does, not how good it is.
+Plain and specific, in the second person, British English in docs and prose. On the landing page, lead with what you get and what it lets you do, then say how. Elsewhere, say what the product does. Never claim what a run cannot show.
 
 - Write for designers and design teams. Lead with what they see and learn, and keep how it works (MCP, ports, file formats) for the reference pages.
 - Name things the way the files do: actors, checklists, checks, runs, verdicts, evidence.
