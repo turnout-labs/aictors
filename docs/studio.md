@@ -22,6 +22,10 @@ On an Anthropic connection, the draft step offers to research your audience on t
 
 Your coding agent can do the setup instead: Studio shows the prompt to paste into Claude Code or Codex, and picks the files up when they appear.
 
+## New actors
+
+**New actor** offers common personas to start from: a first-time visitor, a comparison shopper, a returning customer, a busy manager, a cautious beginner and a keyboard-only user. Choosing one fills in the form for you to edit, keeps anything you have already written, and saves nothing until you do. Personas already in your project are left out.
+
 ## Model connection
 
 A Studio run needs an AI model to play the actor. Choose one in Settings:
