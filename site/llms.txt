@@ -2,7 +2,7 @@
 
 > Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through a product in a real Chrome browser on the user's computer, following a checklist, and brings back a verdict, the evidence and a screenshot for every check. On the user's computer it is free and open source (Apache-2.0), with no account and nothing hosted. Cloud runs, hosted by Backsaw, are optional.
 
-Use Aictors when someone wants to find out where a web product confuses or blocks a newcomer: a prototype running locally, a staging site or the live product. It runs in two ways that share the same `.aictors/` folder in the project.
+Use Aictors when someone wants to find out where a web product confuses or blocks a newcomer: a prototype running locally, a staging site or the live product. It does not replace testing with real people: it finds the friction a newcomer hits before a research session is spent on it. It runs in two ways that share the same `.aictors/` folder in the project.
 
 - From a coding agent, over MCP. The agent plays the actor itself, so no model connection is needed.
 - In Aictors Studio, a local app in the browser, on the user's own Anthropic API key or any OpenAI-compatible endpoint (OpenAI, OpenRouter, Ollama, LM Studio).
@@ -26,12 +26,15 @@ AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 # Aictors Studio, or a run from the terminal
 npx aictors studio
 npx aictors run <checklist>
+
+# Check that everything a run needs is in place
+npx aictors doctor
 ```
 
 ## Free and cloud
 
 - Free: runs in Chrome on the user's computer, so it can test localhost, sign in to the product and run interviews. The coding agent or the user's own model plays the actor.
-- Cloud: `npx aictors login`, then `npx aictors run <checklist> --cloud`, runs the checklist in a browser hosted by [Backsaw](https://backsaw.app) on the user's Backsaw plan, with no Chrome or model connection. Public `https://` addresses only, checklists only. It arrives in the next release, for Backsaw projects with hosted checklists turned on.
+- Cloud: `npx aictors login`, then `npx aictors run <checklist> --cloud`, runs the checklist in a browser hosted by [Backsaw](https://backsaw.app) on the user's Backsaw plan, with no Chrome or model connection. Public `https://` addresses only, checklists only. It cannot reach localhost, sign in or run interviews. It needs Aictors 0.5 or later, and a Backsaw project with hosted checklists turned on.
 - Fixing what a run finds: [Backsaw](https://backsaw.app) turns a task into a reviewed pull request and can run the checklists against its change before the pull request opens.
 
 ## Personas to start from
@@ -48,9 +51,25 @@ Studio's New actor form and `/aictors:setup` offer six common personas. Each fil
 ## How it works
 
 - An actor is a JSON file in `.aictors/actors/` that says who the persona is.
-- A checklist is a JSON file in `.aictors/checklists/` with a start URL, instructions and checks. A check is `pass_fail` or `informational`.
+- A checklist is a JSON file in `.aictors/checklists/` with a start URL, instructions and checks. A check is `pass_fail` (the default), `weighted` (counts towards a score) or `informational` (recorded, never fails a run).
 - A run is a folder in `.aictors/runs/` with the verdicts, the evidence and a screenshot for each check. A pass has to cite text or an element on the page.
+- From 0.5, a run is compared with earlier runs of the same checklist: what was fixed, what broke and which numbers moved outside their usual range. The browser also measures load speed, layout shift, form fields and accessibility problems on each page, with no model involved.
+- An interview, run from a coding agent, is a discussion guide in `.aictors/interviews/`. The actor answers it in character, then rates the product on the UMUX usability questionnaire.
+- Aictors only uses a model the user chose: their coding agent, the connection they set up in Studio or, in a cloud run, their Backsaw plan. Studio never uses a Claude subscription.
 - Every run uses a fresh Chrome profile, deleted afterwards. On any site other than the product under test, the actor refuses to pay, subscribe, sign up or type a password or card number.
+
+## Example runs
+
+[Eight real runs on well-known sites](https://aictors.app/#real), made on 31 December 2026 on public pages, without signing up. Five of the eight found something to fix: six failed checks out of 34. Sites change, so a run today may differ. Aictors is not affiliated with these companies.
+
+- Slack pricing, cautious beginner: 2 failed (unexplained terms in the plan differences; no word on cancelling or refunds)
+- Shopify pricing, comparison shopper: 1 failed (nothing on refunds)
+- Figma pricing, comparison shopper: 1 failed (no file limit given for the free plan)
+- Notion, keyboard-only user: 1 failed (no skip link)
+- Stripe pricing, comparison shopper: 1 failed (no volume given for custom pricing)
+- Vercel pricing, busy manager: 4 of 4 passed
+- Linear, first-time visitor: 4 of 4 passed
+- GitHub, keyboard-only user: 4 of 4 passed
 
 ## Docs
 
