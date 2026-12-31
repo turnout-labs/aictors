@@ -55,4 +55,4 @@ Limits and costs:
 - The instructions every run shares are cached, so a run that starts soon after another does not pay for them again. On Anthropic, old page reads are cleared on the server; on other endpoints they are trimmed.
 - The viewer's key is never sent to the model.
 
-Studio does one run at a time, in a browser on this computer.
+Studio does one run at a time, in a browser on this computer or in [a remote one](files-and-safety.md#a-remote-browser).

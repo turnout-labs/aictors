@@ -4,7 +4,8 @@
 // context on a profile directory, so a run gets the person's own Chrome with a
 // fresh profile (or the actor's kept one), never their everyday profile, and the
 // run's rule on private addresses applied to every navigation, not only the
-// navigate tool's.
+// navigate tool's. It can also connect to a Chrome that is already running
+// (remote-browser.ts), under the same rules.
 
 import type {
   BrowserDriver,
@@ -28,6 +29,7 @@ import {
 } from 'playwright-core';
 
 import { launchError } from './launch-error.ts';
+import { connectError, type RemoteBrowser } from './remote-browser.ts';
 
 /**
  * Time the browser spent waiting on the page during a step: a navigation (goto,
@@ -247,10 +249,12 @@ export type LocalDriver = BrowserDriver & {
 export class PlaywrightDriver implements LocalDriver {
   readonly context: PlaywrightContext;
   private readonly browserContext: BrowserContext;
+  private readonly end: () => Promise<void>;
   private refusal: string | null = null;
 
-  private constructor(context: BrowserContext) {
+  private constructor(context: BrowserContext, end: () => Promise<void>) {
     this.browserContext = context;
+    this.end = end;
     this.context = new PlaywrightContext(context);
   }
 
@@ -285,21 +289,65 @@ export class PlaywrightDriver implements LocalDriver {
         throw new Error(launchError(chromeError, chromiumError), { cause: chromiumError });
       }
     }
-    const driver = new PlaywrightDriver(context);
+    const driver = new PlaywrightDriver(context, () => context.close());
+    await driver.guard(options.refuseNavigation);
+    if (context.pages().length === 0) await driver.context.newPage();
+    return driver;
+  }
+
+  /**
+   * A Chrome that is already running, over its DevTools address, in its own
+   * default context: that is where a hosted browser keeps its sign-ins. The
+   * locale is the remote browser's own, since DevTools can only change half of
+   * it (what scripts see, not the header sites choose a language by).
+   */
+  static async connect(
+    remote: RemoteBrowser,
+    options: Pick<LaunchOptions, 'viewport' | 'touch' | 'refuseNavigation'>
+  ): Promise<PlaywrightDriver> {
+    const headers = remote.token ? { Authorization: `Bearer ${remote.token}` } : undefined;
+    const browser = await chromium.connectOverCDP(remote.url, { headers }).catch((err: unknown) => {
+      // No `cause`: Playwright's error holds the address, and with it the key.
+      throw new Error(connectError(remote.host, err));
+    });
+    try {
+      const context = browser.contexts()[0]!;
+      const driver = new PlaywrightDriver(context, () => browser.close());
+      await driver.guard(options.refuseNavigation);
+      // The context exists already, so each page is set up, popups included.
+      const setUp = async (page: Page) => {
+        await page.setViewportSize(options.viewport);
+        if (!options.touch) return;
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+      };
+      const first = context.pages()[0] ?? (await context.newPage());
+      context.on('page', (page) => void setUp(page).catch(() => {}));
+      await setUp(first);
+      await driver.context.setActivePage(new PlaywrightPage(first, driver.context.waits));
+      return driver;
+    } catch (err) {
+      await browser.close().catch(() => {});
+      throw err;
+    }
+  }
+
+  /** Holds the browser to the run's rule on where it may go, however it gets there. */
+  private async guard(refuseNavigation: LaunchOptions['refuseNavigation']): Promise<void> {
     // The navigate tool checks its own URL, but links, scripts, popups and frames
     // navigate without it, so every navigation is checked here too. A refusal in
     // a tab's main frame is kept for the next tool result to explain.
     const refuse = (request: Request) => {
-      const reason = request.isNavigationRequest() ? options.refuseNavigation(request.url()) : null;
-      if (reason && !request.frame().parentFrame()) driver.refusal = reason;
+      const reason = request.isNavigationRequest() ? refuseNavigation(request.url()) : null;
+      if (reason && !request.frame().parentFrame()) this.refusal = reason;
       return reason;
     };
-    await context.route('**/*', (route) =>
+    await this.browserContext.route('**/*', (route) =>
       refuse(route.request()) ? route.abort('blockedbyclient') : route.fallback()
     );
     // A route never sees a redirect's later hops: Playwright sends them on before
     // any handler runs. So a frame redirected somewhere refused goes to about:blank.
-    context.on('request', (request) => {
+    this.browserContext.on('request', (request) => {
       if (request.redirectedFrom() && refuse(request)) {
         request
           .frame()
@@ -307,8 +355,6 @@ export class PlaywrightDriver implements LocalDriver {
           .catch(() => {});
       }
     });
-    if (context.pages().length === 0) await driver.context.newPage();
-    return driver;
   }
 
   takeRefusal(): string | null {
@@ -361,7 +407,8 @@ export class PlaywrightDriver implements LocalDriver {
   async extract(): Promise<unknown> {
     throw new Error('extract is not supported by this driver: use the browser toolset instead');
   }
+  /** Closes a Chrome started here; only disconnects from a remote one, which keeps its tabs. */
   close() {
-    return this.browserContext.close();
+    return this.end();
   }
 }

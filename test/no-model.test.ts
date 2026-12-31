@@ -178,6 +178,15 @@ test('no Claude credentials, config or login are read, and keys come from one mo
   }
 });
 
+test('one module reads the remote browser address and token', async () => {
+  for (const { file, text } of await sources()) {
+    if (file === 'remote-browser.ts') continue;
+    assert.doesNotMatch(text, /AICTORS_BROWSER_(URL|TOKEN)|process\.env\[BROWSER_URL_ENV/, file);
+    // Only the driver, which connects to it, sees them.
+    if (file !== 'driver.ts') assert.doesNotMatch(text, /\bremote\.(url|token)\b/, file);
+  }
+});
+
 test('the published dependencies carry no model SDK either', async () => {
   const pkg = JSON.parse(await readFile(join(SRC.pathname, '..', 'package.json'), 'utf8'));
   for (const name of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) {

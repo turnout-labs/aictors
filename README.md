@@ -100,7 +100,7 @@ Nothing in this package uses a Claude subscription: no claude.ai sign-in, no Cla
 
 ### Requirements
 
-Node 22.18 or later, and Google Chrome (or Playwright's Chromium, from `npx playwright install chromium`).
+Node 22.18 or later, and Google Chrome (or Playwright's Chromium, from `npx playwright install chromium`). To run in a hosted browser instead, such as Browserbase or Cloudflare Browser Run, set `AICTORS_BROWSER_URL` to its DevTools address: [a remote browser](docs/files-and-safety.md#a-remote-browser).
 
 ## Contributing
 
