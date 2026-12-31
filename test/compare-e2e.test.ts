@@ -255,6 +255,7 @@ test('the base can be changed, and a live update keeps it with the tab and focus
   if (!browser) return t.skip('No Chrome on this machine');
   const { page, errors, close } = await open('shop-4');
   await tab(page, 'Compare').click();
+  await base(page).waitFor();
   assert.deepEqual(await base(page).locator('option').allTextContents(), [
     '3 Dec 2026, 10:00, Failed',
     '2 Dec 2026, 10:00, Failed',

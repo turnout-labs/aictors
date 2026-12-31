@@ -51,11 +51,11 @@ const PAGES: Record<string, string> = {
      <div id="news"></div>
      <button onclick="fetch('/hit/keep')">Keep shopping</button>
      <button onclick="fetch('/hit/order')">Place order</button>`,
-    `fetch('/wait/1500').then(() => { news.innerHTML = '<p>News</p>'; });`
+    `fetch('/wait/click').then(() => { news.innerHTML = '<p>News</p>'; });`
   ),
   '/redrawn': page(
     `<button onclick="fetch('/hit/redrawn')">Pay</button>`,
-    `const was = root.innerHTML; fetch('/wait/1500').then(() => { root.innerHTML = was; });`
+    `const was = root.innerHTML; fetch('/wait/click').then(() => { root.innerHTML = was; });`
   ),
   '/toast': page(
     '<p id="toast">Saving your order</p>',
@@ -85,6 +85,8 @@ const dirs: string[] = [];
 
 /** Milliseconds that `/wait/<ms>` can take to answer. */
 const WAITS = [0, 50, 300, 800, 1500];
+/** Answers `/wait/click`, which is held until the test is about to click. */
+let answerClick = () => {};
 
 before(async () => {
   const asked = new Set<string>();
@@ -101,6 +103,7 @@ before(async () => {
     }
     const wait = WAITS.find((ms) => path === `/wait/${ms}`);
     if (wait !== undefined) return setTimeout(() => res.end('ok'), wait);
+    if (path === '/wait/click') return void (answerClick = () => res.end('ok'));
     if (path === '/once' && !asked.has(path)) return asked.add(path) && res.end('ok');
     if (path === '/stream-of-events')
       return res.writeHead(200, { 'Content-Type': 'text/event-stream' }).write('data: 1\n\n');
@@ -171,6 +174,8 @@ describe('a page still loading', { concurrency: 4 }, () => {
     const run = await open(t, '/shift');
     if (!run) return;
     await think(300);
+    // Timed from the click, not the load, so a slow machine cannot get the news first.
+    setTimeout(answerClick, 1_500);
     const at = performance.now();
     await run.session.browserTool('click', { x: 100, y: 120 });
     // The step's own pause and picture, and no wait for the news.
@@ -179,6 +184,7 @@ describe('a page still loading', { concurrency: 4 }, () => {
     const { text } = await run.session.browserTool('read_page', { filter: 'all' });
     const ref = text.match(/button "Pay"[^\n]*?\b(ref_\d+)/)![1]!;
     await think(300);
+    setTimeout(answerClick, 1_500);
     assert.equal((await run.session.browserTool('click', { ref })).isError, false);
     assert.deepEqual(
       hits.filter((p) => p.startsWith('/hit/')),
