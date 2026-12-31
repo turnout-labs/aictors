@@ -337,6 +337,9 @@ test('a run starts, refuses bad verdicts, is interrupted, resumes and finishes',
     ]
   );
   assert.equal(run.runner.judged, false);
+  assert.equal(run.runner.browser, 'local');
+  // In a new browser, as the comparison with another run has to know.
+  assert.equal(run.resumed, true);
   const activity = (await readFile(join(dir, '.aictors', 'runs', id, 'activity.jsonl'), 'utf8'))
     .trim()
     .split('\n')
@@ -388,6 +391,7 @@ test('a failed stop check skips the rest, and Stop ends the run at the next call
   assert.match(carried, /still open where the run left off/);
   assert.doesNotMatch(carried, /- \[shipping-early\]/);
   await session.finishRun({ summary: 'Carried on.' });
+  assert.equal((await runJson(dir, open)).resumed, undefined, 'the same browser, all along');
 
   // A stopped run resumes with every check nobody judged.
   const resumed = await session.startRun({ checklist: 'checkout', resume: true });

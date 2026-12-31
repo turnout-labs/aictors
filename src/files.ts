@@ -9,7 +9,16 @@
 
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { appendFile, lstat, mkdir, readdir, readFile, rename, writeFile } from 'node:fs/promises';
+import {
+  appendFile,
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { z } from 'zod';
 
@@ -199,6 +208,8 @@ const RunnerSchema = z.object({
   client: z.object({ name: z.string(), version: z.string() }).optional(),
   /** A standalone Studio run: the model on the person's own connection. */
   model: z.object({ provider: z.string(), id: z.string() }).optional(),
+  /** `remote` when the run used a Chrome elsewhere (remote-browser.ts), whose speed is not this computer's. */
+  browser: z.enum(['local', 'remote']).optional(),
   /** What a standalone run used, when the provider reports it. */
   usage: z
     .object({
@@ -226,6 +237,8 @@ export const RunSchema = z.object({
   // A run pulled back from the cloud may not have started.
   started_at: z.string().nullable(),
   finished_at: z.string().nullable(),
+  /** Carried on after it stopped, in a new browser: its activity holds more than one attempt. */
+  resumed: z.boolean().optional(),
   checklist: z.string(),
   actor: z.string(),
   checklist_snapshot: z.object({ checks: z.array(CheckSchema) }).loose(),
@@ -305,6 +318,10 @@ export async function readJson<S extends z.ZodType>(
 ): Promise<z.infer<S>> {
   let raw: string;
   try {
+    // A cloned repo can ship a link to a device or a pipe, which would never finish reading.
+    const info = await stat(path);
+    if (!info.isFile())
+      throw Object.assign(new Error(), { code: info.isDirectory() ? 'EISDIR' : 'not a file' });
     raw = await readFile(path, 'utf8');
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;

@@ -1,9 +1,10 @@
 // A run's findings as one self-contained HTML page: the verdicts with the
-// evidence the actor cited and the screenshot taken at that moment, and the
-// journey the actor took through the product drawn as a map of pages with the
-// steps between them. It is built from the run's own files (run.json,
-// activity.jsonl, shots/, steps/) and opens offline, so it can be attached to
-// a ticket or a pull request.
+// evidence the actor cited and the screenshot taken at that moment, what
+// changed since the run before, what the browser measured, and the journey the
+// actor took through the product drawn as a map of pages with the steps between
+// them. It is built from the run's own files (run.json, activity.jsonl,
+// audits.json, shots/, steps/) and opens offline, so it can be attached to a
+// ticket or a pull request.
 //
 // Nothing here calls a model, and nothing in the page loads anything: images
 // are inlined, there is no script, and every string from the run is escaped.
@@ -12,7 +13,9 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { iconSvg, lockupSvg, steelSvg } from './brand.ts';
+import type { CheckChange, Comparison, MetricChange } from './compare.ts';
 import { tallyRun, type Run } from './files.ts';
+import { formatMetric, IMPACTS, type AuditIssue, type Metric, type PageAudit } from './metrics.ts';
 
 /** One line of activity.jsonl, as much of it as the report reads. */
 export type ActivityLine = {
@@ -189,15 +192,202 @@ ol.rail li.check::before{background:var(--warning)}ol.rail li.check.skipped::bef
 ol.rail li.check{color:var(--foreground)}
 ol.rail img{display:block;max-width:min(100%,240px);border:1px solid var(--border);border-radius:var(--radius-page);margin-top:6px}
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:var(--space-4);margin:var(--space-4) 0 0}dt{font:500 13px/1.4 var(--font-sans)}dd{margin:0;font-size:26px;font-weight:400}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--border);margin:var(--space-3) 0}.scroll:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+table{width:100%;min-width:var(--table,0);border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--border)}thead th{border-top:0;font-weight:500;white-space:nowrap}tbody th{font-weight:400;width:34%;min-width:9rem}.where{min-width:11rem;overflow-wrap:anywhere}tbody th:has(+td:last-child){width:auto}td .stamp{white-space:nowrap}td.num,th.num{text-align:right;white-space:nowrap}
+td small,th small{display:block;font-size:13px;color:var(--muted-foreground)}td strong{font-weight:500}code{font:13px var(--font-mono)}
+.sub{font-size:16px;font-weight:500;margin:24px 0 8px}.sub+.scroll{margin-top:0}.lead-line{font-size:17px;margin:0 0 8px}.notes{margin:8px 0;padding-left:20px}
+.page dl{margin:var(--space-3) 0}.page dd{font-size:18px}.page .scroll{margin-bottom:0}
 @media(max-width:480px){main{padding:16px}header{margin-bottom:16px}h1{font-size:28px}}
 footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--border)}
-@media print{body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}.card,li{break-inside:avoid}}
+@media print{body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}.card,li,tr{break-inside:avoid}.card.page{break-inside:auto}h2,h3{break-after:avoid}.scroll{overflow:visible}table{min-width:0}}
 `;
 
 function duration(run: Run): string {
   if (!run.started_at || !run.finished_at) return '-';
   const s = Math.max(0, (Date.parse(run.finished_at) - Date.parse(run.started_at)) / 1000);
   return s < 90 ? `${Math.round(s)}s` : `${Math.round(s / 60)} min`;
+}
+
+const stamp = (status: string): string =>
+  `<span class="stamp ${esc(status)}">${esc(STATUS_LABEL[status] ?? status)}</span>`;
+
+const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** `1 January 2026, 09:30 UTC`, or nothing for a time that was not recorded. */
+function when(at: string | null): string {
+  const time = Date.parse(at ?? '');
+  if (Number.isNaN(time)) return '';
+  const format: Intl.DateTimeFormatOptions = { dateStyle: 'long', timeStyle: 'short' };
+  return `${new Date(time).toLocaleString('en-GB', { ...format, timeZone: 'UTC' })} UTC`;
+}
+
+/**
+ * A table that scrolls sideways, by keyboard too, rather than squeezing its
+ * words. `label` is escaped here; the headings and cells arrive as HTML.
+ */
+function table(label: string, minWidth: string, head: string, rows: string[]): string {
+  return (
+    `<div class="scroll" role="region" tabindex="0" aria-label="${esc(label)}">` +
+    `<table style="--table:${minWidth}"><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+  );
+}
+
+const heads = (...names: string[]): string =>
+  names.map((n) => `<th scope="col">${n}</th>`).join('');
+const numHead = (name: string): string => `<th scope="col" class="num">${name}</th>`;
+
+const CHANGE_LABEL: Record<CheckChange['change'], string> = {
+  fixed: 'Fixed',
+  broke: 'Broke',
+  changed: 'Changed',
+  same: 'No change',
+  new: 'New check',
+  removed: 'No longer in the checklist',
+  reworded: 'Reworded, so the two verdicts cannot be compared',
+};
+
+/** A number's change in words. Red is kept for failures, so a worse number is not coloured. */
+function verdictWords(m: MetricChange): string {
+  if (m.before === null || m.after === null) return 'Not recorded in both runs';
+  const words: Record<MetricChange['verdict'], string> = {
+    better: '<strong>Better</strong>',
+    worse: '<strong>Worse</strong>',
+    same: 'No change',
+    usual: 'Within the usual range',
+    unclear: 'Unclear',
+    none: 'Neither better nor worse',
+  };
+  return words[m.verdict] ?? '-';
+}
+
+const byImpact = (a: AuditIssue, b: AuditIssue): number =>
+  IMPACTS.indexOf(a.impact) - IMPACTS.indexOf(b.impact);
+
+const impactLabel = (impact: string): string =>
+  esc(impact.charAt(0).toUpperCase() + impact.slice(1));
+
+const problem = (issue: AuditIssue): string =>
+  `<th scope="row">${esc(issue.help)}<small><code>${esc(issue.rule)}</code></small></th>`;
+
+function comparisonSection(c: Comparison): string {
+  const checks = c.checks.filter((k) => k.change !== 'same');
+  const metrics = c.metrics.filter((m) => m.before !== null || m.after !== null);
+  const issues = [...c.issues].sort(
+    (a, b) => Number(a.change === 'resolved') - Number(b.change === 'resolved') || byImpact(a, b)
+  );
+  const audited = c.metrics.some(
+    (m) => m.key === 'accessibility' && m.before !== null && m.after !== null
+  );
+  const base = [`run ${c.base.id}`, when(c.base.started_at)].filter(Boolean).join(', ');
+  return [
+    '<h2>Compared with the run before</h2>',
+    `<p class="lead-line">${esc(c.headline)}</p><p class="muted">Before is ${esc(base)}. After is this run.</p>`,
+    c.caveats.length
+      ? `<h3 class="sub">What else was different</h3><ul class="notes">${c.caveats.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`
+      : '',
+    '<h3 class="sub">Checks that changed</h3>',
+    checks.length
+      ? table(
+          'Checks that changed',
+          '36rem',
+          heads('Check', 'Before', 'After', 'Change', 'Earlier runs'),
+          checks.map(
+            (k) =>
+              `<tr><th scope="row">${esc(k.description)}</th><td>${k.before ? stamp(k.before) : '-'}</td><td>${k.after ? stamp(k.after) : '-'}</td>` +
+              `<td>${esc(CHANGE_LABEL[k.change] ?? k.change)}</td>` +
+              `<td>${k.history.judged ? `Passed ${esc(k.history.passed)} of ${esc(k.history.judged)} earlier ${k.history.judged === 1 ? 'run' : 'runs'}` : '-'}</td></tr>`
+          )
+        )
+      : '<p class="muted">Every check got the same verdict in both runs.</p>',
+    metrics.length
+      ? '<h3 class="sub">Numbers</h3>' +
+        table(
+          'Numbers, before and after',
+          '36rem',
+          `${heads('Measure')}${numHead('Before')}${numHead('After')}${heads('Usual range', 'Verdict')}`,
+          metrics.map(
+            (m) =>
+              `<tr><th scope="row">${esc(m.label)}</th><td class="num">${esc(formatMetric(m, m.before))}</td><td class="num">${esc(formatMetric(m, m.after))}</td>` +
+              `<td>${m.range ? `${esc(formatMetric(m, m.range.min))} to ${esc(formatMetric(m, m.range.max))}<small>${esc(plural(m.range.runs, 'earlier run'))}</small>` : '-'}</td>` +
+              `<td>${verdictWords(m)}</td></tr>`
+          )
+        ) +
+        '<p class="muted">Two runs of the same product differ a little, so a number is better or worse only when it moves well outside its usual range, which allows for chance. Unclear means there were too few earlier runs like this one, with the same results, to know that range, that the two runs did not cover the same ground, or that the change may be down to chance.</p>'
+      : '',
+    issues.length
+      ? '<h3 class="sub">Accessibility problems, new and resolved</h3>' +
+        table(
+          'Accessibility problems, new and resolved',
+          '36rem',
+          `${heads('Problem', 'Change', 'Impact')}${numHead('Elements')}${heads('Page')}`,
+          issues.map(
+            (i) =>
+              `<tr>${problem(i)}<td>${{ new: 'New', resolved: 'Resolved', varies: 'Comes and goes' }[i.change]}</td><td>${impactLabel(i.impact)}</td><td class="num">${esc(i.count)}</td><td class="where">${esc(i.page)}</td></tr>`
+          )
+        )
+      : audited
+        ? '<p class="muted">No accessibility problem came or went on the pages measured in both runs.</p>'
+        : '',
+  ].join('');
+}
+
+function pageCard(page: PageAudit): string {
+  const ms = (value: number | null | undefined) => esc(formatMetric({ unit: 'ms' }, value ?? null));
+  const { total, required } = page.fields ?? { total: '-', required: 0 };
+  const loading = page.settled === false;
+  const issues = page.issues && [...page.issues].sort(byImpact);
+  return (
+    `<div class="card page"><h3>${esc(page.url)}</h3>` +
+    `<dl><div><dt>First response</dt><dd>${ms(page.load?.ttfb_ms)}</dd></div>` +
+    `<div><dt>Main content shown</dt><dd>${ms(page.load?.lcp_ms)}</dd></div>` +
+    `<div><dt>Layout shift</dt><dd>${esc(formatMetric({ unit: 'score' }, page.load?.cls ?? null))}</dd></div>` +
+    `<div><dt>Form fields</dt><dd>${esc(total)}${page.fields?.total ? ` (${esc(required)} required)` : ''}</dd></div></dl>` +
+    (page.load
+      ? ''
+      : '<p class="muted">The actor got here without a full page load, so there are no load numbers.</p>') +
+    (loading
+      ? '<p class="muted">This page was still loading when the actor went on, so its numbers are left out.</p>'
+      : !issues
+        ? '<p class="muted">The accessibility check could not run on this page.</p>'
+        : issues.length === 0
+          ? '<p class="muted">The automated check found no accessibility problems.</p>'
+          : table(
+              `Accessibility problems on ${page.url}`,
+              '17rem',
+              `${heads('Problem', 'Impact')}${numHead('Elements')}`,
+              issues.map(
+                (i) =>
+                  `<tr>${problem(i)}<td>${impactLabel(i.impact)}</td><td class="num">${esc(i.count)}</td></tr>`
+              )
+            )) +
+    '</div>'
+  );
+}
+
+/** Already in the summary at the top, so the table does not say them again. */
+const IN_SUMMARY = new Set<string>(['steps', 'pages']);
+
+function measuredSection(metrics: Metric[], audits: PageAudit[]): string {
+  const rows = metrics.filter((m) => !IN_SUMMARY.has(m.key));
+  const recorded = rows.some((m) => m.value !== null);
+  if (!recorded && audits.length === 0) return '';
+  return [
+    '<h2>Measured</h2>',
+    '<p class="muted">The browser measured these numbers; the actor did not judge them, and automated accessibility checks find only some of the problems people meet.</p>',
+    recorded
+      ? table(
+          'Measured across the run',
+          '0',
+          `${heads('Measure')}${numHead('This run')}`,
+          rows.map(
+            (m) =>
+              `<tr><th scope="row">${esc(m.label)}<small>${esc(m.hint)}</small></th><td class="num">${esc(formatMetric(m, m.value))}</td></tr>`
+          )
+        )
+      : '',
+    audits.length ? `<h3 class="sub">Page by page</h3>${audits.map(pageCard).join('')}` : '',
+  ].join('');
 }
 
 /**
@@ -209,6 +399,10 @@ export async function buildReport(options: {
   activity: ActivityLine[];
   actorName?: string | null;
   readImage: Reader;
+  metrics?: Metric[] | null;
+  audits?: PageAudit[] | null;
+  /** Against the run before. Null when this is the first run of its checklist. */
+  comparison?: Comparison | null;
 }): Promise<string> {
   const { run, activity, readImage } = options;
   const checks = new Map(run.checklist_snapshot.checks.map((c) => [c.key, c]));
@@ -305,6 +499,8 @@ ${meter ? `<div class="meter" aria-hidden="true">${meter}</div>` : ''}
 ${run.summary ? `<p>${esc(run.summary)}</p>` : ''}
 </section>
 ${findings.join('')}
+${options.comparison ? comparisonSection(options.comparison) : ''}
+${measuredSection(options.metrics ?? [], options.audits ?? [])}
 <h2>Journey</h2>
 ${map.pages.length ? `<div class="map">${journeySvg(map)}</div>` : '<p class="muted">No pages were recorded for this run.</p>'}
 ${rail.length ? `<h2>Step by step</h2><ol class="rail">${rail.join('')}</ol>` : ''}

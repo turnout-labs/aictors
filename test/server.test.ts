@@ -4,7 +4,7 @@
  */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -226,4 +226,154 @@ test('the run report is a signed-in download with its own locked-down policy', a
   assert.match(String(ok.headers['content-security-policy']), /default-src 'none'/);
   assert.match(ok.body, /data:image\/png;base64,/);
   assert.equal((await get('/api/runs/nope/report.html', { Cookie: cookie })).status, 404);
+});
+
+/** One line of a log. */
+const click = '{"tool":"click","page":{"url":"http://localhost:3000/","title":"Home"}}\n';
+
+/** A run on disk, with a log and audits, under a folder named `id`. */
+async function writeRun(
+  id: string,
+  day: number,
+  over: { run?: Record<string, unknown>; activity?: string; audits?: string } = {}
+): Promise<void> {
+  const folder = join(dir, '.aictors', 'runs', id);
+  await mkdir(folder, { recursive: true });
+  await writeFile(
+    join(folder, 'run.json'),
+    JSON.stringify({
+      format: 'aictors.run/1',
+      id,
+      runner: { kind: 'local', judged: false },
+      status: 'completed',
+      url: 'http://localhost:3000',
+      started_at: `2026-12-0${day}T10:00:00Z`,
+      finished_at: `2026-12-0${day}T10:01:00Z`,
+      checklist: 'compare',
+      actor: 'visitor',
+      checklist_snapshot: { checks: [{ key: 'pay', description: 'Pay works' }] },
+      results: [{ check: 'pay', status: 'passed', evidence: 'Seen' }],
+      score: { score: null, outcome: 'passed' },
+      summary: 'Fine',
+      cloud: null,
+      ...over.run,
+    })
+  );
+  const page = { url: 'http://localhost:3000/', title: 'Home' };
+  await writeFile(
+    join(folder, 'activity.jsonl'),
+    over.activity ??
+      [
+        { tool: 'navigate', input: { url: '/' }, page },
+        { tool: 'click', page, ms: 5 },
+      ]
+        .map((line) => `${JSON.stringify(line)}\n`)
+        .join('')
+  );
+  const audits = {
+    format: 'aictors.audits/1',
+    pages: [
+      {
+        url: page.url,
+        at: `2026-12-0${day}T10:00:05Z`,
+        load: { ttfb_ms: 100, lcp_ms: 900, cls: 0 },
+        fields: { total: 2, required: 1 },
+        issues: [{ rule: 'label', impact: 'critical', help: 'Fields have labels', count: 1 }],
+      },
+    ],
+  };
+  await writeFile(join(folder, 'audits.json'), over.audits ?? JSON.stringify(audits));
+}
+
+const read = async (path: string) => {
+  const res = await get(path, { Cookie: cookie });
+  assert.equal(res.status, 200, `${path}: ${res.body}`);
+  return JSON.parse(res.body);
+};
+
+test("a run's metrics are its own, and an unreadable audits.json only leaves the audits out", async () => {
+  await writeRun('m1', 1);
+  await writeRun('m2', 2, { activity: `${click}{"tool":"cli`, audits: '{"pages":' });
+  assert.equal((await get('/api/runs/m1/metrics')).status, 403);
+  const m1 = await read('/api/runs/m1/metrics');
+  assert.deepEqual(Object.keys(m1), ['metrics', 'audits']);
+  assert.equal(m1.metrics.find((m: { key: string }) => m.key === 'steps').value, 1);
+  assert.equal(m1.audits[0].issues[0].rule, 'label');
+  const m2 = await read('/api/runs/m2/metrics');
+  assert.equal(m2.audits, null);
+  assert.equal(m2.metrics.find((m: { key: string }) => m.key === 'steps').value, 1);
+  // A log cut off mid-write still shows the lines before the cut.
+  assert.deepEqual((await read('/api/runs/m2')).activity, [JSON.parse(click)]);
+  for (const id of ['nope', '..', 'm1%2f..%2fm2']) {
+    for (const what of ['metrics', 'compare']) {
+      const res = await get(`/api/runs/${id}/${what}`, { Cookie: cookie });
+      assert.equal(res.status, 404, `${id}/${what}`);
+    }
+  }
+});
+
+test('a run is compared with the one before it, or with the base that is asked for', async () => {
+  await writeRun('c1', 1, {
+    run: { checklist: 'cmp', score: { score: null, outcome: 'failed' } },
+  });
+  await writeRun('c2', 2, { run: { checklist: 'cmp' } });
+  await writeRun('c3', 3, {
+    run: {
+      checklist: 'cmp',
+      results: [{ check: 'pay', status: 'failed', evidence: 'No button' }],
+      score: { score: null, outcome: 'failed' },
+    },
+  });
+  await writeRun('other', 1, { run: { checklist: 'something-else' } });
+  assert.equal((await get('/api/runs/c3/compare')).status, 403);
+
+  const latest = await read('/api/runs/c3/compare');
+  assert.equal(latest.comparison.base.id, 'c2');
+  assert.equal(latest.comparison.checks[0].change, 'broke');
+  assert.deepEqual(latest.bases, [
+    { id: 'c2', started_at: '2026-12-02T10:00:00Z', outcome: 'passed' },
+    { id: 'c1', started_at: '2026-12-01T10:00:00Z', outcome: 'failed' },
+  ]);
+  assert.equal((await read('/api/runs/c3/compare?base=c1')).comparison.base.id, 'c1');
+  assert.deepEqual(await read('/api/runs/c1/compare'), { comparison: null, bases: [] });
+
+  const report = await get('/api/runs/c3/report.html', { Cookie: cookie });
+  assert.match(report.body, /<h2>Compared with the run before/);
+  assert.match(report.body, /<h2>Measured/);
+  assert.match(report.body, /Fields have labels/);
+});
+
+test('a base outside runs/, of another checklist or unknown is a plain 404', async () => {
+  // A real run, one folder up from runs/, that a climbing base would find.
+  const outside = join(dir, '.aictors', 'outside');
+  await mkdir(outside, { recursive: true });
+  const c2 = await readFile(join(dir, '.aictors', 'runs', 'c2', 'run.json'), 'utf8');
+  await writeFile(join(outside, 'run.json'), c2);
+  for (const base of [
+    '../outside',
+    '..%2foutside',
+    '%2e%2e%2foutside',
+    'c2/../../outside',
+    encodeURIComponent(outside),
+    '..',
+    '.',
+    '',
+    'c2%00',
+    'nope',
+    'other',
+    'c3',
+  ]) {
+    const res = await get(`/api/runs/c3/compare?base=${base}`, { Cookie: cookie });
+    assert.equal(res.status, 404, base);
+    assert.equal(res.body, 'No such run of this checklist to compare with', base);
+  }
+});
+
+test('a run is measured from its own folder, whatever id its run.json claims', async () => {
+  await writeRun('liar', 4, {
+    run: { id: '../../outside', checklist: 'lies' },
+    activity: click + click,
+  });
+  const { metrics } = await read('/api/runs/liar/metrics');
+  assert.equal(metrics.find((m: { key: string }) => m.key === 'steps').value, 2);
 });

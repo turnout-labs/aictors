@@ -5,7 +5,9 @@
 // as it happens: `run.json` is rewritten atomically after every verdict, and
 // `activity.jsonl` gains a line per tool call. A browser step's line also says
 // where the page landed, how long the page kept it waiting, and, for a step
-// that moves the page, names a small picture of it under `steps/`. A run whose
+// that moves the page, names a small picture of it under `steps/`. Just
+// before the actor first acts on a page of the product, a checklist run adds its
+// measurements to `audits.json` (audit.ts). A run whose
 // process dies stays `running` on disk with no live marker (files.ts
 // `isLive`), and the next start_run marks it interrupted, so it can be resumed.
 
@@ -59,6 +61,8 @@ import {
   questionnaireText,
   scoreInterview,
 } from './interview.ts';
+import { compareWith, measuredRun, readAudits } from './measured.ts';
+import { type Audits, formatMetric, type PageAudit, PageAuditSchema } from './metrics.ts';
 import { BROWSER_URL_ENV, remoteBrowser } from './remote-browser.ts';
 import { findStudio, studioLink } from './studio-link.ts';
 import { startUi, type UiExtension, type UiServer } from './ui-server.ts';
@@ -110,6 +114,15 @@ const NO_PICTURE_TOOLS = new Set([
 ]);
 /** How long a step waits for the page's title or its picture before leaving it out. */
 const STEP_RECORD_TIMEOUT_MS = 2_000;
+/** Tools that only read the page. Any other acts on it, or leaves it. */
+const READ_TOOLS = new Set(['read_page', 'find', 'get_page_text', 'screenshot']);
+/** How long the run waits for a page to be measured before going on without it. */
+const AUDIT_TIMEOUT_MS = 8_000;
+const AUDIT_MARGIN_MS = 250;
+/** How soon Stop is noticed while a page is being measured. */
+const STOP_POLL_MS = 200;
+/** Pages measured in one run; those after it are not. */
+const MAX_AUDITED_PAGES = 50;
 
 /** What a browser step adds to its activity line. */
 type StepRecord = {
@@ -133,6 +146,8 @@ type Active = {
   /** The same tools with the pay, sign-up and secrets guards on, for other hosts. */
   guarded: DirectBrowserTools | null;
   trustedHosts: string[];
+  /** The product under test, by exact origin (`isProductPage` is a little wider). */
+  trustedOrigins: Set<string>;
   /** A fresh profile to delete when the run ends; null for a kept one. */
   tempProfile: string | null;
   everyScreenshot: boolean;
@@ -140,7 +155,17 @@ type Active = {
   /** Step pictures saved so far, so a resumed run numbers on from the last. */
   shots: number;
 } & (
-  | { kind: 'checklist'; run: Run; checklist: Checklist }
+  | {
+      kind: 'checklist';
+      run: Run;
+      checklist: Checklist;
+      /** The pages measured so far, as in audits.json. */
+      audits: PageAudit[];
+      /** The page addresses whose moment has passed in this browser, measured or not. */
+      auditTried: Set<string>;
+      /** The measuring going on now, if any: calls can overlap, and must not act on the page during it. */
+      auditing: Promise<void> | null;
+    }
   | { kind: 'interview'; run: InterviewRun; interview: Interview }
 );
 type ChecklistActive = Extract<Active, { kind: 'checklist' }>;
@@ -176,6 +201,8 @@ export class LocalSession {
   readonly root: string;
   /** Replaces the browser a run gets by default (`openBrowser`), in tests. */
   private readonly launch: Launch | undefined;
+  /** Shorter in tests. */
+  private readonly auditTimeoutMs: number;
   private active: Active | null = null;
   private ui: UiServer | null = null;
   /** The run this session last finished, so a second finish_run is answered, not refused. */
@@ -193,12 +220,14 @@ export class LocalSession {
   constructor(options: {
     project: string;
     launch?: Launch;
+    auditTimeoutMs?: number;
     runner?: Partial<Run['runner']>;
     ui?: UiServer;
     extension?: UiExtension;
   }) {
     this.root = sdDir(options.project);
     this.launch = options.launch;
+    this.auditTimeoutMs = options.auditTimeoutMs ?? AUDIT_TIMEOUT_MS;
     this.runnerFields = options.runner ?? {};
     this.ui = options.ui ?? null;
     this.sharedUi = Boolean(options.ui);
@@ -306,6 +335,7 @@ export class LocalSession {
         ...entry.run,
         runner: this.client ? { ...entry.run.runner, client: this.client } : entry.run.runner,
         revision: RUN_REVISION,
+        resumed: true,
         results: entry.run.results.filter((r) => r.evidence !== NOT_JUDGED),
         status: 'running',
         pid: process.pid,
@@ -342,7 +372,7 @@ export class LocalSession {
     }
 
     // The browser first: a run folder is only made for a run that can start.
-    const browser = await this.openBrowser({
+    const { where, ...browser } = await this.openBrowser({
       config,
       actor,
       actorSlug: checklist.actor,
@@ -350,12 +380,18 @@ export class LocalSession {
       browserConfig: checklist.browser_config,
     });
     if (!input.resume) [run.id, dir] = await this.newRunDir('runs', input.checklist);
+    run.runner = { ...run.runner, browser: where };
+    // A resumed run keeps what it measured until it gets to that page again.
+    const audits = (input.resume && (await readAudits(this.root, run.id))) || [];
     this.active = {
       ...browser,
       kind: 'checklist',
       dir,
       run,
       checklist,
+      audits,
+      auditTried: new Set(),
+      auditing: null,
       actor,
       stopped: false,
       shots: input.resume ? await lastShot(join(dir, 'steps')) : 0,
@@ -407,8 +443,14 @@ export class LocalSession {
   }): Promise<
     Pick<
       Active,
-      'driver' | 'trusted' | 'guarded' | 'trustedHosts' | 'tempProfile' | 'everyScreenshot'
-    >
+      | 'driver'
+      | 'trusted'
+      | 'guarded'
+      | 'trustedHosts'
+      | 'trustedOrigins'
+      | 'tempProfile'
+      | 'everyScreenshot'
+    > & { where: 'local' | 'remote' }
   > {
     const { config, actor, browserConfig } = input;
     const remote = this.launch ? null : remoteBrowser();
@@ -468,6 +510,7 @@ export class LocalSession {
     const gitignore = join(this.root, '.gitignore');
     if (!(await stat(gitignore).catch(() => null))) await writeFileAtomic(gitignore, '.live/\n');
     return {
+      where: remote ? 'remote' : 'local',
       driver,
       trusted: new DirectBrowserTools(driver, toolOptions),
       guarded:
@@ -475,6 +518,7 @@ export class LocalSession {
           ? new DirectBrowserTools(driver, { ...toolOptions, safety: INDEX_SESSION_SAFETY })
           : null,
       trustedHosts: [...new Set(trusted.map((u) => u.hostname))],
+      trustedOrigins,
       tempProfile,
       everyScreenshot: config.model_screenshots === 'every_action',
     };
@@ -505,6 +549,13 @@ export class LocalSession {
   async browserTool(name: string, input: Record<string, unknown>): Promise<ToolOutput> {
     const active = this.requireActive();
     if (await this.stopRequested(active)) return { text: STOPPED, isError: true };
+    // Before the step is timed, so measuring is no part of it.
+    if (!READ_TOOLS.has(name)) {
+      await this.auditPage(active);
+      // Another call may have finished the run during the wait, or Stop ended it.
+      if (this.active !== active) return { text: this.alreadyFinished(), isError: true };
+      if (await this.stopRequested(active)) return { text: STOPPED, isError: true };
+    }
     const page = await active.driver.context.activePage();
     const host = page ? (URL.parse(await page.url())?.hostname ?? '') : '';
     const tools =
@@ -548,12 +599,14 @@ export class LocalSession {
         `No check "${input.check}" in this run. The keys are: ${checklist.checks.map((c) => c.key).join(', ')}.`
       );
     }
-    const earlier = run.results.find((r) => r.check === check.key);
-    if (earlier) {
+    const refuseSecond = () => {
+      const earlier = run.results.find((r) => r.check === check.key);
+      if (!earlier) return;
       throw new Error(
         `[${check.key}] already has a verdict (${earlier.status}). Each check gets one.`
       );
-    }
+    };
+    refuseSecond();
     if (
       check.type === 'informational' &&
       (input.status === 'passed' || input.status === 'failed')
@@ -568,8 +621,16 @@ export class LocalSession {
       );
     }
 
-    const page = await active.driver.context.activePage();
     const query = cleanLocator(input.locator);
+    // Finding the evidence scrolls the page, which can load more of it.
+    if (query.text || query.selector) {
+      await this.auditPage(active);
+      // Another call may have finished the run, or judged this, during the wait.
+      if (this.active !== active) return this.alreadyFinished();
+      if (await this.stopRequested(active)) throw new Error(STOPPED);
+      refuseSecond();
+    }
+    const page = await active.driver.context.activePage();
     const found = page ? await focusEvidence(page, query) : null;
     if (input.status === 'passed' && !found) {
       throw new Error(
@@ -631,8 +692,11 @@ export class LocalSession {
   async finishRun(input: { summary: string }): Promise<string> {
     if (!this.active && this.finished) return this.alreadyFinished();
     const active = this.requireChecklist();
-    const stopped = await this.stopRequested(active);
     const { run, checklist } = active;
+    await this.stopRequested(active);
+    await this.auditPage(active);
+    const stopped = await this.stopRequested(active);
+    if (this.active !== active) return this.alreadyFinished();
     for (const s of this.conditionSkips(new Map(run.results.map((r) => [r.check, r.status])))) {
       run.results.push({ check: s.checkId, status: 'skipped', evidence: s.reason, at: now() });
     }
@@ -671,8 +735,10 @@ export class LocalSession {
     const t = tallyRun(run);
     const tally = score.weighted ? ` ${t.passed}/${t.total} checks passed.` : '';
     this.finished = { id: run.id, report: viewer };
+    const measured = await this.measuredLines(run);
     return [
       `Run ${run.id} ${run.status}: ${score.outcome}. ${counts}.${tally} ${score.weighted ? '' : `${unweightedNote(checklist, true)} `}Self-judged: the actor recorded its own verdicts.`,
+      measured,
       failed.length ? `Failed:\n${failed.map(line).join('\n')}` : '',
       blocked.length ? `Not judged:\n${blocked.map(line).join('\n')}` : '',
       `Report: ${viewer}`,
@@ -790,7 +856,7 @@ export class LocalSession {
       };
     }
 
-    const browser = await this.openBrowser({
+    const { where, ...browser } = await this.openBrowser({
       config,
       actor,
       actorSlug: interview.actor,
@@ -798,6 +864,7 @@ export class LocalSession {
       browserConfig: interview.browser_config,
     });
     if (!input.resume) [run.id, dir] = await this.newRunDir('interview-runs', input.interview);
+    run.runner = { ...run.runner, browser: where };
     this.active = {
       ...browser,
       kind: 'interview',
@@ -991,7 +1058,8 @@ export class LocalSession {
   }
 
   private alreadyFinished(): string {
-    const { id, report } = this.finished!;
+    if (!this.finished) throw new Error('No run is going: call start_run first.');
+    const { id, report } = this.finished;
     return `${id} has already finished: its report is at ${report}. Start another with start_run or start_interview.`;
   }
 
@@ -1051,6 +1119,7 @@ export class LocalSession {
   private async stopRequested(active: Active): Promise<boolean> {
     if (active.stopped) return true;
     const flag = await readFile(join(this.root, '.live', 'stop'), 'utf8').catch(() => '');
+    if (active.stopped) return true; // Noticed by another call meanwhile.
     if (flag.trim() !== active.run.id) return false;
     active.stopped = true;
     active.run.status = 'stopped';
@@ -1150,6 +1219,104 @@ export class LocalSession {
     return step;
   }
 
+  /**
+   * Measures the page the actor is on, once a run, at one moment: just before
+   * the actor first acts on it (a click, a key, a scroll, going elsewhere),
+   * first cites evidence on it, or finishes there. Not on arrival, when a page
+   * that fetches its content is still empty and a slow one would look the best;
+   * and not later, when what is on it (a dialog, a menu, an error on a typed
+   * value) depends on what this actor did and two runs do not compare. It is
+   * also when the browser settles the largest paint: at the first input. So a
+   * page that moves on by itself is not measured, and nor is what an app shows
+   * after a click without changing its address.
+   * Only the product under test: another company's page is not ours to report on.
+   * Best effort: whatever goes wrong, the step stands as it was.
+   */
+  private async auditPage(active: Active): Promise<void> {
+    if (active.kind !== 'checklist' || !active.driver.audit) return;
+    while (active.auditing) await active.auditing;
+    active.auditing = this.measurePage(active).finally(() => (active.auditing = null));
+    await active.auditing;
+  }
+
+  private async measurePage(active: ChecklistActive): Promise<void> {
+    const deadline = performance.now() + this.auditTimeoutMs;
+    const left = () => deadline - performance.now();
+    // Stop ends the wait. (Finishing a stopped run still measures its last page.)
+    const stop = new AbortController();
+    const watch = active.stopped
+      ? undefined
+      : setInterval(() => {
+          this.stopRequested(active).then(
+            (stopped) => stopped && stop.abort(),
+            () => {}
+          );
+        }, STOP_POLL_MS);
+    let tried: string | null = null;
+    try {
+      // Twice at most: a page that moves on by itself during the wait is dropped,
+      // and the actor is about to act on the one it moved to.
+      for (let round = 0; round < 2 && left() > 0 && !stop.signal.aborted; round++) {
+        const page = await active.driver.context.activePage();
+        if (!page) return;
+        const address = await withTimeout(Promise.resolve(page.url()));
+        if (!isProductPage(address, active.trustedOrigins)) return;
+        const url = withoutQuery(address);
+        if (active.auditTried.has(url) || active.auditTried.size >= MAX_AUDITED_PAGES) return;
+        tried = url;
+        const audit = await withTimeout(
+          // A little less than the time there is, so that its answer is in time.
+          active.driver.audit!({ timeoutMs: left() - AUDIT_MARGIN_MS, signal: stop.signal }),
+          left(),
+          stop.signal
+        ).catch(() => null);
+        if (this.active !== active) return;
+        if (audit?.url === url) return await this.saveAudit(active, audit);
+      }
+    } catch {
+      // Left out.
+    } finally {
+      clearInterval(watch);
+      // Its moment has passed, unless Stop kept the actor from acting.
+      if (tried && !stop.signal.aborted) active.auditTried.add(tried);
+    }
+  }
+
+  /** A resumed run measures in a new browser, maybe a changed product, so its entry replaces the old one. */
+  private async saveAudit(active: ChecklistActive, audit: PageAudit): Promise<void> {
+    // Parsed, so nothing but the fields it names is ever written.
+    const entry = PageAuditSchema.parse(audit);
+    const at = active.audits.findIndex((a) => a.url === entry.url);
+    if (at >= 0) active.audits[at] = entry;
+    else if (active.audits.length < MAX_AUDITED_PAGES) active.audits.push(entry);
+    else return;
+    const file: Audits = { format: 'aictors.audits/1', pages: active.audits };
+    await writeJsonAtomic(join(active.dir, 'audits.json'), file);
+  }
+
+  /**
+   * What the run measured, and how it compares with the one before, for
+   * finish_run's reply. The main session reads it, so it is numbers, labels of
+   * ours and check keys. Measuring never breaks finishing: a line that cannot
+   * be worked out, or not in time, is left out.
+   */
+  private async measuredLines(run: Run): Promise<string> {
+    const lines = await Promise.all([
+      withTimeout(measuredRun(this.root, run))
+        .then(({ metrics }) => {
+          const known = metrics.filter((m) => m.value !== null);
+          return known.length
+            ? `Measured: ${known.map((m) => `${m.label} ${formatMetric(m, m.value)}`).join(', ')}.`
+            : '';
+        })
+        .catch(() => ''),
+      withTimeout(compareWith(this.root, run))
+        .then((c) => (c ? `Compared with the run before: ${c.headline}` : ''))
+        .catch(() => ''),
+    ]);
+    return lines.filter(Boolean).join('\n');
+  }
+
   /** The viewer's live frame, best effort. ponytail: one per project, so two sessions running at once share it. */
   private async saveFrame(png: Uint8Array): Promise<void> {
     await writeFileAtomic(join(this.root, '.live', 'latest.png'), png).catch(() => {});
@@ -1167,6 +1334,27 @@ export function withoutQuery(url: string): string {
     : url;
 }
 
+/**
+ * Whether an address is the product under test, for measuring it: one of its
+ * origins, or, for a public site, the same one with or without `www.` or moved
+ * up to https, since that is where many checklist addresses redirect to.
+ */
+export function isProductPage(address: string, origins: ReadonlySet<string>): boolean {
+  const url = URL.parse(address);
+  if (!url) return false;
+  if (origins.has(url.origin)) return true;
+  if (url.port || !/^https?:$/.test(url.protocol) || isPrivateHost(url.hostname)) return false;
+  const bare = (host: string) => host.replace(/^www\./, '');
+  return [...origins].some((origin) => {
+    const own = new URL(origin);
+    return (
+      !own.port &&
+      bare(own.hostname) === bare(url.hostname) &&
+      (own.protocol === url.protocol || url.protocol === 'https:')
+    );
+  });
+}
+
 /** A definition as a run keeps it: the ids of a cloud push are not part of what ran. */
 function withoutCloud<T extends { cloud?: unknown }>(definition: T): Omit<T, 'cloud'> {
   const { cloud: _cloud, ...rest } = definition;
@@ -1179,12 +1367,17 @@ async function lastShot(dir: string): Promise<number> {
   return Math.max(0, ...files.map((f) => Number(/^(\d+)\.jpg$/.exec(f)?.[1] ?? 0)));
 }
 
-function withTimeout<T>(work: Promise<T>): Promise<T> {
+function withTimeout<T>(
+  work: Promise<T>,
+  ms = STEP_RECORD_TIMEOUT_MS,
+  signal?: AbortSignal
+): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
   return Promise.race([
     work,
     new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error('timed out')), STEP_RECORD_TIMEOUT_MS);
+      timer = setTimeout(() => reject(new Error('timed out')), ms);
+      signal?.addEventListener('abort', () => reject(new Error('stopped')), { once: true });
     }),
   ]).finally(() => clearTimeout(timer));
 }
