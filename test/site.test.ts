@@ -15,3 +15,18 @@ test('the site lists every persona Studio offers', () => {
     assert.ok(llms.includes(`- ${name}:`), `site/llms.txt lists ${name}`);
   }
 });
+
+test('the site runs one script of its own and nothing inline', () => {
+  const site = readFileSync('site/index.html', 'utf8');
+  const scripts = [...site.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1].trim());
+  assert.deepEqual(scripts.sort(), ['src="/site.js" defer', 'type="application/ld+json"']);
+  assert.doesNotMatch(site, /\son[a-z]+="/, 'no inline event handlers');
+  assert.match(readFileSync('site/_headers', 'utf8'), /script-src 'self';/);
+});
+
+test('every tab on the site names a panel that exists', () => {
+  const site = readFileSync('site/index.html', 'utf8');
+  const controls = [...site.matchAll(/aria-controls="([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(controls.length > 10);
+  for (const id of controls) assert.ok(site.includes(`id="${id}"`), `a panel with id ${id}`);
+});
