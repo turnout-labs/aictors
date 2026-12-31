@@ -35,9 +35,7 @@ export function remoteBrowser(
   }
   const url = URL.parse(text);
   if (!url || !/^(wss?|https?):$/.test(url.protocol)) {
-    throw new Error(
-      `${BROWSER_URL_ENV} is not a browser address: it needs to start with wss://.`
-    );
+    throw new Error(`${BROWSER_URL_ENV} is not a browser address: it needs to start with wss://.`);
   }
   const loopback = LOOPBACK.test(url.hostname);
   // Not https:// either: Playwright would ask it for the DevTools address, and send
