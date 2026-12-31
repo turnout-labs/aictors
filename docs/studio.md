@@ -1,6 +1,6 @@
 # Aictors Studio
 
-Studio is the local app: `npx aictors studio` opens it in your browser for one project. This page covers the guided setup, the model connection and how a Studio run works. Back to the [README](../README.md).
+Aictors Studio is one local app for the whole loop: say what must be true, watch an AI persona try it and read the proof. `npx aictors studio` opens it in your browser for one project. This page covers the guided setup, the model connection and how a Studio run works. Back to the [README](../README.md).
 
 ```sh
 npx aictors                           # in a terminal: the same as `studio` in this folder

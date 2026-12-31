@@ -737,7 +737,8 @@
         clip-path: inset(50%);
         white-space: nowrap;
       }
-      section[id] {
+      section[id],
+      span[id] {
         scroll-margin-top: 72px;
       }
       @media (prefers-reduced-motion: no-preference) {
@@ -2002,6 +2003,7 @@
         </section>
 
         <section id="demo" aria-labelledby="demo-h">
+          <span id="real"></span><span id="personas"></span>
           <header class="head" data-reveal>
             <p class="eyebrow">Real results</p>
             <h2 id="demo-h">Tried on sites you know</h2>

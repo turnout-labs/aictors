@@ -60,7 +60,7 @@ Studio's New actor form and `/aictors:setup` offer six common personas. Each fil
 
 ## Example runs
 
-[Eight real runs on well-known sites](https://aictors.app/#real), made on 31 December 2026 on public pages, without signing up. Five of the eight found something to fix: six failed checks out of 34. Sites change, so a run today may differ. Aictors is not affiliated with these companies.
+[Eight real runs on well-known sites](https://aictors.app/#demo), made on 31 December 2026 on public pages, without signing up. Five of the eight found something to fix: six failed checks out of 34. Sites change, so a run today may differ. Aictors is not affiliated with these companies.
 
 - Slack pricing, cautious beginner: 2 failed (unexplained terms in the plan differences; no word on cancelling or refunds)
 - Shopify pricing, comparison shopper: 1 failed (nothing on refunds)

@@ -1,6 +1,6 @@
 # Cloud runs
 
-`aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of in Chrome on your computer. The results come back to `.aictors/runs/`, where Studio and the viewer show them like any other run. Back to the [README](../README.md).
+Cloud runs are the hands-off way to run the checklists you already have, with no Chrome to install and no model to connect. `aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of in Chrome on your computer. The results come back to `.aictors/runs/`, where Studio and the viewer show them like any other run. Back to the [README](../README.md).
 
 Cloud runs need Aictors 0.5 or later. They are for Backsaw projects with hosted checklists turned on. That is not everyone yet: if your project does not have them, the command says so and nothing runs.
 
