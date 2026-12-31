@@ -1,0 +1,24 @@
+{
+  "name": "Vercel: what if we go over?",
+  "actor": "busy-manager",
+  "url": "https://vercel.com/pricing",
+  "instructions": "Your team is about to move a busy site here and finance wants a number. Find the price of the paid team plan, what it includes, what going over costs, and whether you can cap the bill. You have two minutes.",
+  "checks": [
+    {
+      "key": "plan-price",
+      "description": "The price of the paid team plan is shown as a number on the first screen"
+    },
+    {
+      "key": "included-usage",
+      "description": "What the plan includes is stated with numbers"
+    },
+    {
+      "key": "overage-price",
+      "description": "The price of usage beyond what is included is stated with numbers, within two clicks"
+    },
+    {
+      "key": "spend-cap",
+      "description": "The pricing page says whether you can set a spending limit"
+    }
+  ]
+}

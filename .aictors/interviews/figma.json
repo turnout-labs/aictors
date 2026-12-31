@@ -1,0 +1,21 @@
+{
+  "name": "Figma: usability",
+  "actor": "comparison-shopper",
+  "url": "https://www.figma.com/pricing/",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "You run a five-person product team: three designers and two developers. Work out what you would pay each month and what the free plan allows."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}

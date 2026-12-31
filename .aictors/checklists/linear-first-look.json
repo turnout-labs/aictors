@@ -1,0 +1,24 @@
+{
+  "name": "Linear: first look",
+  "actor": "first-time-visitor",
+  "url": "https://linear.app/",
+  "instructions": "Arrive on the first page as someone who has never heard of the product. Work out what it is and who it is for, find the main next step without signing up, and find out what it costs.",
+  "checks": [
+    {
+      "key": "says-what-it-is",
+      "description": "The first screen says plainly what the product is and who it is for"
+    },
+    {
+      "key": "clear-next-step",
+      "description": "There is one clear next step, such as a sign-up button, without scrolling"
+    },
+    {
+      "key": "price-findable",
+      "description": "A visitor can find what it costs within two clicks of the first page"
+    },
+    {
+      "key": "free-option-clear",
+      "description": "It says whether you can use it free and what the limit is"
+    }
+  ]
+}

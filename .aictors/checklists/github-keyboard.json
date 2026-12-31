@@ -1,0 +1,24 @@
+{
+  "name": "GitHub: home page by keyboard",
+  "actor": "keyboard-only-user",
+  "url": "https://github.com/",
+  "instructions": "Using only the keyboard, get past the header to the main content, open a menu in the main navigation, and reach the sign-up button. Do not sign up.",
+  "checks": [
+    {
+      "key": "skip-link",
+      "description": "The first Tab press reaches a link that skips to the main content"
+    },
+    {
+      "key": "menu-opens",
+      "description": "A main navigation menu opens with Enter or Space and its links can be reached with Tab or the arrow keys"
+    },
+    {
+      "key": "menu-closes",
+      "description": "Escape closes the open menu"
+    },
+    {
+      "key": "sign-up-reachable",
+      "description": "The sign-up button can be reached and focused with the keyboard"
+    }
+  ]
+}

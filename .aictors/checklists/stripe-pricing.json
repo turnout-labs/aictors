@@ -1,0 +1,24 @@
+{
+  "name": "Stripe: what will it cost me?",
+  "actor": "comparison-shopper",
+  "url": "https://stripe.com/pricing",
+  "instructions": "You sell online and are comparing payment providers. On the pricing page, work out what a standard card payment costs, what else could be added on top, and what you are committing to. Do not sign up.",
+  "checks": [
+    {
+      "key": "headline-price",
+      "description": "The cost of a standard card payment is shown as a number without scrolling"
+    },
+    {
+      "key": "extra-fees",
+      "description": "Fees that can be added on top, such as international cards or currency conversion, are stated with numbers"
+    },
+    {
+      "key": "no-commitment",
+      "description": "It says whether there are setup fees, monthly fees or a contract"
+    },
+    {
+      "key": "custom-pricing",
+      "description": "It says who qualifies for custom pricing and how to ask for it"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Shopify: usability",
+  "actor": "comparison-shopper",
+  "url": "https://www.shopify.com/pricing",
+  "research_brief": "How usable is this page for this persona doing this task?",
+  "usability_scale": "umux",
+  "sections": [
+    {
+      "title": "The task",
+      "items": [
+        {
+          "type": "task",
+          "prompt": "You want to open a small online shop. Work out everything you would pay on the cheapest full plan, and what happens if you cancel."
+        },
+        {
+          "prompt": "How did that go? What, if anything, got in your way?"
+        }
+      ]
+    }
+  ]
+}
