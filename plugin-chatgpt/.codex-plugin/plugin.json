@@ -1,6 +1,6 @@
 {
   "name": "aictors",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "User testing with AI personas, in Codex and the ChatGPT desktop app. An actor works through your product in Chrome on your computer, played by ChatGPT itself, and brings back evidence for every check. Free, no Aictors account.",
   "author": {
     "name": "Turnout Labs",

@@ -1,5 +1,11 @@
 # aictors
 
+## 0.4.0
+
+### Minor Changes
+
+- [#29](https://github.com/turnout-labs/aictors/pull/29) [`3854cad`](https://github.com/turnout-labs/aictors/commit/3854cadb8cd98c8975a13fabdd01b39f2c3c53a0) Thanks [@mrprkr](https://github.com/mrprkr)! - Aictors has a plugin for Codex and the ChatGPT desktop app: `codex plugin marketplace add turnout-labs/aictors`, then `codex plugin add aictors@aictors`. In the Claude Code plugin, `/aictors:setup` starts from the common personas Studio offers, and the README covers hosted browsers.
+
 ## 0.3.0
 
 ### Minor Changes
