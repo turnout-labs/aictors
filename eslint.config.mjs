@@ -16,5 +16,6 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
     },
-  }
+  },
+  { files: ['site/**/*.js'], languageOptions: { globals: { ...globals.browser } } }
 );
