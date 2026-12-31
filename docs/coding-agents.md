@@ -35,8 +35,6 @@ AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 
 ## Studio and your agent together
 
-> Coming in the next release (the changesets are on `main`).
-
 Studio and your coding agent work on the same project, so you can write checklists in Studio and have your agent run them.
 
 - **See who is connected.** In Studio, Settings lists each agent under Agents as Connected (with its version) or Not connected, with the setup to copy. Your agent connects to Studio; Studio never starts it, never reads its sign-in and never uses its plan.
