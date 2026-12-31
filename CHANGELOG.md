@@ -1,5 +1,11 @@
 # aictors
 
+## 0.7.0
+
+### Minor Changes
+
+- [#53](https://github.com/turnout-labs/aictors/pull/53) [`363b7cc`](https://github.com/turnout-labs/aictors/commit/363b7cce9bd18dc3b9f845c314c3d2466b0b837a) Thanks [@mrprkr](https://github.com/mrprkr)! - Run an interview on your own model connection: `aictors interview <interview>`, with `--resume` and `--max-steps` as for a checklist. Until now an interview needed a coding agent. The session is written to `.aictors/interview-runs/` like any other.
+
 ## 0.6.0
 
 ### Minor Changes
