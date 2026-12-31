@@ -768,10 +768,18 @@ export class LocalSession {
     const line = (r: Result) => `- [${r.check}] ${r.evidence}`;
     const failed = run.results.filter((r) => r.status === 'failed');
     const blocked = run.results.filter((r) => r.status === 'error');
-    const counts = describeRunScore(score, {
-      passedCount: run.results.filter((r) => r.status === 'passed').length,
-      totalCount: checklist.checks.length,
-    });
+    // For an inconclusive run the vendored sentence says that nothing could be
+    // evaluated, which is wrong of a partial one: it has a count or a score to give.
+    const described = describeRunScore(
+      score.partial ? { ...score, outcome: 'passed' as const } : score,
+      {
+        passedCount: run.results.filter((r) => r.status === 'passed').length,
+        totalCount: checklist.checks.length,
+      }
+    );
+    const counts = score.partial
+      ? `${described}, ${score.inconclusiveCount} not judged`
+      : described;
     // The tally is in every reply, weighted or not, so the actor can relay it.
     const t = tallyRun(run);
     const tally = score.weighted ? ` ${t.passed}/${t.total} checks passed.` : '';
@@ -1569,7 +1577,14 @@ export function unweightedNote(checklist: Checklist, atFinish = false): string |
   return `No score: this checklist has no weighted checks, so it passes only when every pass/fail check passes.${threshold}`;
 }
 
-/** A finished run's verdict, by the same code that scores a cloud run. */
+/**
+ * A finished run's verdict: scored by the vendored code, with one rule of our
+ * own on top. That code leaves a check nobody judged out of the score, so a run
+ * blocked after its first pass would read as passed (and a points score held
+ * down by blocked checks as failed). Here, a run in which no scored check failed
+ * is inconclusive until every one that applied was judged. A failure that
+ * decided the run still does. `partial` marks a verdict this rule changed.
+ */
 export function scoreLocalRun(checklist: Checklist, results: Result[]) {
   const scoring = newChecklistScoring({
     scoreType: checklist.score_type,
@@ -1578,7 +1593,7 @@ export function scoreLocalRun(checklist: Checklist, results: Result[]) {
     scoreBands: checklist.score_bands,
     checks: checklist.checks.map((c) => ({ checkType: c.type, weight: c.weight })),
   });
-  return scoreChecklistRun({
+  const score = scoreChecklistRun({
     checks: checklist.checks.map((c) => ({
       id: c.key,
       checkType: c.type,
@@ -1591,4 +1606,12 @@ export function scoreLocalRun(checklist: Checklist, results: Result[]) {
     scoreType: scoring.score_type,
     scoreUnit: scoring.score_unit,
   });
+  const scored = new Set(
+    checklist.checks.filter((c) => c.type !== 'informational').map((c) => c.key)
+  );
+  const anyFailed = results.some((r) => r.status === 'failed' && scored.has(r.check));
+  const partial =
+    score.inconclusiveCount > 0 &&
+    (score.outcome === 'passed' || (score.outcome === 'failed' && !anyFailed));
+  return { ...score, outcome: partial ? ('inconclusive' as const) : score.outcome, partial };
 }

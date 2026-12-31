@@ -2415,7 +2415,9 @@
               ? 'No score: with no weighted checks, it passes only when every pass/fail check passes'
               : score.pass_threshold == null
                 ? 'No pass threshold set'
-                : 'Passes at ' + inUnit(score.pass_threshold, score.unit)
+                : 'Passes at ' + inUnit(score.pass_threshold, score.unit),
+            state.outcome === 'inconclusive' &&
+              '. Inconclusive because not every scored check was judged'
           ),
           h(
             'div',

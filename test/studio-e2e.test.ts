@@ -301,6 +301,78 @@ test('studio: onboarding, editing, a run on a scripted model, and the run in the
   }
 });
 
+test('aictors run: a blocked run exits with 1, and Studio shows it as inconclusive', async (t) => {
+  if (chromeMissing) return t.skip('No Chrome on this machine');
+  const verdict = (check: string, blocked: boolean) => ({
+    name: 'evaluate_check',
+    arguments: blocked
+      ? { check, status: 'blocked', evidence: 'A bot check replaced the page.' }
+      : { check, status: 'passed', evidence: 'It is there.', locator: { text: 'Mug Shop' } },
+  });
+  await writeFile(
+    join(dir, '.aictors', 'checklists', 'blocked.json'),
+    JSON.stringify({
+      name: 'Pricing',
+      actor: 'shopper',
+      url: `${base}/`,
+      instructions: 'Find the prices.',
+      checks: [
+        { key: 'home', description: 'The home page opens' },
+        { key: 'pricing', description: 'The pricing page opens' },
+      ],
+    })
+  );
+  const runCli = async (blocked: boolean) => {
+    const scripted = await fakeModel([
+      { calls: [verdict('home', false), verdict('pricing', blocked)] },
+      { calls: [{ name: 'finish_run', arguments: { summary: 'Looked for prices.' } }] },
+    ]);
+    const cliHome = await mkdtemp(join(tmpdir(), 'aictors-home-'));
+    try {
+      await writeFile(
+        join(cliHome, 'credentials.json'),
+        JSON.stringify({
+          connection: { provider: 'openai', model: 'scripted', base_url: scripted.url },
+        }),
+        { mode: 0o600 }
+      );
+      const child = spawn(process.execPath, [join(PKG, 'dist', 'cli.js'), 'run', 'blocked'], {
+        cwd: dir,
+        env: { ...process.env, AICTORS_HOME: cliHome, ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '' },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      let out = '';
+      child.stdout.on('data', (chunk) => (out += chunk));
+      child.stderr.on('data', (chunk) => (out += chunk));
+      const code = await new Promise((ok) => child.on('close', ok));
+      return { code, out };
+    } finally {
+      await scripted.close();
+      await rm(cliHome, { recursive: true, force: true });
+    }
+  };
+
+  const passed = await runCli(false);
+  assert.equal(passed.code, 0, passed.out);
+  const blocked = await runCli(true);
+  assert.equal(blocked.code, 1, blocked.out);
+  assert.match(blocked.out, /completed: inconclusive\. 1\/2 checks passed, 1 not judged/);
+
+  const id = blocked.out.match(/Run (\S+) started/)![1]!;
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(
+      `${origin}/runs/${encodeURIComponent(id)}?t=${new URL(link).searchParams.get('t')}`
+    );
+    const summary = page.getByRole('region', { name: 'Score' });
+    await summary.getByText('Inconclusive', { exact: true }).waitFor();
+    assert.ok(await summary.getByText(/not every scored check was judged/).isVisible());
+  } finally {
+    await browser.close();
+  }
+});
+
 test('studio: a new actor starts from a common persona', async (t) => {
   if (chromeMissing) return t.skip('No Chrome on this machine');
   const browser = await chromium.launch({ channel: 'chrome', headless: true });

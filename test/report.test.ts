@@ -126,6 +126,20 @@ test('the report uses Studio totals and omits a score for unweighted checks', as
   assert.doesNotMatch(html, /<dt>Score/);
 });
 
+test('buildReport: an inconclusive run is stamped so, with what was not judged', async () => {
+  const html = await buildReport({
+    run: {
+      ...run,
+      results: [run.results[0]!, { check: 'pay', status: 'error', evidence: 'A bot check.' }],
+      score: { score: null, outcome: 'inconclusive' },
+    },
+    activity: [],
+    readImage: async () => null,
+  });
+  assert.match(html, /<span class="stamp lead inconclusive">inconclusive<\/span>/);
+  assert.match(html, /<dt>Not judged<\/dt><dd>1<\/dd>/);
+});
+
 const lower = { unit: 'count', better: 'lower' } as const;
 const metrics: Metric[] = [
   { ...lower, key: 'steps', label: 'Steps', hint: 'Clicks and keys.', value: 3 },

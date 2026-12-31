@@ -410,6 +410,62 @@ const PASS_FAIL = {
   pass_threshold: 50,
 };
 
+test('a run blocked part way is inconclusive in the reply and run.json', async () => {
+  const dir = await project(PASS_FAIL);
+  const session = new LocalSession({
+    project: dir,
+    launch: async () => fakeBrowser(['Search mugs']).driver,
+  });
+  const pass = {
+    check: 'search-box',
+    status: 'passed' as const,
+    evidence: 'In the header.',
+    locator: { text: 'Search mugs' },
+  };
+  const blocked = runId(await session.startRun({ checklist: 'checkout' }));
+  await session.evaluateCheck(pass);
+  await session.evaluateCheck({
+    check: 'guest-checkout',
+    status: 'blocked',
+    evidence: 'A bot check replaced the page.',
+  });
+  const finished = await session.finishRun({ summary: 'Stopped by a bot check.' });
+  assert.match(finished, /completed: inconclusive\. 1\/2 checks passed, 1 not judged\. /);
+  assert.match(finished, /Not judged:\n- \[guest-checkout\] A bot check replaced the page\./);
+  const saved = await runJson(dir, blocked);
+  assert.equal(saved.score?.outcome, 'inconclusive');
+  assert.equal(saved.results[1]!.status, 'error');
+
+  // A check the actor never came to counts the same.
+  const unreached = runId(await session.startRun({ checklist: 'checkout' }));
+  await session.evaluateCheck(pass);
+  await session.finishRun({ summary: 'Gave up.' });
+  assert.equal((await runJson(dir, unreached)).score?.outcome, 'inconclusive');
+  await session.close();
+});
+
+test('a check skipped by its run condition leaves the run passed', async () => {
+  const dir = await project({
+    checks: [PASS_FAIL.checks[0], { ...PASS_FAIL.checks[1], run_condition: 'if_previous_failed' }],
+  });
+  const session = new LocalSession({
+    project: dir,
+    launch: async () => fakeBrowser(['Search mugs']).driver,
+  });
+  const id = runId(await session.startRun({ checklist: 'checkout' }));
+  await session.evaluateCheck({
+    check: 'search-box',
+    status: 'passed',
+    evidence: 'In the header.',
+    locator: { text: 'Search mugs' },
+  });
+  await session.finishRun({ summary: 'Fine.' });
+  const saved = await runJson(dir, id);
+  assert.equal(saved.results[1]!.status, 'skipped');
+  assert.equal(saved.score?.outcome, 'passed');
+  await session.close();
+});
+
 test('a checklist without weights says it has no score, at start and finish', async () => {
   const dir = await project(PASS_FAIL, { description: 'New to the site.' });
   const session = new LocalSession({

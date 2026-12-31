@@ -145,6 +145,27 @@ test('checks: every move between two verdicts', () => {
   }
 });
 
+test('checks: a blocked run neither fixes nor breaks anything, and is no history', () => {
+  const inconclusive = { score: { score: null, outcome: 'inconclusive' as const } };
+  const passed = made({ day: 1, values: { steps: 9 } });
+  const blocked = made({
+    day: 2,
+    results: { price: 'passed', pay: 'error' },
+    values: { steps: 3 },
+    ...inconclusive,
+  });
+  const into = compareRuns(passed, blocked, [passed]);
+  assert.deepEqual(
+    into.checks.map((c) => c.change),
+    ['same', 'changed']
+  );
+  assert.notEqual(metric(into).verdict, 'better', 'fewer steps because it was blocked');
+  const outOf = compareRuns(blocked, made({ day: 3 }), [blocked, passed]);
+  const pay = outOf.checks.find((c) => c.key === 'pay')!;
+  assert.equal(pay.change, 'changed');
+  assert.deepEqual(pay.history, { passed: 1, judged: 1 });
+});
+
 test('checks: new, removed and reworded, in the order of the run', () => {
   const base = made({
     day: 1,
