@@ -58,7 +58,7 @@
             "@id": "https://aictors.app/#app",
             "name": "Aictors",
             "url": "https://aictors.app/",
-            "description": "User testing with AI personas. An actor works through your product in a real Chrome browser on your computer and brings back a verdict, the evidence and a screenshot for every check on your checklist. Runs in Aictors Studio or from Claude Code, Codex or any MCP client.",
+            "description": "User testing with AI personas. An actor works through your product in a real Chrome browser and brings back a verdict, the evidence and a screenshot for every check on your checklist. Free and open source on your computer, in Aictors Studio or from Claude Code, Codex or any MCP client, with optional cloud runs hosted by Backsaw.",
             "image": "https://aictors.app/og.png",
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "Usability testing",
@@ -78,10 +78,12 @@
               "Aictors Studio, a local app for writing checklists and watching runs live",
               "An MCP server for Claude Code, Codex and other coding agents",
               "Persona interviews with a UMUX usability rating",
-              "Runs kept as files in your project"
+              "Runs kept as files in your project",
+              "Optional cloud runs in a browser hosted by Backsaw"
             ],
             "offers": {
               "@type": "Offer",
+              "name": "Free, on your computer",
               "price": "0",
               "priceCurrency": "USD"
             },
@@ -98,7 +100,7 @@
                 "name": "What is Aictors?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through your product in a real Chrome browser on your computer, following a checklist you wrote. It brings back a verdict, the evidence and a screenshot for every check."
+                  "text": "Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through your product in a real Chrome browser, following a checklist you wrote. It brings back a verdict, the evidence and a screenshot for every check."
                 }
               },
               {
@@ -114,7 +116,15 @@
                 "name": "What does it cost?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Aictors is free and open source under Apache-2.0, with no account. From your coding agent, the agent you already have plays the actor. In Studio, runs use your own model connection, so you pay only your model provider, or nothing with a local model."
+                  "text": "On your computer, Aictors is free and open source under Apache-2.0, with no account. Your coding agent plays the actor, or Studio uses your own model connection, so you pay only your model provider, or nothing with a local model. Cloud runs use your Backsaw plan's browser minutes and AI allowance."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What is the difference between free and cloud?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Free runs happen in Chrome on your computer, so they can test a prototype on localhost, sign in and run interviews. Cloud runs happen in a browser hosted by Backsaw, with no Chrome or model connection to set up, and suit preview deployments and live sites at a public https address. Both use the same checklists and save results to the same .aictors/ folder."
                 }
               },
               {
@@ -122,7 +132,7 @@
                 "name": "Which AI models can play the actor?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Your coding agent (Claude Code, Codex or any MCP client), or in Studio an Anthropic API key or any OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM Studio. Aictors never uses a Claude subscription."
+                  "text": "Your coding agent (Claude Code, Codex or any MCP client), or in Studio an Anthropic API key or any OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM Studio. Aictors never uses a Claude subscription. In a cloud run, Backsaw provides the model."
                 }
               },
               {
@@ -138,7 +148,15 @@
                 "name": "Where do my results go?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Into the .aictors/ folder in your project, as files you can commit and share. Nothing is hosted. The pages the actor sees go only to the model you chose."
+                  "text": "Into the .aictors/ folder in your project, as files you can commit and share. On your computer nothing is hosted, and the pages the actor sees go only to the model you chose. A cloud run sends the checklist, its actor and the text of the pages to Backsaw, which keeps the results as well."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How do I fix what the actor finds?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Change it yourself, hand the failure to your coding agent, or give it to Backsaw, which turns a task into a reviewed pull request and can run your checklists against the change before it opens."
                 }
               },
               {
@@ -629,6 +647,56 @@
         font-size: 0.9688rem;
       }
 
+      .plans {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .plan {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+      }
+      .plan .for {
+        margin: 0 0 var(--space-4);
+        color: var(--muted-foreground);
+      }
+      .plan ul {
+        list-style: none;
+        margin: 0 0 var(--space-6);
+        padding: 0;
+        font-size: 0.9688rem;
+      }
+      .plan li {
+        padding: var(--space-2) 0;
+        border-top: 1px solid var(--border);
+      }
+      .plan pre {
+        margin-top: auto;
+      }
+      .promo {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 32px 48px;
+        align-items: center;
+        color-scheme: dark;
+        background: var(--graphite);
+        color: var(--white);
+        padding: clamp(var(--space-6), 5vw, 56px);
+      }
+      .promo h2 {
+        margin-bottom: var(--space-4);
+        text-wrap: balance;
+      }
+      .promo p {
+        margin: 0;
+        max-width: 38em;
+        color: var(--mist);
+      }
+
       /* Diagram and worked example */
       .fits {
         display: block;
@@ -772,6 +840,8 @@
         .hero,
         .ways,
         .example,
+        .plans,
+        .promo,
         dl.faq,
         dl.points {
           grid-template-columns: 1fr;
@@ -818,7 +888,7 @@
           <a class="hide-sm" href="#example">Example</a>
           <a class="hide-sm" href="#start">Get started</a>
           <a class="hide-sm" href="#faq">FAQ</a>
-          <a class="hide-sm" href="https://www.npmjs.com/package/aictors">npm</a>
+          <a class="hide-sm" href="#plans">Free and cloud</a>
           <a class="btn gh" href="https://github.com/turnout-labs/aictors">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
               <path
@@ -902,9 +972,9 @@
               <div>
                 <h3>Fix it, then prove it</h3>
                 <p>
-                  Change the design yourself or hand the failure to your coding agent, then run the
-                  checklist again. Your runs list keeps every result, so you can show the problem is
-                  gone.
+                  Change the design yourself, hand the failure to your coding agent or
+                  <a href="#fix">let Backsaw open the pull request</a>, then run the checklist
+                  again. Your runs list keeps every result, so you can show the problem is gone.
                 </p>
               </div>
             </li>
@@ -1082,7 +1152,11 @@ claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 <span class="c"># then /aictors:setup and /aictors:run &lt;checklist&gt;</span>
 
-<span class="c"># Codex and other MCP clients</span>
+<span class="c"># Codex and the ChatGPT desktop app</span>
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
+
+<span class="c"># any other MCP client</span>
 npx -y aictors mcp</pre>
             </div>
           </div>
@@ -1093,11 +1167,74 @@ npx -y aictors mcp</pre>
           </p>
         </section>
 
+        <section id="plans" aria-labelledby="plans-h">
+          <h2 id="plans-h">Free on your computer, or hands-off in the cloud</h2>
+          <p class="sub">
+            Start free and stay free for as long as you like. When you would rather not run the
+            browser yourself, send the same checklists to the cloud. Either way, results land in the
+            same <code>.aictors/</code> folder.
+          </p>
+          <div class="plans">
+            <div class="plan">
+              <h3>Free</h3>
+              <p class="for">Open source, on your computer. No account.</p>
+              <ul>
+                <li>Test anything, including a prototype on localhost</li>
+                <li>Your coding agent or your own model plays the actor</li>
+                <li>Studio, live view, interviews and every check type</li>
+                <li>Actors can sign in to your product</li>
+                <li>Nothing leaves your computer but what your model needs</li>
+              </ul>
+              <pre>npx aictors studio</pre>
+            </div>
+            <div class="plan">
+              <h3>Cloud</h3>
+              <p class="for">Hosted by <a href="https://backsaw.app">Backsaw</a>, on your plan.</p>
+              <ul>
+                <li>No Chrome to install and no model to connect</li>
+                <li>Runs use your plan's browser minutes and AI allowance</li>
+                <li>Made for preview deployments and live sites</li>
+                <li>Results kept in Backsaw and in your project</li>
+                <li>Public https addresses only, checklists only</li>
+              </ul>
+              <pre>
+npx aictors login
+npx aictors run checkout --cloud</pre>
+            </div>
+          </div>
+          <p class="install">
+            <span
+              >Cloud runs arrive in the next release, for Backsaw projects with hosted checklists
+              turned on.</span
+            >
+            <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
+              >What a cloud run can and cannot do</a
+            >
+          </p>
+        </section>
+
+        <section id="fix" aria-labelledby="fix-h">
+          <div class="promo">
+            <div>
+              <h2 id="fix-h">Found the problem? Let Backsaw ship the fix.</h2>
+              <p>
+                A failed check tells you what to fix. Backsaw does the fixing: hand it the failure
+                and it turns the task into a reviewed pull request, then runs your checklists
+                against the change before it opens. You go from “Maya got stuck at payment” to a fix
+                ready to merge, without writing the code yourself.
+              </p>
+            </div>
+            <div class="ctas">
+              <a class="btn primary" href="https://backsaw.app">Fix it with Backsaw</a>
+            </div>
+          </div>
+        </section>
+
         <section id="trust" aria-labelledby="trust-h">
           <h2 id="trust-h">Built to be trusted with your product</h2>
           <p class="sub">
-            Free and open source under Apache-2.0. No account to create and nothing hosted:
-            everything runs on your computer.
+            Free and open source under Apache-2.0. On your computer there is no account to create
+            and nothing hosted. The cloud is there when you want it, and never switched on for you.
           </p>
           <dl class="points">
             <div>
@@ -1110,8 +1247,8 @@ npx -y aictors mcp</pre>
             <div>
               <dt>Your model, your choice</dt>
               <dd>
-                Aictors only ever uses a model you picked: your coding agent, or the connection you
-                set up in Studio.
+                Aictors only ever uses a model you picked: your coding agent, the connection you set
+                up in Studio or, in a cloud run, your Backsaw plan.
               </dd>
             </div>
             <div>
@@ -1136,10 +1273,10 @@ npx -y aictors mcp</pre>
               </dd>
             </div>
             <div>
-              <dt>Caught before the pull request</dt>
+              <dt>Yours to keep</dt>
               <dd>
-                <a href="https://backsaw.app">Backsaw</a> coding sessions can run your checklists
-                against their change, so problems are found before the pull request opens.
+                Actors, checklists and runs are plain files in your project. Commit them, review
+                them and take them with you.
               </dd>
             </div>
           </dl>
@@ -1156,9 +1293,9 @@ npx -y aictors mcp</pre>
               <dt>What is Aictors?</dt>
               <dd>
                 Aictors is user testing with AI personas. An actor, an AI persona with a goal and a
-                point of view, works through your product in a real Chrome browser on your computer,
-                following a checklist you wrote. It brings back a verdict, the evidence and a
-                screenshot for every check.
+                point of view, works through your product in a real Chrome browser, following a
+                checklist you wrote. It brings back a verdict, the evidence and a screenshot for
+                every check.
               </dd>
             </div>
             <div>
@@ -1171,10 +1308,20 @@ npx -y aictors mcp</pre>
             <div>
               <dt>What does it cost?</dt>
               <dd>
-                Aictors is free and open source under Apache-2.0, with no account. From your coding
-                agent, the agent you already have plays the actor. In Studio, runs use your own
-                model connection, so you pay only your model provider, or nothing with a local
-                model.
+                On your computer, Aictors is free and open source under Apache-2.0, with no account.
+                Your coding agent plays the actor, or Studio uses your own model connection, so you
+                pay only your model provider, or nothing with a local model. Cloud runs use your
+                Backsaw plan's browser minutes and AI allowance.
+              </dd>
+            </div>
+            <div>
+              <dt>What is the difference between free and cloud?</dt>
+              <dd>
+                Free runs happen in Chrome on your computer, so they can test a prototype on
+                localhost, sign in and run interviews. Cloud runs happen in a browser hosted by
+                Backsaw, with no Chrome or model connection to set up, and suit preview deployments
+                and live sites at a public https address. Both use the same checklists and save
+                results to the same <code>.aictors/</code> folder.
               </dd>
             </div>
             <div>
@@ -1182,7 +1329,8 @@ npx -y aictors mcp</pre>
               <dd>
                 Your coding agent (Claude Code, Codex or any MCP client), or in Studio an Anthropic
                 API key or any OpenAI-compatible endpoint such as OpenAI, OpenRouter, Ollama or LM
-                Studio. Aictors never uses a Claude subscription.
+                Studio. Aictors never uses a Claude subscription. In a cloud run, Backsaw provides
+                the model.
               </dd>
             </div>
             <div>
@@ -1196,7 +1344,17 @@ npx -y aictors mcp</pre>
               <dt>Where do my results go?</dt>
               <dd>
                 Into the <code>.aictors/</code> folder in your project, as files you can commit and
-                share. Nothing is hosted. The pages the actor sees go only to the model you chose.
+                share. On your computer nothing is hosted, and the pages the actor sees go only to
+                the model you chose. A cloud run sends the checklist, its actor and the text of the
+                pages to Backsaw, which keeps the results as well.
+              </dd>
+            </div>
+            <div>
+              <dt>How do I fix what the actor finds?</dt>
+              <dd>
+                Change it yourself, hand the failure to your coding agent, or give it to
+                <a href="https://backsaw.app">Backsaw</a>, which turns a task into a reviewed pull
+                request and can run your checklists against the change before it opens.
               </dd>
             </div>
             <div>

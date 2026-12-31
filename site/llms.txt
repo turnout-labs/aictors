@@ -1,6 +1,6 @@
 # Aictors
 
-> Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through a product in a real Chrome browser on the user's computer, following a checklist, and brings back a verdict, the evidence and a screenshot for every check. Free and open source (Apache-2.0), with no account and nothing hosted.
+> Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through a product in a real Chrome browser on the user's computer, following a checklist, and brings back a verdict, the evidence and a screenshot for every check. On the user's computer it is free and open source (Apache-2.0), with no account and nothing hosted. Cloud runs, hosted by Backsaw, are optional.
 
 Use Aictors when someone wants to find out where a web product confuses or blocks a newcomer: a prototype running locally, a staging site or the live product. It runs in two ways that share the same `.aictors/` folder in the project.
 
@@ -16,8 +16,9 @@ Requirements: Node 22.18 or later and Google Chrome, on macOS, Linux or Windows 
 claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 
-# Codex
-codex mcp add aictors --env AICTORS_PROJECT_DIR=/path/to/project -- npx -y aictors mcp
+# Codex and the ChatGPT desktop app
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
 
 # Any other MCP client (stdio)
 AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
@@ -26,6 +27,12 @@ AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
 npx aictors studio
 npx aictors run <checklist>
 ```
+
+## Free and cloud
+
+- Free: runs in Chrome on the user's computer, so it can test localhost, sign in to the product and run interviews. The coding agent or the user's own model plays the actor.
+- Cloud: `npx aictors login`, then `npx aictors run <checklist> --cloud`, runs the checklist in a browser hosted by [Backsaw](https://backsaw.app) on the user's Backsaw plan, with no Chrome or model connection. Public `https://` addresses only, checklists only. It arrives in the next release, for Backsaw projects with hosted checklists turned on.
+- Fixing what a run finds: [Backsaw](https://backsaw.app) turns a task into a reviewed pull request and can run the checklists against its change before the pull request opens.
 
 ## How it works
 
@@ -39,6 +46,7 @@ npx aictors run <checklist>
 - [README](https://raw.githubusercontent.com/turnout-labs/aictors/main/README.md): overview, commands, files, safety and which model is used
 - [From your coding agent](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/coding-agents.md): setup for Claude Code, Codex and other MCP clients, and the tools the server provides
 - [Aictors Studio](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/studio.md): guided setup, the model connection and run limits
+- [Cloud runs](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/cloud.md): signing in, what a cloud run uses, what goes to Backsaw and what it cannot do
 - [Files and safety](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/files-and-safety.md): every field, how a run is scored and the safety rules
 
 ## Links
