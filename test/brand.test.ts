@@ -24,11 +24,17 @@ test('the site and kit draw the same lockup as Studio', () => {
     'docs/brand/aictors-lockup-graphite.svg',
     'docs/brand/aictors-lockup-white.svg',
     'docs/brand/kit.html',
-    'site/index.html',
   ]) {
     const text = readFileSync(path, 'utf8');
     for (const d of paths) assert.ok(text.includes(`d="${d}"`), path);
   }
+});
+
+test('the site sets the name alone, drawn as in the lockup', () => {
+  const [mark, name] = [...lockupSvg().matchAll(/ d="([^"]+)"/g)].map((m) => m[1]);
+  const site = readFileSync('site/index.html', 'utf8');
+  assert.ok(site.includes(`d="${name}"`), 'the name');
+  assert.ok(!site.includes(`d="${mark}"`), 'no mark beside the name');
 });
 
 test('text and verdicts have at least 4.5:1 contrast', () => {
