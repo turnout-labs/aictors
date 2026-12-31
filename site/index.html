@@ -1607,10 +1607,15 @@
       }
 
       /* Backsaw: our own panel, with their logo and nothing more of their look. */
+      /* The wordmark's letters stand on the bottom edge of its box, so in a line of
+         text it sits on the baseline and matches the capitals in height. */
       .partner {
         display: inline-block;
         width: auto;
-        vertical-align: -0.2em;
+      }
+      .for .partner {
+        height: 0.78em;
+        vertical-align: -0.03em;
       }
       .fixer {
         display: grid;
@@ -1649,6 +1654,102 @@
         }
       }
 
+      .umux {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: var(--space-1) var(--space-3);
+        margin: var(--space-2) 0 0;
+        color: var(--muted-foreground);
+        font-variant-numeric: tabular-nums;
+      }
+      .umux b {
+        font: 400 1.5rem/1.2 var(--font-display);
+        letter-spacing: var(--tracking-heading);
+        color: var(--foreground);
+      }
+      /* No word left alone on a line. */
+      h1,
+      h2,
+      h3,
+      summary {
+        text-wrap: balance;
+      }
+      p,
+      li,
+      dd,
+      td,
+      blockquote {
+        text-wrap: pretty;
+      }
+
+      /* The comparison opens over the page. */
+      dialog {
+        width: min(46rem, calc(100vw - 32px));
+        max-height: calc(100vh - 32px);
+        padding: clamp(var(--space-4), 3vw, var(--space-8));
+        background: var(--card);
+        color: var(--foreground);
+        border: 1px solid var(--input);
+        overflow: auto;
+      }
+      dialog::backdrop {
+        background: rgb(21 22 21 / 0.6);
+      }
+      .dialog-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+      }
+      .dialog-head h3 {
+        margin: 0;
+        font-size: 1.75rem;
+      }
+      dialog .copy {
+        display: inline-flex;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+      }
+      th,
+      td {
+        padding: var(--space-3) var(--space-4) var(--space-3) 0;
+        border-top: 1px solid var(--border);
+        text-align: left;
+        vertical-align: top;
+      }
+      thead th,
+      thead td {
+        border-top: 0;
+        font-weight: 500;
+      }
+      tbody th {
+        font-weight: 400;
+        color: var(--muted-foreground);
+        width: 30%;
+      }
+      dialog .fine {
+        margin-top: var(--space-6);
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          translate: 0 8px;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        dialog[open] {
+          animation: appear var(--duration-base) var(--ease-snap);
+        }
+      }
       /* Details: one height for a command and a button, evidence as pictures, quiet notes. */
       .cmd {
         min-height: var(--control-lg);
@@ -1985,6 +2086,10 @@
                           >slack.com/pricing</a
                         >
                       </p>
+                      <p class="umux">
+                        <b>UMUX 45.8</b
+                        ><span>Below average, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “I can see the prices and what the free plan leaves out. I could not tell
                         what several listed features mean, and nothing on the page says how to
@@ -2064,6 +2169,9 @@
                           >shopify.com/pricing</a
                         >
                       </p>
+                      <p class="umux">
+                        <b>UMUX 75.0</b><span>Good, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “Every price I needed is on the page, though the fee for another payment
                         provider is deep in the comparison table. It does not say whether a yearly
@@ -2139,6 +2247,10 @@
                           >figma.com/pricing</a
                         >
                       </p>
+                      <p class="umux">
+                        <b>UMUX 70.8</b
+                        ><span>About average, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “Seat prices and the monthly and yearly difference are clear: $90 a month
                         for my team, or $72 billed yearly. I could not find how many files the free
@@ -2208,6 +2320,9 @@
                         Keyboard-only user on
                         <a href="https://www.notion.com/" rel="nofollow noopener">notion.com</a>
                       </p>
+                      <p class="umux">
+                        <b>UMUX 75.0</b><span>Good, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “Menus, the pricing link and the billing switch all work from the keyboard.
                         There is no skip link, so every page starts with a trip through the whole
@@ -2276,6 +2391,9 @@
                           >stripe.com/pricing</a
                         >
                       </p>
+                      <p class="umux">
+                        <b>UMUX 75.0</b><span>Good, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “The headline card rate is on the first screen and the extra fees are one
                         click away, with numbers. The page does not say what volume qualifies for
@@ -2343,6 +2461,9 @@
                           >vercel.com/pricing</a
                         >
                       </p>
+                      <p class="umux">
+                        <b>UMUX 83.3</b><span>Excellent, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “I got finance their answer without leaving the page: the plan price, what
                         is included, what going over costs and that spending can be capped. The
@@ -2407,6 +2528,9 @@
                         First-time visitor on
                         <a href="https://linear.app/" rel="nofollow noopener">linear.app</a>
                       </p>
+                      <p class="umux">
+                        <b>UMUX 95.8</b><span>Excellent, as this persona rated it afterwards</span>
+                      </p>
                       <blockquote>
                         “A newcomer can tell who it is for, sees one next step and reaches every
                         price and the free plan limits in one click.”
@@ -2469,6 +2593,9 @@
                       <p class="who">
                         Keyboard-only user on
                         <a href="https://github.com/" rel="nofollow noopener">github.com</a>
+                      </p>
+                      <p class="umux">
+                        <b>UMUX 100</b><span>Excellent, as this persona rated it afterwards</span>
                       </p>
                       <blockquote>
                         “Everything I tried works without a mouse: a skip link on the first Tab,
@@ -3177,12 +3304,73 @@ npx aictors run checkout --cloud</pre>
             </div>
           </div>
           <p class="fine">
-            You’ll need Node 22.18 or later and Google Chrome. Cloud runs are for Backsaw projects
-            with hosted checklists turned on. Here’s
-            <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
-              >what a cloud run can and can’t do</a
-            >.
+            You’ll need Node 22.18 or later and Google Chrome.
+            <a
+              href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
+              data-dialog="compare"
+              >Compare free and cloud</a
+            >
           </p>
+          <dialog id="compare" aria-labelledby="compare-h">
+            <div class="dialog-head">
+              <h3 id="compare-h">Free or cloud</h3>
+              <button class="copy" type="button" data-close><span>Close</span></button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <td></td>
+                    <th scope="col">Free, on your computer</th>
+                    <th scope="col">Cloud, hosted by Backsaw</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Account</th>
+                    <td>None</td>
+                    <td>Your Backsaw account</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Browser</th>
+                    <td>Chrome on your computer</td>
+                    <td>Hosted, nothing to install</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Who plays the actor</th>
+                    <td>Your coding agent or your own model</td>
+                    <td>Backsaw, on your plan’s AI allowance</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">What it can reach</th>
+                    <td>Anything Chrome can open, localhost included</td>
+                    <td>Public https pages, such as preview links</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Signing in to your product</th>
+                    <td>Yes</td>
+                    <td>No</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Checklists</th>
+                    <td>Yes</td>
+                    <td>Yes</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Interviews</th>
+                    <td>Yes</td>
+                    <td>No</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="fine">
+              Cloud runs are for Backsaw projects with hosted checklists turned on.
+              <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
+                >Read the full detail</a
+              >
+            </p>
+          </dialog>
         </section>
 
         <section id="trust" aria-labelledby="trust-h">
@@ -3227,10 +3415,7 @@ npx aictors run checkout --cloud</pre>
           </ul>
         </section>
 
-        <section id="faq" aria-labelledby="faq-h">
-          <header class="head" data-reveal>
-            <h2 id="faq-h">Questions, answered</h2>
-          </header>
+        <section id="faq" aria-label="Questions">
           <div class="faq" data-reveal>
             <details>
               <summary><h3>What is Aictors?</h3></summary>
@@ -3343,7 +3528,9 @@ npx aictors run checkout --cloud</pre>
           <b>About the runs.</b> We ran these on 31 December 2026 with the six starter personas,
           played by a coding agent, on public pages and without signing up. A fail means that
           persona couldn’t find or do something that day. Sites change, so a run today may differ.
-          We’re not affiliated with these companies, and their names belong to their owners.
+          We’re not affiliated with these companies, and their names belong to their owners. Each
+          UMUX score comes from a short interview with the same persona on the same task, the same
+          day: it is that persona’s own rating of those pages, not a measure of the whole product.
         </p>
         <span
           >Aictors is a trademark of <a href="https://turnoutlabs.ai">Turnout Labs Ltd</a>.</span
