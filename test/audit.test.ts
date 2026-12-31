@@ -29,8 +29,13 @@ import {
 } from './helpers/audit.ts';
 
 const PAGES: Record<string, { html: string; csp?: string }> = {
+  // Its layout shift is asserted to be none, so nothing in it may move when a
+  // busy Chrome paints it part-parsed. Fields set inline on one line do: the
+  // white space after the last one parsed is placed again when the next comes,
+  // and the tall textarea lowers the line. As flex items they stay put.
   '/': {
     html: `<!doctype html><html lang="en"><title>PAGE-TEXT title</title>
+      <style>form, label { display: flex; align-items: flex-start }</style>
       <h1>PAGE-TEXT heading</h1><img src="/PAGE-TEXT.png" width="40" height="40">
       <form>
         <input type="hidden" name="token" value="PAGE-TEXT">
