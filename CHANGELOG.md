@@ -1,5 +1,11 @@
 # aictors
 
+## 0.5.1
+
+### Patch Changes
+
+- [#36](https://github.com/turnout-labs/aictors/pull/36) [`7936dde`](https://github.com/turnout-labs/aictors/commit/7936dded45ab788a1834d9fe924557854146cac0) Thanks [@mrprkr](https://github.com/mrprkr)! - Going back from a page that is still loading no longer waits for it to be measured, so a page that redirects itself cannot change where the actor lands.
+
 ## 0.5.0
 
 ### Minor Changes
