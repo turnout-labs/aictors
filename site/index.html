@@ -6,7 +6,7 @@
     <title>Aictors: user testing with AI personas</title>
     <meta
       name="description"
-      content="Find where your product loses people before your customers do. An AI persona uses it in a real Chrome browser and shows you what to fix. Free and open source."
+      content="Find out where people get stuck in your product, before your customers do. An AI persona tries it in a real browser and shows you what to fix. Free."
     />
     <link rel="canonical" href="https://aictors.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -22,7 +22,7 @@
     <meta property="og:title" content="Aictors: user testing with AI personas" />
     <meta
       property="og:description"
-      content="Find where your product loses people, before it loses you customers."
+      content="Find out where people get stuck in your product, before your customers do."
     />
     <meta property="og:image" content="https://aictors.app/og.png" />
     <meta property="og:image:width" content="1200" />
@@ -101,7 +101,7 @@
                 "name": "What is Aictors?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through your product in a real Chrome browser, following a checklist you wrote. It brings back a verdict, the evidence and a screenshot for every check."
+                  "text": "It’s user testing with AI personas. You write a checklist, and a persona with a goal and a point of view (we call it an actor) works through your product in a real Chrome browser. You get a verdict, the evidence and a screenshot for every check."
                 }
               },
               {
@@ -109,7 +109,7 @@
                 "name": "Does it replace testing with real people?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. It finds the friction a newcomer hits before you spend a research session on it, so your time with real people goes on the questions only they can answer."
+                  "text": "No, and it shouldn’t. It catches the obvious friction first, so your time with real people goes on the questions only they can answer."
                 }
               },
               {
@@ -117,7 +117,7 @@
                 "name": "What does it cost?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "On your computer, Aictors is free and open source under Apache-2.0, with no account. Your coding agent plays the actor, or Studio uses your own model connection, so you pay only your model provider, or nothing with a local model. Cloud runs use your Backsaw plan's browser minutes and AI allowance."
+                  "text": "Nothing on your own computer. It’s free and open source under Apache-2.0, with no account. Your coding agent plays the actor, or Studio uses your own model connection, so you pay only your model provider, or nothing with a local model. Cloud runs use your Backsaw plan’s browser minutes and AI allowance."
                 }
               },
               {
@@ -125,7 +125,7 @@
                 "name": "What is the difference between free and cloud?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Free runs happen in Chrome on your computer, so they can test a prototype on localhost, sign in and run interviews. Cloud runs happen in a browser hosted by Backsaw, with no Chrome or model connection to set up, and suit preview deployments and live sites at a public https address. Both use the same checklists and save results to the same .aictors/ folder."
+                  "text": "Free runs happen in Chrome on your computer, so they can test a prototype on localhost, sign in and run interviews. Cloud runs happen in a browser hosted by Backsaw, with nothing to install or connect, and suit preview links and live sites at a public https address. Both use the same checklists and save results to the same .aictors/ folder."
                 }
               },
               {
@@ -141,7 +141,7 @@
                 "name": "What can I test?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Anything that opens in Chrome: a prototype running locally, a staging site or your live product."
+                  "text": "Anything that opens in Chrome: a prototype on your laptop, a staging site or your live product."
                 }
               },
               {
@@ -149,7 +149,7 @@
                 "name": "Can it run interviews as well as checklists?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Yes. An actor answers your discussion guide in character, then rates your product on the UMUX usability questionnaire."
+                  "text": "Yes. Give an actor your discussion guide and it answers in character, then rates your product on the UMUX usability questionnaire."
                 }
               },
               {
@@ -183,18 +183,6 @@
     </script>
     <script src="/site.js" defer></script>
     <style>
-      @font-face {
-        font-family: 'Instrument Serif';
-        src: url('fonts/instrument-serif.woff2') format('woff2');
-        font-weight: 400;
-        font-display: swap;
-      }
-      @font-face {
-        font-family: 'DM Sans';
-        src: url('fonts/dm-sans.woff2') format('woff2');
-        font-weight: 100 900;
-        font-display: swap;
-      }
       @font-face {
         font-family: 'Funnel Display';
         src: url('fonts/funnel-display.woff2') format('woff2');
@@ -1312,208 +1300,9 @@
         max-width: 44em;
       }
 
-      /* Backsaw, in Backsaw's own colours, type and shapes (backsaw.app). */
-      .bs {
-        --bs-bg: light-dark(#fafafa, #0b0b0b);
-        --bs-surface: light-dark(#fff, #151515);
-        --bs-ink: light-dark(#0a0a0a, #f5f5f5);
-        --bs-mut: light-dark(#3d3d3d, #c7c7c7);
-        --bs-line: light-dark(#e6e6e6, #242424);
-        --bs-blue-soft: light-dark(#e0ecff, #1a3051);
-        --bs-ok: light-dark(#006e3a, #52cd86);
-        --bs-brass: light-dark(#a38122, #d5b455);
-        --bs-on-brass: light-dark(#0a0a0a, #0b0b0b);
-        --bs-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-        --bs-serif: 'Instrument Serif', ui-serif, Georgia, serif;
-        background: var(--bs-bg);
-        color: var(--bs-ink);
-        border: 1px solid var(--bs-line);
-        border-radius: 16px;
-        font-family: var(--bs-sans);
-      }
-      .bs-wordmark {
-        display: inline-block;
-        vertical-align: -0.2em;
-        width: auto;
-      }
-      .bs a {
-        color: inherit;
-      }
-      .bs-panel {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-        gap: 48px;
-        align-items: center;
-        padding: clamp(var(--space-6), 5vw, 64px);
-        overflow: hidden;
-        background:
-          radial-gradient(55% 70% at 88% 55%, var(--bs-blue-soft), transparent 72%),
-          repeating-linear-gradient(90deg, transparent 0 47px, var(--bs-line) 47px 48px),
-          var(--bs-bg);
-      }
-      .bs-home {
-        display: inline-block;
-        margin-bottom: var(--space-6);
-      }
-      .bs-panel h2 {
-        margin: 0 0 var(--space-4);
-        font: 400 clamp(2.25rem, 4.4vw, 3.25rem) / 1.05 var(--bs-serif);
-        letter-spacing: -0.01em;
-        text-wrap: balance;
-      }
-      .bs-copy > p {
-        margin: 0;
-        max-width: 30em;
-        font-size: 1.125rem;
-        line-height: 1.5;
-        color: var(--bs-mut);
-      }
-      .bs-actions {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: var(--space-3) var(--space-6);
-        margin-top: var(--space-6);
-      }
-      .bs-btn {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        padding: 0 24px;
-        border-radius: 999px;
-        background: var(--bs-ink);
-        color: var(--bs-bg) !important;
-        font-weight: 500;
-        text-decoration: none;
-        transition: opacity var(--duration-quick) var(--ease-snap);
-      }
-      .bs-btn:hover {
-        opacity: 0.85;
-      }
-      .bs-link {
-        font-weight: 500;
-        text-decoration: none;
-      }
-      .bs-link:hover {
-        text-decoration: underline;
-        text-underline-offset: 0.25em;
-      }
-      .bs-copy > .bs-note {
-        margin-top: var(--space-4);
-        font-size: 0.8125rem;
-      }
-      .bs-win {
-        background: var(--bs-surface);
-        border: 1px solid var(--bs-line);
-        border-radius: 10px;
-        box-shadow:
-          0 1px 2px rgb(0 0 0 / 0.06),
-          0 24px 48px -24px rgb(0 0 0 / 0.25);
-        font-size: 0.875rem;
-        line-height: 1.5;
-      }
-      .bs-crumb {
-        display: flex;
-        gap: var(--space-2);
-        padding: 10px var(--space-4);
-        border-bottom: 1px solid var(--bs-line);
-        color: var(--bs-mut);
-        font: 0.75rem/1.5 var(--font-mono);
-      }
-      .bs-crumb span + span::before {
-        content: '/';
-        margin-right: var(--space-2);
-        opacity: 0.5;
-      }
-      .bs-body {
-        padding: var(--space-4);
-      }
-      .bs-body p {
-        margin: 0;
-      }
-      .bs-title {
-        font-weight: 600;
-        font-size: 1rem;
-      }
-      .bs-quote {
-        margin-top: var(--space-2) !important;
-        color: var(--bs-mut);
-      }
-      .bs-chip {
-        display: inline-block;
-        margin-right: var(--space-2);
-        padding: 1px 6px;
-        border: 1px solid var(--bs-line);
-        border-radius: 6px;
-        font: 0.6875rem/1.6 var(--font-mono);
-        color: var(--bs-ink);
-      }
-      .bs-body ul {
-        list-style: none;
-        margin: var(--space-4) 0 0;
-        padding: 0;
-        border-top: 1px solid var(--bs-line);
-      }
-      .bs-body li {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
-        align-items: center;
-        gap: var(--space-2);
-        padding: 10px 0;
-        border-bottom: 1px solid var(--bs-line);
-      }
-      .bs-body li i {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: var(--bs-ok);
-      }
-      .bs-body li span:last-child {
-        color: var(--bs-mut);
-        font-size: 0.8125rem;
-      }
-      .bs-body li.you i {
-        background: var(--bs-brass);
-      }
-      .bs-foot {
-        display: flex;
-        align-items: center;
-        gap: var(--space-3);
-        margin-top: var(--space-4) !important;
-        color: var(--bs-mut);
-        font: 0.75rem/1.5 var(--font-mono);
-      }
-      .bs-merge {
-        padding: 6px 14px;
-        border-radius: 999px;
-        background: var(--bs-brass);
-        color: var(--bs-on-brass);
-        font: 500 0.8125rem/1.4 var(--bs-sans);
-      }
-      .plan.bs h3 {
-        font: 400 2.25rem/1.1 var(--bs-serif);
-        letter-spacing: -0.01em;
-      }
-      .plan.bs .for,
-      .plan.bs li {
-        color: var(--bs-mut);
-      }
-      .plan.bs li {
-        border-color: var(--bs-line);
-      }
-      .plan.bs pre {
-        background: var(--bs-surface);
-        border: 1px solid var(--bs-line);
-        border-radius: 10px;
-      }
-      .plan.bs .copy {
-        border-radius: 999px;
-      }
-
       @media (max-width: 900px) {
         ol.steps,
-        .way,
-        .bs-panel {
+        .way {
           grid-template-columns: 1fr;
         }
         dl.stats {
@@ -1562,8 +1351,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .copy,
-        [role='tab'],
-        .bs-btn {
+        [role='tab'] {
           transition: none;
         }
       }
@@ -1685,12 +1473,6 @@
       .prove .vis {
         margin: 0;
         font-size: 0.9375rem;
-      }
-      .bs-panel .bs-h {
-        margin: 0 0 var(--space-4);
-        font: 400 clamp(2.25rem, 4.4vw, 3.25rem) / 1.05 var(--bs-serif);
-        letter-spacing: -0.01em;
-        text-wrap: balance;
       }
 
       /* Start, plans, trust. */
@@ -1866,6 +1648,49 @@
           grid-template-columns: 1fr;
         }
       }
+
+      /* Backsaw: our own panel, with their logo and nothing more of their look. */
+      .partner {
+        display: inline-block;
+        width: auto;
+        vertical-align: -0.2em;
+      }
+      .fixer {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+        gap: 48px;
+        align-items: center;
+        padding: clamp(var(--space-6), 5vw, 64px);
+        color-scheme: dark;
+        background: var(--background);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+      }
+      .fixer-by {
+        display: inline-block;
+        margin-bottom: var(--space-6);
+      }
+      .fixer h3 {
+        margin: 0 0 var(--space-4);
+        font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+        line-height: 1.1;
+        letter-spacing: var(--tracking-display);
+        text-wrap: balance;
+      }
+      .fixer p {
+        margin: 0 0 var(--space-6);
+        max-width: 32em;
+        color: var(--muted-foreground);
+      }
+      .fixer .run-sheet p {
+        margin: 0;
+        color: var(--foreground);
+      }
+      @media (max-width: 900px) {
+        .fixer {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1901,13 +1726,13 @@
       <main>
         <section class="hero" aria-labelledby="top">
           <div>
-            <h1 id="top">Find where your product loses people, before it loses you customers.</h1>
+            <h1 id="top">Find out where people get stuck, before your customers do.</h1>
             <p class="lede">
-              An AI persona uses your product in a real browser and shows you exactly what got in
-              the way, with a screenshot as proof.
+              Aictors sends an AI persona through your product in a real browser, the way a new
+              customer would. You get back what tripped them up, with a screenshot of the moment.
             </p>
             <div class="ctas">
-              <a class="btn primary" href="#start">Get started free</a>
+              <a class="btn primary" href="#start">Try it free</a>
               <a class="btn" href="#demo">See real results</a>
             </div>
             <div class="install">
@@ -1948,7 +1773,7 @@
         <section id="how" aria-labelledby="how-h">
           <header class="head" data-reveal>
             <p class="eyebrow">How it works</p>
-            <h2 id="how-h">From a hunch to proof in three steps</h2>
+            <h2 id="how-h">Like a usability test, without the scheduling</h2>
           </header>
           <ol class="steps">
             <li data-reveal style="--i: 0">
@@ -1960,8 +1785,10 @@
                 </div>
               </div>
               <span class="n">1</span>
-              <h3>Say what must be true</h3>
-              <p>Write a checklist in plain sentences. No test code.</p>
+              <h3>Tell it what should be true</h3>
+              <p>
+                Write down what you’d check yourself, in plain sentences. That’s your checklist.
+              </p>
             </li>
             <li data-reveal style="--i: 1">
               <div class="vis" aria-hidden="true">
@@ -1981,8 +1808,11 @@
                 </div>
               </div>
               <span class="n">2</span>
-              <h3>An AI persona tries it</h3>
-              <p>Your actor works through your product in a real browser while you watch.</p>
+              <h3>Watch someone new try it</h3>
+              <p>
+                Pick a persona, say a first-time visitor or a busy manager. We call them actors, and
+                they use your product in a real browser while you watch.
+              </p>
             </li>
             <li data-reveal style="--i: 2">
               <div class="vis" aria-hidden="true">
@@ -1996,8 +1826,11 @@
                 </div>
               </div>
               <span class="n">3</span>
-              <h3>You get proof</h3>
-              <p>Every verdict comes with its evidence and a screenshot of the moment.</p>
+              <h3>See exactly where it went wrong</h3>
+              <p>
+                A pass points to what’s on the page. A fail tells you what they tried and what they
+                saw, with a screenshot.
+              </p>
             </li>
           </ol>
         </section>
@@ -2006,8 +1839,11 @@
           <span id="real"></span><span id="personas"></span>
           <header class="head" data-reveal>
             <p class="eyebrow">Real results</p>
-            <h2 id="demo-h">Tried on sites you know</h2>
-            <p class="sub">Eight real runs on public pages. Five found something to fix.</p>
+            <h2 id="demo-h">We tried it on sites you know</h2>
+            <p class="sub">
+              Eight runs on public pages, about a minute each. Five turned up something worth
+              fixing.
+            </p>
           </header>
           <dl class="stats" data-reveal>
             <div>
@@ -3016,10 +2852,10 @@
             </div>
           </div>
           <p class="fine">
-            Runs made on 31 December 2026 with the six starter personas, played by a coding agent,
-            on public pages only and without signing up. A fail means that persona could not find or
-            do something on that day: sites change, so a run today may differ. Aictors is not
-            affiliated with these companies, and their names belong to their owners.
+            We ran these on 31 December 2026 with the six starter personas, played by a coding
+            agent, on public pages and without signing up. A fail means that persona couldn’t find
+            or do something that day. Sites change, so a run today may differ. We’re not affiliated
+            with these companies, and their names belong to their owners.
           </p>
         </section>
 
@@ -3027,10 +2863,10 @@
           <div class="prove">
             <header class="head" data-reveal>
               <p class="eyebrow">Then fix it</p>
-              <h2 id="fix-h">Fix it, then prove it</h2>
+              <h2 id="fix-h">Fix it, run it again, watch it pass</h2>
               <p class="sub">
-                Change it yourself or hand the failure to your coding agent. Run the checklist again
-                and watch it pass.
+                Make the change yourself or hand the failure to your coding agent. Then run the same
+                checklist again, and you’ve got the before and after to show your team.
               </p>
             </header>
             <div class="vis" data-reveal style="--i: 1" aria-hidden="true">
@@ -3050,13 +2886,13 @@
               </div>
             </div>
           </div>
-          <div class="bs bs-panel" data-reveal>
-            <div class="bs-copy">
-              <a class="bs-home" href="https://backsaw.app"
+          <div class="fixer" data-reveal>
+            <div>
+              <a class="fixer-by" href="https://backsaw.app"
                 ><svg
-                  class="bs-wordmark"
+                  class="partner"
                   viewBox="0 0 81.1 19.6"
-                  height="26"
+                  height="24"
                   role="img"
                   aria-label="Backsaw"
                   fill="currentColor"
@@ -3065,44 +2901,41 @@
                     d="M0.45 19Q0.1 19 0.11 18.75Q0.11 18.48 0.62 18.4L1.12 18.32Q1.67 18.25 1.87 18.06Q2.08 17.88 2.22 17.35L6 2.65Q6.14 2.15 6.02 1.96Q5.9 1.77 5.4 1.68L4.91 1.57Q4.58 1.5 4.59 1.3Q4.59 1 5.04 1L9.82 1Q11.49 1 12.52 1.93Q13.54 2.85 13.51 4.32Q13.47 5.72 12.44 6.97Q11.41 8.22 9.72 8.8Q9.59 8.82 9.59 8.91Q9.58 9 9.71 9.05Q10.99 9.53 11.65 10.57Q12.29 11.62 12.26 13.02Q12.21 14.68 11.3 16.04Q10.4 17.4 8.89 18.2Q7.37 19 5.55 19ZM7.57 8.72Q8.67 8.72 9.6 8.15Q10.53 7.57 11.1 6.59Q11.67 5.6 11.71 4.42Q11.74 3.1 11.1 2.36Q10.45 1.62 9.28 1.62Q7.98 1.62 7.73 2.62L6.53 7.35Q6.33 8.1 6.58 8.41Q6.82 8.72 7.57 8.72ZM5.64 18.38Q6.97 18.38 8.04 17.66Q9.1 16.95 9.75 15.7Q10.39 14.45 10.43 12.9Q10.48 11.2 9.72 10.28Q8.95 9.35 7.53 9.35Q5.98 9.35 5.67 10.67L4.14 16.65Q3.69 18.38 5.64 18.38ZM15.49 19.23Q14.59 19.23 14.11 18.45Q13.63 17.68 13.67 16.18Q13.71 14.75 14.15 13.31Q14.59 11.88 15.33 10.57Q16.06 9.27 16.97 8.27Q17.89 7.27 18.88 6.69Q19.89 6.1 20.86 6.1Q21.34 6.1 21.75 6.29Q22.18 6.47 22.44 6.88Q22.59 7.1 22.74 7.1Q22.89 7.1 23.04 6.88Q23.33 6.47 23.51 6.36Q23.68 6.25 23.83 6.25Q24.15 6.25 24.07 6.6L21.6 16.18Q21.18 17.8 22.06 17.8Q22.63 17.8 23.12 17.02Q23.6 16.25 24.12 14.62Q24.19 14.35 24.44 14.35Q24.62 14.35 24.67 14.5Q24.72 14.65 24.66 14.85Q24.12 17.2 23.3 18.21Q22.47 19.23 21.34 19.23Q20.37 19.23 19.98 18.4Q19.59 17.57 19.95 16.15L20.32 14.77Q20.36 14.6 20.26 14.57Q20.15 14.55 20.06 14.7Q18.62 17.23 17.53 18.23Q16.44 19.23 15.49 19.23ZM16.16 17.95Q16.76 17.95 17.5 17.23Q18.24 16.5 18.99 15.35Q19.73 14.2 20.36 12.88Q21 11.55 21.39 10.32Q21.78 9.1 21.81 8.25Q21.84 6.72 20.77 6.72Q20.12 6.72 19.38 7.31Q18.64 7.9 17.95 8.9Q17.26 9.9 16.69 11.16Q16.12 12.43 15.76 13.79Q15.4 15.15 15.37 16.45Q15.34 17.32 15.55 17.64Q15.76 17.95 16.16 17.95ZM28.97 19.23Q27.59 19.23 26.72 18.09Q25.85 16.95 25.9 15.18Q25.95 13.5 26.52 11.89Q27.1 10.28 28.05 8.96Q29 7.65 30.13 6.88Q31.26 6.1 32.39 6.1Q33.59 6.1 34.39 6.75Q34.52 6.85 34.54 6.91Q34.56 6.97 34.51 7.17L33.75 10.45Q33.66 10.8 33.41 10.8Q33.14 10.8 33.1 10.42L33.02 8.65Q32.97 7.5 32.72 7.15Q32.47 6.8 31.97 6.8Q31.27 6.8 30.53 7.49Q29.79 8.17 29.14 9.34Q28.5 10.5 28.1 11.91Q27.71 13.32 27.67 14.77Q27.58 17.93 29.63 17.93Q30.6 17.93 31.42 17.02Q32.23 16.12 32.96 14.22Q33.04 13.97 33.31 13.97Q33.46 13.97 33.48 14.09Q33.5 14.2 33.42 14.52Q33.13 15.9 32.45 16.95Q31.77 18 30.88 18.61Q29.97 19.23 28.97 19.23ZM42.44 19.23Q41.17 19.23 40.43 17.15L39.15 13.52Q38.91 12.93 38.54 12.93Q38.16 12.93 37.86 13.55Q37.6 14.1 37.29 15.04Q36.98 15.97 36.71 17.07L36.28 18.73Q36.2 19 35.92 19L34.95 19Q34.6 19 34.68 18.68L38.74 3Q38.86 2.57 38.76 2.39Q38.66 2.2 38.31 2.18L37.57 2.1Q37.19 2.05 37.25 1.77Q37.31 1.55 37.61 1.5Q38.69 1.32 39.35 1.1Q39.99 0.88 40.35 0.57Q40.55 0.43 40.7 0.43Q41.03 0.43 40.95 0.8L38.36 10.7Q38.34 10.88 38.44 10.9Q38.54 10.92 38.61 10.78L39.48 9.3Q41.36 6.1 43.61 6.1Q44.46 6.1 44.95 6.55Q45.44 7 45.42 7.77Q45.38 9 44.17 10.22Q42.95 11.45 41 12.22Q40.4 12.45 40.63 13.02L41.98 16.73Q42.22 17.35 42.46 17.61Q42.7 17.88 43.08 17.88Q43.65 17.88 43.97 17.16Q44.29 16.45 44.56 14.68Q44.62 14.35 44.87 14.35Q45.14 14.35 45.11 14.85Q44.92 16.95 44.24 18.09Q43.54 19.23 42.44 19.23ZM38.82 11.8Q38.71 12.02 38.79 12.14Q38.88 12.25 39.1 12.2Q41.19 11.68 42.5 10.47Q43.81 9.27 43.85 7.82Q43.87 6.88 43.14 6.88Q42.29 6.88 41.13 8.19Q39.97 9.5 38.82 11.8ZM48.87 19.23Q48.04 19.23 47.13 18.98Q46.23 18.73 45.77 18.35Q45.6 18.2 45.63 17.9L46.27 14.62Q46.33 14.3 46.58 14.3Q46.85 14.3 46.84 14.65L46.86 15.85Q46.87 17.27 47.49 17.94Q48.11 18.6 49.04 18.6Q49.84 18.6 50.42 18.09Q51.01 17.57 51.04 16.57Q51.06 16 50.9 15.51Q50.73 15.03 50.37 14.46Q50.01 13.9 49.38 13.1Q48.56 12 48.16 11.21Q47.78 10.42 47.79 9.57Q47.84 8 48.85 7.05Q49.86 6.1 51.39 6.1Q52.06 6.1 52.69 6.3Q53.32 6.5 53.74 6.9Q53.96 7.07 53.88 7.35L53.09 10.7Q53.01 11.02 52.79 11.02Q52.56 11.02 52.52 10.67L52.47 9.47Q52.41 7.97 52.14 7.32Q51.88 6.67 50.98 6.67Q50.18 6.67 49.66 7.22Q49.14 7.77 49.12 8.55Q49.1 9.38 49.54 10.06Q49.97 10.75 50.72 11.8Q51.71 13.15 52.05 13.95Q52.39 14.75 52.37 15.57Q52.34 16.62 51.85 17.45Q51.37 18.27 50.59 18.75Q49.79 19.23 48.87 19.23ZM56.04 19.23Q55.14 19.23 54.66 18.45Q54.18 17.68 54.22 16.18Q54.26 14.75 54.7 13.31Q55.14 11.88 55.88 10.57Q56.61 9.27 57.52 8.27Q58.44 7.27 59.43 6.69Q60.44 6.1 61.41 6.1Q61.89 6.1 62.3 6.29Q62.73 6.47 62.99 6.88Q63.14 7.1 63.29 7.1Q63.44 7.1 63.59 6.88Q63.88 6.47 64.06 6.36Q64.23 6.25 64.38 6.25Q64.7 6.25 64.62 6.6L62.15 16.18Q61.73 17.8 62.61 17.8Q63.18 17.8 63.67 17.02Q64.15 16.25 64.67 14.62Q64.74 14.35 64.99 14.35Q65.17 14.35 65.22 14.5Q65.27 14.65 65.21 14.85Q64.67 17.2 63.85 18.21Q63.02 19.23 61.89 19.23Q60.92 19.23 60.53 18.4Q60.14 17.57 60.5 16.15L60.87 14.77Q60.91 14.6 60.81 14.57Q60.7 14.55 60.61 14.7Q59.17 17.23 58.08 18.23Q56.99 19.23 56.04 19.23ZM56.71 17.95Q57.31 17.95 58.05 17.23Q58.79 16.5 59.54 15.35Q60.28 14.2 60.91 12.88Q61.55 11.55 61.94 10.32Q62.33 9.1 62.36 8.25Q62.39 6.72 61.32 6.72Q60.67 6.72 59.93 7.31Q59.19 7.9 58.5 8.9Q57.81 9.9 57.24 11.16Q56.67 12.43 56.31 13.79Q55.95 15.15 55.92 16.45Q55.89 17.32 56.1 17.64Q56.31 17.95 56.71 17.95ZM69.39 19.23Q68.37 19.23 67.84 18.43Q67.32 17.62 67.7 16.25L69.9 8.7Q70.25 7.52 69.52 7.52Q69 7.52 68.47 8.27Q67.94 9.02 67.29 10.72Q67.19 11.02 66.94 11.02Q66.81 11.02 66.74 10.91Q66.66 10.8 66.72 10.62Q68.29 6.1 70.46 6.1Q71.31 6.1 71.6 6.8Q71.87 7.5 71.52 8.72L69.21 16.7Q68.96 17.55 69.16 17.95Q69.34 18.35 69.74 18.35Q70.97 18.35 72.56 15.34Q74.15 12.32 75.45 6.52Q75.53 6.25 75.8 6.25L76.78 6.25Q77.13 6.25 77.05 6.57L74.79 16.7Q74.6 17.52 74.79 17.94Q74.99 18.35 75.47 18.35Q76.19 18.35 76.96 17.65Q77.72 16.95 78.38 15.82Q79.01 14.7 79.42 13.35Q79.83 12 79.86 10.7Q79.9 9.65 79.74 9.04Q79.61 8.42 79.44 8Q79.28 7.57 79.29 7.07Q79.31 6.1 80.16 6.1Q80.76 6.1 80.92 6.76Q81.08 7.42 81.04 8.75Q81 10.65 80.48 12.51Q79.97 14.38 79.14 15.89Q78.32 17.4 77.28 18.31Q76.24 19.23 75.12 19.23Q74.04 19.23 73.49 18.39Q72.94 17.55 73.3 15.95Q73.36 15.78 73.25 15.75Q73.13 15.72 73.06 15.88Q72.32 17.27 71.42 18.25Q70.52 19.23 69.39 19.23Z"
                   /></svg
               ></a>
-              <h3 class="bs-h">Or let Backsaw ship the fix.</h3>
+              <h3>Rather not fix it yourself? Hand it to Backsaw.</h3>
               <p>
-                Say what you need in plain words. Backsaw builds the change, runs your checklists
-                against it and brings back a pull request for you to approve.
+                Tell Backsaw what you need in plain words. It builds the change, runs your
+                checklists against it and brings back a pull request for you to approve.
               </p>
-              <div class="bs-actions">
-                <a class="bs-btn" href="https://backsaw.app">Try your first task free</a>
-                <a class="bs-link" href="https://backsaw.app/how-it-works"
-                  >See how it works <span aria-hidden="true">→</span></a
-                >
+              <div class="ctas">
+                <a class="btn primary" href="https://backsaw.app">Try Backsaw free</a>
+                <a class="btn" href="https://backsaw.app/how-it-works">See how it works</a>
               </div>
-              <p class="bs-note">Free for up to 10 tasks a day, no card required</p>
             </div>
             <div
-              class="bs-win"
+              class="run-sheet"
               role="img"
-              aria-label="An example Backsaw task made from a failed Aictors check. The change is built, the Checkout checklist passes 3 of 3, and the pull request waits for you to merge."
+              aria-label="An example: a failed Aictors check becomes a Backsaw task. The change is built, the Checkout checklist passes 3 of 3, and a pull request waits for you to approve."
             >
-              <div class="bs-crumb"><span>shop</span><span>Tasks</span><span>ENG-142</span></div>
-              <div class="bs-body">
-                <p class="bs-title">Show the delivery cost before payment</p>
-                <p class="bs-quote">
-                  <span class="bs-chip">From Aictors</span>Fail: “Delivery £4.95” first appears on
-                  the payment step.
-                </p>
-                <ul>
-                  <li class="ok">
-                    <i></i><span>Change built</span><span>cart.tsx, summary.tsx</span>
-                  </li>
-                  <li class="ok">
-                    <i></i><span>Aictors: Checkout</span><span>3 of 3 passed</span>
-                  </li>
-                  <li class="you"><i></i><span>Pull request open</span><span>Needs you</span></li>
-                </ul>
-                <p class="bs-foot">
-                  <span class="bs-merge">Merge</span><span>fix/delivery-cost-early</span>
-                </p>
-              </div>
+              <header>
+                <p class="name">Show the delivery cost before payment</p>
+                <span class="stamp lead">Ready for you</span>
+              </header>
+              <ul>
+                <li class="fail">
+                  <span class="stamp fail">Fail</span
+                  ><span
+                    ><b>From Aictors</b>“Delivery £4.95” first appears on the payment step.</span
+                  >
+                </li>
+                <li class="pass">
+                  <span class="stamp">Built</span
+                  ><span><b>Backsaw made the change</b>Delivery now shows in the basket.</span>
+                </li>
+                <li class="pass">
+                  <span class="stamp">Pass</span
+                  ><span><b>Aictors: Checkout</b>3 of 3 checks passed on the change.</span>
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -3110,9 +2943,10 @@
         <section id="start" aria-labelledby="start-h">
           <header class="head" data-reveal>
             <p class="eyebrow">Get started</p>
-            <h2 id="start-h">Start free in one command</h2>
+            <h2 id="start-h">Up and running in one command</h2>
             <p class="sub">
-              It runs on your computer, with the coding agent or model you already have.
+              It runs on your computer, with the coding agent or AI model you already use. No
+              account, nothing to buy.
             </p>
           </header>
           <div class="tabs" data-tabs data-reveal>
@@ -3155,8 +2989,8 @@
               <div>
                 <h3>In Aictors Studio</h3>
                 <p>
-                  A local app in your browser. It finds your product, drafts your first actor and
-                  checklists, and shows every run live.
+                  A small app that opens in your browser. It finds your product, drafts your first
+                  actor and checklists, and lets you watch every run live.
                 </p>
               </div>
               <div class="code">
@@ -3173,7 +3007,10 @@ npx aictors studio</pre>
             <div class="way" role="tabpanel" id="way-claude" aria-labelledby="way-claude-t">
               <div>
                 <h3>From Claude Code</h3>
-                <p>Claude Code plays the actor itself, so there is nothing extra to connect.</p>
+                <p>
+                  Already working in Claude Code? It plays the actor itself, so there’s nothing else
+                  to connect.
+                </p>
               </div>
               <div class="code">
                 <pre>claude plugin marketplace add https://aictors.app/marketplace.json
@@ -3190,7 +3027,10 @@ claude plugin install aictors@aictors
             <div class="way" role="tabpanel" id="way-codex" aria-labelledby="way-codex-t">
               <div>
                 <h3>From Codex or the ChatGPT desktop app</h3>
-                <p>The same plugin, with your agent playing the actor.</p>
+                <p>
+                  Same idea in Codex and the ChatGPT desktop app. Install the plugin, then ask it to
+                  set up Aictors.
+                </p>
               </div>
               <div class="code">
                 <pre>
@@ -3207,7 +3047,7 @@ codex plugin add aictors@aictors</pre>
             <div class="way" role="tabpanel" id="way-mcp" aria-labelledby="way-mcp-t">
               <div>
                 <h3>From any other MCP client</h3>
-                <p>Point your client at this command and it starts the Aictors server for you.</p>
+                <p>Using something else? Any MCP client can start Aictors with this command.</p>
               </div>
               <div class="code">
                 <pre>npx -y aictors mcp</pre>
@@ -3225,9 +3065,9 @@ codex plugin add aictors@aictors</pre>
               <h3>Free</h3>
               <p class="for">Open source, on your computer. No account.</p>
               <ul>
-                <li>Tests anything, including localhost</li>
+                <li>Test anything, even a prototype on localhost</li>
                 <li>Your coding agent or your own model plays the actor</li>
-                <li>Studio, live view and interviews</li>
+                <li>Studio, live view and interviews included</li>
               </ul>
               <div class="code">
                 <pre>npx aictors studio</pre>
@@ -3240,15 +3080,15 @@ codex plugin add aictors@aictors</pre>
                 </button>
               </div>
             </div>
-            <div class="plan bs" data-reveal style="--i: 1">
+            <div class="plan" data-reveal style="--i: 1">
               <h3>Cloud</h3>
               <p class="for">
                 Hosted by
                 <a href="https://backsaw.app"
                   ><svg
-                    class="bs-wordmark"
+                    class="partner"
                     viewBox="0 0 81.1 19.6"
-                    height="18"
+                    height="16"
                     role="img"
                     aria-label="Backsaw"
                     fill="currentColor"
@@ -3259,9 +3099,9 @@ codex plugin add aictors@aictors</pre>
                 >, on your plan.
               </p>
               <ul>
-                <li>No Chrome to install, no model to connect</li>
-                <li>Made for preview deployments and live sites</li>
-                <li>Public https addresses, checklists only</li>
+                <li>Nothing to install and no model to connect</li>
+                <li>Great for preview links and live sites</li>
+                <li>Public https pages only, checklists only</li>
               </ul>
               <div class="code">
                 <pre>
@@ -3277,10 +3117,10 @@ npx aictors run checkout --cloud</pre>
             </div>
           </div>
           <p class="fine">
-            Needs Node 22.18 or later and Google Chrome. Cloud runs are for Backsaw projects with
-            hosted checklists turned on:
+            You’ll need Node 22.18 or later and Google Chrome. Cloud runs are for Backsaw projects
+            with hosted checklists turned on. Here’s
             <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
-              >what a cloud run can and cannot do</a
+              >what a cloud run can and can’t do</a
             >.
           </p>
         </section>
@@ -3290,8 +3130,7 @@ npx aictors run checkout --cloud</pre>
             <p class="eyebrow">Built to be trusted</p>
             <h2 id="trust-h">Safe to point at your product</h2>
             <p class="sub">
-              Free and open source under Apache-2.0. Your actors, checklists and runs are plain
-              files in your project.
+              It’s free and open source, and everything it makes is a plain file in your project.
             </p>
           </header>
           <ul class="trust">
@@ -3300,31 +3139,31 @@ npx aictors run checkout --cloud</pre>
                 <path d="M4 4h16v16H4z" />
                 <path d="m8 12 3 3 5-6" />
               </svg>
-              <h3>Proof for every verdict</h3>
-              <p>A pass points to what is on the page. A fail comes with a screenshot.</p>
+              <h3>Proof, not opinion</h3>
+              <p>A pass has to point at something on the page. A fail comes with a screenshot.</p>
             </li>
             <li data-reveal style="--i: 1">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M7 7h10v10H7z" />
                 <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" />
               </svg>
-              <h3>Only the model you chose</h3>
-              <p>Your coding agent, your own key or your Backsaw plan. Never anything else.</p>
+              <h3>Your model, nobody else’s</h3>
+              <p>It only ever uses the agent, key or Backsaw plan you chose.</p>
             </li>
             <li data-reveal style="--i: 2">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M3 5h18v14H3z" />
                 <path d="M3 9h18" />
               </svg>
-              <h3>A fresh browser every run</h3>
-              <p>A new Chrome profile each time, deleted afterwards. Yours is never touched.</p>
+              <h3>Your browser stays yours</h3>
+              <p>Every run gets a fresh Chrome profile that’s deleted afterwards.</p>
             </li>
             <li data-reveal style="--i: 3">
               <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z" />
               </svg>
-              <h3>Nothing bought by accident</h3>
-              <p>On any other site, the actor refuses to pay, sign up or type a password.</p>
+              <h3>No accidental purchases</h3>
+              <p>On any site that isn’t yours, it won’t pay, sign up or type a password.</p>
             </li>
           </ul>
         </section>
@@ -3338,26 +3177,25 @@ npx aictors run checkout --cloud</pre>
             <details>
               <summary><h3>What is Aictors?</h3></summary>
               <p>
-                Aictors is user testing with AI personas. An actor, an AI persona with a goal and a
-                point of view, works through your product in a real Chrome browser, following a
-                checklist you wrote. It brings back a verdict, the evidence and a screenshot for
-                every check.
+                It’s user testing with AI personas. You write a checklist, and a persona with a goal
+                and a point of view (we call it an actor) works through your product in a real
+                Chrome browser. You get a verdict, the evidence and a screenshot for every check.
               </p>
             </details>
             <details>
               <summary><h3>Does it replace testing with real people?</h3></summary>
               <p>
-                No. It finds the friction a newcomer hits before you spend a research session on it,
-                so your time with real people goes on the questions only they can answer.
+                No, and it shouldn’t. It catches the obvious friction first, so your time with real
+                people goes on the questions only they can answer.
               </p>
             </details>
             <details>
               <summary><h3>What does it cost?</h3></summary>
               <p>
-                On your computer, Aictors is free and open source under Apache-2.0, with no account.
-                Your coding agent plays the actor, or Studio uses your own model connection, so you
-                pay only your model provider, or nothing with a local model. Cloud runs use your
-                Backsaw plan's browser minutes and AI allowance.
+                Nothing on your own computer. It’s free and open source under Apache-2.0, with no
+                account. Your coding agent plays the actor, or Studio uses your own model
+                connection, so you pay only your model provider, or nothing with a local model.
+                Cloud runs use your Backsaw plan’s browser minutes and AI allowance.
               </p>
             </details>
             <details>
@@ -3365,9 +3203,9 @@ npx aictors run checkout --cloud</pre>
               <p>
                 Free runs happen in Chrome on your computer, so they can test a prototype on
                 localhost, sign in and run interviews. Cloud runs happen in a browser hosted by
-                Backsaw, with no Chrome or model connection to set up, and suit preview deployments
-                and live sites at a public https address. Both use the same checklists and save
-                results to the same <code>.aictors/</code> folder.
+                Backsaw, with nothing to install or connect, and suit preview links and live sites
+                at a public https address. Both use the same checklists and save results to the same
+                <code>.aictors/</code> folder.
               </p>
             </details>
             <details>
@@ -3382,15 +3220,15 @@ npx aictors run checkout --cloud</pre>
             <details>
               <summary><h3>What can I test?</h3></summary>
               <p>
-                Anything that opens in Chrome: a prototype running locally, a staging site or your
+                Anything that opens in Chrome: a prototype on your laptop, a staging site or your
                 live product.
               </p>
             </details>
             <details>
               <summary><h3>Can it run interviews as well as checklists?</h3></summary>
               <p>
-                Yes. An actor answers your discussion guide in character, then rates your product on
-                the UMUX usability questionnaire.
+                Yes. Give an actor your discussion guide and it answers in character, then rates
+                your product on the UMUX usability questionnaire.
               </p>
             </details>
             <details>
@@ -3422,7 +3260,7 @@ npx aictors run checkout --cloud</pre>
 
         <section id="go" class="closer" aria-labelledby="go-h">
           <div data-reveal>
-            <h2 id="go-h">Find the first thing to fix today.</h2>
+            <h2 id="go-h">What will your first run find?</h2>
             <div class="install">
               <div class="cmd" data-copy="npx aictors studio">
                 <svg class="npm" viewBox="0 0 16 16" role="img" aria-label="npm">
