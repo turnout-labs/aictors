@@ -59,7 +59,7 @@
       location.hash = link.hash; // No clipboard here: go to the setup instead.
       return;
     }
-    label.textContent = 'Copied. Now paste it into your agent';
+    label.textContent = 'Copied for your agent';
     status.textContent = 'Prompt copied to the clipboard';
     clearTimeout(link.timer);
     link.timer = setTimeout(() => {

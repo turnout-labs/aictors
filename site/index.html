@@ -492,47 +492,156 @@
         height: 16px;
       }
 
-      /* One run, as the actor saw it, on the steel. */
-      .record {
+      /* One finding on the steel: the moment in the browser, and what the actor said. */
+      .scene {
+        display: grid;
+      }
+      .view {
+        margin-right: clamp(0px, 4vw, 48px);
         background: var(--card);
         border: 1px solid var(--border);
-        padding: clamp(var(--space-4), 3vw, var(--space-8));
       }
-      .record header {
+      .view-bar {
         display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--space-4);
-        padding-bottom: var(--space-4);
+        align-items: center;
+        gap: 6px;
+        padding: var(--space-3) var(--space-4);
         border-bottom: 1px solid var(--border);
+        color: var(--muted-foreground);
       }
-      .record .name {
-        font: 400 1.625rem/1.1 var(--font-display);
-        color: var(--foreground);
+      .view-bar i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--border);
+      }
+      .view-bar span {
+        margin-left: var(--space-3);
+        font: 0.75rem/1 var(--font-mono);
+      }
+      .view-body {
+        display: grid;
+        gap: var(--space-6);
+        padding: var(--space-8) var(--space-8) 72px;
+      }
+      .view-body .sk {
+        width: 14%;
+        height: 10px;
+      }
+      .view-body > .sk {
+        width: 30%;
+        height: 16px;
+      }
+      .view-body p .sk:first-child {
+        width: 40%;
+      }
+      .view-body p + p .sk:first-child {
+        width: 26%;
+      }
+      .view-fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-3);
+      }
+      .view-fields i {
+        height: 38px;
+        border: 1px solid var(--border);
+      }
+      .view-fields i:first-child {
+        grid-column: 1 / -1;
+      }
+      .view-body p {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         margin: 0;
-        letter-spacing: var(--tracking-heading);
       }
-      .record header span,
-      .record .who {
+      /* The row the actor stopped at: outlined, and tied to the finding below it. */
+      .view-body .hit {
+        position: relative;
+        margin-top: var(--space-1);
+        outline: 1.5px solid var(--foreground);
+        outline-offset: 12px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+      }
+      .hit::after {
+        content: '';
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 2.75rem;
+        width: 1.5px;
+        height: 30px;
+        background: var(--foreground);
+      }
+      /* The actor's cursor carries their name, as a shared cursor does. */
+      .pointer {
+        position: absolute;
+        top: 15%;
+        right: 6.5rem;
+        display: flex;
+        align-items: flex-start;
+      }
+      .pointer svg {
+        width: 20px;
+        height: 20px;
+        fill: var(--foreground);
+        stroke: var(--card);
+        stroke-width: 1;
+      }
+      .pointer b {
+        margin: 14px 0 0 -2px;
+        padding: 3px 7px;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        font: 500 0.75rem/1.2 var(--font-sans);
+      }
+      .finding {
+        position: relative;
+        justify-self: end;
+        width: min(100%, 26rem);
+        margin-top: -32px;
+        padding: var(--space-6);
+        background: var(--card);
+        border: 1px solid var(--foreground);
+      }
+      .finding p {
+        margin: 0;
+      }
+      .finding .who {
         color: var(--muted-foreground);
         font-size: 0.9375rem;
       }
-      .record p {
-        margin: var(--space-4) 0 0;
-      }
-      .record blockquote {
-        margin: var(--space-6) 0 0;
-        font: 400 1.25rem/1.4 var(--font-display);
+      .finding blockquote {
+        margin: var(--space-3) 0 var(--space-4);
+        font: 400 1.375rem/1.3 var(--font-display);
         letter-spacing: -0.01em;
+        text-wrap: balance;
       }
-      .record .note {
-        display: grid;
-        grid-template-columns: auto 1fr;
+      .finding .note,
+      .tally {
+        display: flex;
+        align-items: center;
         gap: var(--space-3);
-        align-items: start;
-        margin-top: var(--space-3);
         font-size: 0.9375rem;
-        line-height: 1.5;
+        line-height: 1.4;
+      }
+      /* The finding is one check of a run: the meter says how the rest went. */
+      .finding .tally {
+        margin-top: var(--space-4);
+        padding-top: var(--space-4);
+        border-top: 1px solid var(--border);
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+        font-variant-numeric: tabular-nums;
+      }
+      .tally .meter {
+        flex: none;
+        width: 4.5rem;
+        background: none;
+      }
+      .tally .meter span {
+        flex: 1;
       }
 
       /* Sections */
@@ -1532,6 +1641,30 @@
           translate: 0 6px;
         }
       }
+      @keyframes glide {
+        from {
+          opacity: 0;
+          translate: -9rem -7rem;
+        }
+        25% {
+          opacity: 1;
+        }
+      }
+      @keyframes mark {
+        from {
+          outline-color: transparent;
+        }
+      }
+      @keyframes draw {
+        from {
+          scale: 1 0;
+        }
+      }
+      @keyframes fill {
+        from {
+          scale: 0 1;
+        }
+      }
       @keyframes point {
         0%,
         15% {
@@ -1568,9 +1701,31 @@
         }
       }
       @media (prefers-reduced-motion: no-preference) {
-        .record > * {
-          animation: rise 600ms var(--ease-snap) both;
-          animation-delay: calc(var(--i) * 360ms + 250ms);
+        .view {
+          animation: rise 600ms var(--ease-snap) 200ms both;
+        }
+        .pointer {
+          animation: glide 1000ms var(--ease-glide) 700ms both;
+        }
+        .hit {
+          animation: mark var(--duration-slow) var(--ease-snap) 1650ms both;
+        }
+        .hit::after {
+          transform-origin: top;
+          animation: draw var(--duration-slow) var(--ease-snap) 1900ms both;
+        }
+        .finding {
+          animation: rise 600ms var(--ease-snap) 2100ms both;
+        }
+        .tally .meter span {
+          transform-origin: left;
+          animation: fill 500ms var(--ease-glide) 2600ms both;
+        }
+        .tally .meter span:nth-child(2) {
+          animation-delay: 2750ms;
+        }
+        .tally .meter span:nth-child(3) {
+          animation-delay: 2900ms;
         }
         .js [data-reveal] {
           opacity: 0;
@@ -1798,6 +1953,31 @@
         color: var(--muted-foreground);
         font-size: 0.9375rem;
       }
+      .hint a {
+        white-space: nowrap;
+      }
+      @media (max-width: 520px) {
+        .hero {
+          padding-top: var(--space-8);
+        }
+        .hero .btn {
+          flex: 1 1 100%;
+          justify-content: center;
+        }
+        .view-body {
+          padding: var(--space-6) var(--space-6) 72px;
+        }
+        .finding {
+          width: calc(100% - var(--space-4));
+          padding: var(--space-4);
+        }
+        .finding blockquote {
+          font-size: 1.25rem;
+        }
+        .pointer {
+          right: 4.25rem;
+        }
+      }
       /* Details: one height for a command and a button, evidence as pictures, quiet notes. */
       .cmd {
         min-height: var(--control-lg);
@@ -1889,12 +2069,10 @@
           <div>
             <h1 id="top">Find out where people get stuck, before your customers do.</h1>
             <p class="lede">
-              Aictors sends an AI persona through your product in a real browser, the way a new
-              customer would. You get back what tripped them up, with a screenshot of the moment.
+              An AI persona tries your product in a real browser, then shows you what to fix.
             </p>
-
             <div class="ctas">
-              <a class="btn primary" href="https://backsaw.app">Run it in the cloud with Backsaw</a>
+              <a class="btn primary" href="https://backsaw.app">Run in the cloud</a>
               <a
                 class="btn prompt"
                 href="#start"
@@ -1904,34 +2082,45 @@
                   <path d="M5.5 5.5h8v8h-8z" />
                   <path d="M10.5 5.5v-3h-8v8h3" />
                 </svg>
-                <span>Copy the prompt for your agent</span>
+                <span>Copy agent prompt</span>
               </a>
             </div>
             <p class="hint">
-              Nothing to install in the cloud. Or paste the prompt into Claude Code, Codex or any
-              MCP client.<br />Prefer a local AI model? <a href="#start">Start with Studio</a>
+              Cloud runs by Backsaw. Free and open source
+              <a href="#start">on your computer</a>.
             </p>
           </div>
-          <div class="record" role="group" aria-label="Example: part of a run">
-            <header style="--i: 0">
-              <p class="name">Checkout</p>
-              <span>Run 4</span>
-            </header>
-            <p class="who" style="--i: 1">Maya, 34. First-time buyer, on her phone at lunch.</p>
-            <blockquote style="--i: 2">“Where’s the basket? There, top right.”</blockquote>
-            <p class="note" style="--i: 3">
-              <span class="stamp">Pass</span><span>Cites “Basket (2)” in the header.</span>
-            </p>
-            <blockquote style="--i: 4">
-              “Delivery is £4.95? Why am I only seeing that now?”
-            </blockquote>
-            <p class="note" style="--i: 5">
-              <span class="stamp fail">Fix</span
-              ><span
-                >Show the delivery cost in the basket. It first appears on the payment step.
-                Screenshot 3.</span
-              >
-            </p>
+          <div class="scene" role="group" aria-label="Example: one finding from a run">
+            <div class="view" aria-hidden="true">
+              <div class="view-bar"><i></i><i></i><i></i><span>example.com/checkout</span></div>
+              <div class="view-body">
+                <span class="sk"></span>
+                <div class="view-fields"><i></i><i></i><i></i></div>
+                <p><span class="sk"></span><span class="sk"></span></p>
+                <p><span class="sk"></span><span class="sk"></span></p>
+                <p class="hit">
+                  <span>Delivery</span><span>£4.95</span>
+                  <span class="pointer">
+                    <svg viewBox="0 0 16 16"><path d="M3 1v12l3.2-3 2.1 5 2-.9-2.1-4.9H13z" /></svg>
+                    <b>Maya</b>
+                  </span>
+                </p>
+              </div>
+            </div>
+            <div class="finding">
+              <p class="who">Maya, first-time buyer</p>
+              <blockquote>“Delivery is £4.95? Why am I only seeing that now?”</blockquote>
+              <p class="note">
+                <span class="stamp fail">Fix</span
+                ><span>Show the delivery cost in the basket.</span>
+              </p>
+              <p class="tally">
+                <span class="meter" aria-hidden="true"
+                  ><span class="passed"></span><span class="passed"></span
+                  ><span class="failed"></span></span
+                >2 of 3 checks passed
+              </p>
+            </div>
           </div>
         </section>
 
