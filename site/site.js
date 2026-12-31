@@ -82,6 +82,24 @@
     select(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
   }
 
+  // Sections rise into view once, as the reader reaches them.
+  const rising = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const reached = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add('in');
+          reached.unobserve(entry.target);
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' }
+    );
+    for (const el of rising) reached.observe(el);
+  } else {
+    for (const el of rising) el.classList.add('in');
+  }
+
   // Mark the section being read in the header.
   const links = new Map(
     [...document.querySelectorAll('header.bar nav a[href^="#"]')].map((a) => [a.hash.slice(1), a])
