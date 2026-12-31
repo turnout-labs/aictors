@@ -366,7 +366,10 @@ test('two runs of an unchanged product, varying as a model does, claim nothing',
   assert.equal(metric(compared).verdict, 'usual');
   assert.ok(compared.checks.every((c) => c.change === 'same'));
   assert.deepEqual(compared.caveats, []);
-  assert.equal(compared.headline, 'Nothing changed beyond the usual variation.');
+  assert.equal(
+    compared.headline,
+    'No checks changed, and the numbers are within their usual range.'
+  );
 });
 
 test('issues: only pages checked in both runs, by path across origins', () => {
@@ -390,7 +393,7 @@ test('issues: only pages checked in both runs, by path across origins', () => {
   );
   assert.equal(
     compared.headline,
-    'No checks changed. 1 number moved, and it is unclear whether that matters. The runs also differ in address.'
+    'No checks changed. 1 number moved, and it is unclear whether that matters. The runs did not measure the same pages. An accessibility problem affects a different number of elements. The runs also differ in address.'
   );
   run.run.url = base.run.url;
   for (const page of run.audits!)
@@ -730,4 +733,32 @@ test('simulation: how often a doubling is caught', (t) => {
     assert.ok(caught.steps > steps, `steps caught ${caught.steps}`);
     assert.ok(caught.lcp > lcp, `LCP caught ${caught.lcp}`);
   }
+});
+
+test('headline: the same numbers from different pages, or a problem that spread, are not no change', () => {
+  const compared = (before: MeasuredRun, after: MeasuredRun) =>
+    compareRuns(before, after, [before]);
+  const earlier = made({ day: 1, issues: { '/': [], '/old': ['label'] }, lcp: { '/': 900 } });
+
+  const moved = compared(
+    earlier,
+    made({ issues: { '/': [], '/new': ['button-name'] }, lcp: { '/': 900 } })
+  );
+  assert.equal(metric(moved, 'accessibility').verdict, 'unclear');
+  assert.equal(metric(moved, 'lcp_ms').verdict, 'same');
+  assert.equal(moved.headline, 'No checks changed. The runs did not measure the same pages.');
+
+  // The slowest page has no number this time, and the other page's happens to agree.
+  const both = made({ day: 1, lcp: { '/': 900, '/pay': 900 } });
+  const missing = compared(both, made({ lcp: { '/': 900 } }));
+  assert.equal(metric(missing, 'lcp_ms').verdict, 'unclear');
+  assert.doesNotMatch(missing.headline, /Nothing changed/);
+
+  const spread = made({ issues: { '/': [], '/old': ['label'] }, lcp: { '/': 900 } });
+  assert.equal(compared(earlier, spread).headline, 'Nothing changed.');
+  spread.audits!.find((page) => page.issues!.length)!.issues![0]!.count = 40;
+  assert.equal(
+    compared(earlier, spread).headline,
+    'No checks changed. An accessibility problem affects a different number of elements.'
+  );
 });

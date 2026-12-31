@@ -114,7 +114,7 @@ export function compareRuns(
     checks,
     metrics,
     issues,
-    headline: headlineFor(checks, metrics, issues, differences),
+    headline: headlineFor(checks, metrics, issues, differences, unseen(base, run)),
   };
 }
 
@@ -419,9 +419,11 @@ function compareMetrics(
     const after = metric.value;
     if (metric.better === null) return 'none';
     if (before === null || after === null || !canCompare(metric.key, base, run)) return 'unclear';
-    if (isSame(metric, before, after)) return 'same';
+    // The worst of different pages can agree by accident, which says nothing.
+    const alike = isJourney(metric.key) || samePagesMeasured(metric.key, base, run);
+    if (isSame(metric, before, after)) return alike ? 'same' : 'unclear';
     if (!range || run.run.status !== 'completed') return 'unclear';
-    if (within(metric, range, after)) return 'usual';
+    if (within(metric, range, after)) return alike ? 'usual' : 'unclear';
     // A base out of the range had changed already, or was odd: this run is not news.
     if (!baseIsLike || !within(metric, range, before)) return 'unclear';
     // Nor is it when the two are close together, either side of the range's edge.
@@ -501,6 +503,11 @@ function couldMislead(
   const [was, is] = [pagesMeasured(base, key), pagesMeasured(run, key)];
   const [needed, covered] = verdict === 'better' ? [was, is] : [is, was];
   return [...needed].some((page) => !covered.has(page));
+}
+
+function samePagesMeasured(key: PageKey, a: MeasuredRun, b: MeasuredRun): boolean {
+  const [one, other] = [pagesMeasured(a, key), pagesMeasured(b, key)];
+  return one.size === other.size && [...one].every((page) => other.has(page));
 }
 
 // --- Accessibility problems ---
@@ -606,11 +613,12 @@ function headlineFor(
   checks: CheckChange[],
   metrics: MetricChange[],
   issues: IssueChange[],
-  differences: Difference[]
+  differences: Difference[],
+  notes: string[]
 ): string {
   const kinds = differences.flatMap((d) => ('kind' in d ? [d.kind] : []));
   return [
-    whatChanged(checks, metrics, issues, kinds.length > 0),
+    whatChanged(checks, metrics, issues, kinds.length > 0, notes),
     ...(kinds.length ? [`The runs also differ in ${listed(kinds)}.`] : []),
     ...differences.flatMap((d) => ('sentence' in d ? [d.sentence] : [])),
   ].join(' ');
@@ -620,7 +628,8 @@ function whatChanged(
   checks: CheckChange[],
   metrics: MetricChange[],
   issues: IssueChange[],
-  settingsDiffer: boolean
+  settingsDiffer: boolean,
+  notes: string[]
 ): string {
   const parts: string[] = [];
   for (const change of CHANGES) {
@@ -662,8 +671,11 @@ function whatChanged(
   // "Nothing changed" takes numbers that were recorded and can be compared.
   const known = judged.some((m) => m.before !== null && m.after !== null);
   const doubtful = inBoth.some((m) => m.verdict === 'unclear');
-  if (known && !oneSided && usual && !doubtful && !issues.length) {
-    return moved.length ? 'Nothing changed beyond the usual variation.' : 'Nothing changed.';
+  if (known && !oneSided && usual && !doubtful && !issues.length && !notes.length) {
+    // The range may span changes of the person's own, so it is named, not called no change.
+    return moved.length
+      ? 'No checks changed, and the numbers are within their usual range.'
+      : 'Nothing changed.';
   }
   return [
     'No checks changed.',
@@ -675,5 +687,21 @@ function whatChanged(
           `${plural(oneSided, 'number')} ${oneSided === 1 ? 'was' : 'were'} not recorded in both runs.`,
         ]
       : []),
+    ...notes,
   ].join(' ');
+}
+
+/** What the numbers and the list of problems cannot show, for a headline with nothing else to say. */
+function unseen(base: MeasuredRun, run: MeasuredRun): string[] {
+  const keys = ['lcp_ms', 'cls', 'accessibility'] as const;
+  const [before, after] = [issuesByPage(base), issuesByPage(run)];
+  const recounted = [...after].some(([page, rules]) =>
+    [...rules].some(([rule, { count }]) => (before.get(page)?.get(rule)?.count ?? count) !== count)
+  );
+  return [
+    ...(base.audits && run.audits && !keys.every((key) => samePagesMeasured(key, base, run))
+      ? ['The runs did not measure the same pages.']
+      : []),
+    ...(recounted ? ['An accessibility problem affects a different number of elements.'] : []),
+  ];
 }
