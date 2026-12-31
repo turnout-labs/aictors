@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found: Aictors</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      @font-face {
+        font-family: 'Funnel Display';
+        src: url('/fonts/funnel-display.woff2') format('woff2');
+        font-weight: 300 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Funnel Sans';
+        src: url('/fonts/funnel-sans.woff2') format('woff2');
+        font-weight: 300 800;
+        font-display: swap;
+      }
+
+      /* Aictors brand tokens: docs/brand/tokens.css is the source. */
+      /* brand-tokens:start */
+      :root {
+        color-scheme: light dark;
+
+        /* 1. Brand: the metals of Turnout Labs. No accent colour. */
+        --graphite: #151615;
+        --steel: #4b504f;
+        --mist: #adb2b1;
+        --aluminium: #d5d8d7;
+        --white: #f4f5f4;
+        --fail: #b42318;
+
+        /* 2. Semantic: what interfaces use. light-dark() picks by the element's
+           color-scheme, so the OS setting, [data-theme] or a forced-dark panel
+           all switch every token at once. */
+        --background: light-dark(var(--white), var(--graphite));
+        --foreground: light-dark(var(--graphite), var(--white));
+        --panel: light-dark(var(--aluminium), var(--graphite));
+        --card: light-dark(#fcfcfc, #1d1f1e);
+        --secondary: light-dark(#e6e8e7, #262827);
+        --secondary-foreground: var(--foreground);
+        --muted: light-dark(#e6e8e7, #262827);
+        --muted-foreground: light-dark(var(--steel), var(--mist));
+        --accent: light-dark(#e0e3e2, #303332);
+        --accent-foreground: var(--foreground);
+        --primary: light-dark(var(--graphite), var(--white));
+        --primary-foreground: light-dark(var(--white), var(--graphite));
+        --primary-hover: light-dark(#363938, var(--aluminium));
+        --destructive: light-dark(var(--fail), #f2786f);
+        --border: light-dark(#cdd1d0, #363938);
+        --input: light-dark(#6c7271, #858b8a);
+        --ring: var(--foreground);
+        --success: var(--foreground);
+        --success-ink: var(--foreground);
+        --warning: light-dark(#8b918f, #858b8a);
+        --warning-ink: var(--muted-foreground);
+
+        /* 3. Type */
+        --font-sans:
+          'Funnel Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        --font-display: 'Funnel Display', var(--font-sans);
+        --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+        --tracking-display: -0.03em;
+        --tracking-heading: -0.02em;
+        --tracking-stamp: 0;
+
+        --type-ui: 400 0.875rem/1.5 var(--font-sans);
+
+        /* Shared rhythm and controls */
+        --space-1: 0.25rem;
+        --space-2: 0.5rem;
+        --space-3: 0.75rem;
+        --space-4: 1rem;
+        --space-6: 1.5rem;
+        --space-8: 2rem;
+        --control-sm: 2rem;
+        --control-md: 2.5rem;
+        --control-lg: 2.875rem;
+
+        /* 3. Shape: square, cut from sheet. Only dots and spinners are round. */
+        --radius-page: 0;
+        --radius-stamp: 0;
+        --radius-md: 0;
+        --radius-lg: 0;
+
+        /* 3. Motion: answers an action, never an entrance */
+        --ease-snap: cubic-bezier(0.23, 1, 0.32, 1);
+        --ease-glide: cubic-bezier(0.77, 0, 0.175, 1);
+        --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+        --duration-press: 140ms;
+        --duration-quick: 180ms;
+        --duration-base: 250ms;
+        --duration-slow: 360ms;
+      }
+      /* One verdict mark. Repeated rows stay level for scanning. */
+      .stamp {
+        display: inline-block;
+        flex: none;
+        vertical-align: middle;
+        font: 500 0.8125rem/1 var(--font-sans);
+        letter-spacing: var(--tracking-stamp);
+        padding: 5px 8px;
+        border: 1px solid currentColor;
+        border-radius: var(--radius-stamp);
+        background: var(--card);
+      }
+      .run-sheet {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: clamp(var(--space-4), 3vw, var(--space-6));
+        font-variant-numeric: tabular-nums;
+      }
+      .run-sheet .stamp.lead {
+        font-size: 0.9375rem;
+        padding: 0.4375rem 0.75rem;
+      }
+      .meter {
+        display: flex;
+        height: var(--space-1);
+        gap: 2px;
+        overflow: hidden;
+        background: var(--muted);
+      }
+      .meter .passed {
+        background: var(--success);
+      }
+      .meter .failed {
+        background: var(--destructive);
+      }
+      .meter .error {
+        background: var(--warning);
+      }
+      .stamp::first-letter {
+        text-transform: uppercase;
+      }
+      /* A failed verdict is solid, so it is found without relying on red. */
+      .stamp.failed,
+      .stamp.fail {
+        background: var(--destructive);
+        border-color: var(--destructive);
+        color: var(--card);
+      }
+      /* The one texture: folded steel, cropped to its box and never stretched. */
+      .steel {
+        display: block;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .btn.primary {
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-color: var(--primary);
+      }
+      .btn.primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        color: var(--primary-foreground);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .btn:active {
+          transform: none !important;
+        }
+      }
+      /* Texture is decoration: drop it when someone asks for more contrast. */
+      @media (prefers-contrast: more) {
+        .steel {
+          display: none;
+        }
+      }
+      /* Printed reports stay light. */
+      @media print {
+        :root {
+          color-scheme: light;
+        }
+      }
+      /* brand-tokens:end */
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-content: center;
+        padding: 24px;
+        background: var(--background);
+        color: var(--foreground);
+        font: 17px/1.6 var(--font-sans);
+      }
+      h1 {
+        font: 400 clamp(2rem, 5vw, 3rem) / 1.1 var(--font-display);
+        letter-spacing: var(--tracking-display);
+        margin: 0 0 12px;
+      }
+      p {
+        margin: 0 0 24px;
+        color: var(--muted-foreground);
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 0.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>This page is not here.</h1>
+      <p>The address may have changed, or it never existed.</p>
+      <p><a href="/">Go to aictors.app</a></p>
+    </main>
+  </body>
+</html>

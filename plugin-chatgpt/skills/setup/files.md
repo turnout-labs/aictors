@@ -1,0 +1,25 @@
+# Aictors files
+
+Shared by the `setup`, `run`, `open` and `doctor` skills.
+
+## The files
+
+Everything lives in `.aictors/` at the project root, committed except `.live/`. Actors and checklists are strict, with limits on each field: `start_run` names each field to fix.
+
+```jsonc
+// aictors.json
+{"format": "aictors/1", "local_base_url": null, "headless": false, "model_screenshots": "on_request", "safety": "third_party"}
+// actors/first-time-shopper.json
+{"name": "First-time shopper", "description": "Price-sensitive, on a phone, new to the site",
+ "system_prompt": "You are buying a gift on a tight budget and compare prices before features.",
+ "knowledge": [{"kind": "account", "title": "Test login", "content": "Use the shopper account from supabase/seed.sql"}],
+ "persist_login": false}
+// checklists/checkout.json
+{"name": "Checkout", "actor": "first-time-shopper", "url": "http://localhost:3000",
+ "instructions": "Buy the cheapest mug as a guest. Stop at the payment step.",
+ "checks": [{"key": "guest-checkout", "description": "Guest checkout needs no account", "type": "pass_fail", "on_failure": "stop"},
+            {"key": "shipping-early", "description": "Shipping cost is shown before payment", "type": "pass_fail"},
+            {"key": "order-total", "description": "Record the order total", "type": "informational"}]}
+```
+
+A local run swaps the checklist URL's origin for `local_base_url` when it is set. `runs/<stamp>-<checklist>/` (`run.json`, `activity.jsonl`, `shots/`) is written by the server; never edit it.

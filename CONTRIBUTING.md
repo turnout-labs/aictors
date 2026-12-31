@@ -35,6 +35,10 @@ Conventions:
 - `test/no-model.test.ts` holds the policy line in the README: nothing in the MCP server calls a model, and nothing uses a Claude subscription. Keep it passing.
 - No emdash characters, in code or prose. British English in prose.
 
+## Cloud runs against another server
+
+`aictors login` and `aictors run --cloud` (`src/backsaw.ts`, `src/cloud.ts`) talk to https://backsaw.app. Set `AICTORS_BACKSAW_URL` to use another address in development: `https://`, or `http://` on this computer only. A sign-in belongs to the server that issued it, so sign in again after changing it; setting `AICTORS_HOME` to a scratch folder as well keeps your own sign-in. The tests use the stand-in in `test/helpers/fake-backsaw.ts`.
+
 ## Changesets
 
 Every pull request that changes what `aictors` does includes a changeset:
@@ -55,13 +59,19 @@ Publishing goes through npm trusted publishing: npm exchanges the job's GitHub O
 
 The plugin follows the package's version: `pnpm version-packages` runs `scripts/sync-plugin-version.mjs`, which sets `plugin.json`'s `version` and every `aictors@x.y.z` pin in `plugin/`, so the "Version packages" pull request moves both. `test/plugin.test.ts` fails if they drift, or if the actor agent names a tool the server does not register. Check a change with `claude plugin validate plugin --strict`. The plugin is submitted to the Claude plugin directory from this repository with the plugin path `plugin`, tracking `main`; the directory picks up each new commit.
 
+## The ChatGPT plugin
+
+`plugin-chatgpt/` is the plugin for Codex and the ChatGPT desktop app, listed by `.agents/plugins/marketplace.json`, so `codex plugin marketplace add turnout-labs/aictors` installs it from `main`. It carries the same four skills, written for a session that plays the actor itself, and follows the package's version the same way.
+
+It keeps the `.codex-plugin/plugin.json` and `.mcp.json` layout on purpose. With the portable layout (`plugin.json` and `mcp.json` at the root), Codex starts the server in the plugin's cache folder and does not say where the project is, so Aictors cannot find `.aictors/`. Codex also passes a server only the environment variables named in `env_vars`: Aictors' own, the display on Linux, and the proxy and npm cache settings `npx` needs for its first download. To try a change, run `codex plugin marketplace add .` and `codex plugin add aictors@aictors` with `CODEX_HOME` set to an empty folder.
+
 ## browser-toolset
 
 The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stunt-double/stuntkit/tree/main/packages/browser-toolset) in StuntKit, on npm. It is pinned to an exact version in `devDependencies` and bundled into `dist/` by tsup's `noExternal`, so `aictors` has no runtime dependency on it. To take a new version, bump the pin, run `pnpm install` and add a changeset.
 
 ## The website
 
-`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
+`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML page, a 404 page and their assets, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Cloudflare Workers Builds deploys it with `npx wrangler deploy` whenever a change to `site/` or `wrangler.jsonc` reaches `main`, so there is nothing to run by hand. For search engines and AI agents it also serves `robots.txt`, `sitemap.xml`, `llms.txt` (a plain summary with setup commands and links to the docs) and `og.png`, the social card. The FAQ on the page is repeated in its JSON-LD, so change both together, and keep `llms.txt` in step with the README. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
 
 ## Where this came from
 

@@ -96,6 +96,17 @@ before(async () => {
     const json = (status: number, body: unknown) =>
       res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
     const form = new URLSearchParams(raw);
+    if (url.pathname === '/.well-known/oauth-authorization-server') {
+      // By whichever name it was asked: `localhost` is another origin.
+      const at = `http://${req.headers.host}`;
+      return json(200, {
+        issuer: at,
+        authorization_endpoint: `${at}/oauth/authorize`,
+        token_endpoint: `${at}/oauth/token`,
+        registration_endpoint: `${at}/oauth/register`,
+        revocation_endpoint: `${at}/oauth/revoke`,
+      });
+    }
     if (url.pathname === '/oauth/register') {
       const body = JSON.parse(raw);
       assert.equal(body.client_name, 'Aictors');
@@ -217,7 +228,7 @@ async function signedIn(options: Parameters<typeof createAccount>[0] = {}) {
 /** Make the stored access token old enough to need a refresh. */
 async function expire(): Promise<void> {
   const all = await credentials();
-  all.account.expires_at = Date.now() - 1000;
+  all.backsaw.expires_at = Date.now() - 1000;
   await writeFile(file(), JSON.stringify(all), { mode: 0o600 });
 }
 
@@ -277,7 +288,7 @@ test('the CLI signs in, says what it reaches, and signs out', async () => {
   assert.equal(await before.exit, 1);
   assert.match(
     before.out(),
-    /You are not signed in\.\nRuns on this computer do not need an account/
+    /You are not signed in to Backsaw\.\nRuns on this computer do not need it/
   );
   assert.deepEqual(seen, [], 'nothing is asked of Backsaw while signed out');
 
@@ -300,12 +311,12 @@ test('the CLI signs in, says what it reaches, and signs out', async () => {
   assert.equal(await login.exit, 0, login.out());
   assert.match(
     login.out(),
-    /You are signed in with Backsaw\. This computer can reach:\n\n {2}Mug Shop\n {2}Tea Shop/
+    /Signed in to Backsaw \(\S+\)\.\nThis computer can reach:\n\n {2}Mug Shop\n {2}Tea Shop/
   );
   await refused(back);
 
   const stored = await credentials();
-  assert.equal(stored.account.issuer, origin);
+  assert.equal(stored.backsaw.origin, origin);
   assert.equal(stored.connection.api_key, 'sk-kept', 'the model connection is kept');
   assert.equal((await stat(file())).mode & 0o777, 0o600);
   assert.deepEqual(await readdir(home), ['credentials.json'], 'no lock is left behind');
@@ -315,18 +326,18 @@ test('the CLI signs in, says what it reaches, and signs out', async () => {
   assert.match(again.out(), /already signed in[^]+Mug Shop[^]+aictors logout/);
   const who = cli('whoami');
   assert.equal(await who.exit, 0);
-  assert.match(who.out(), /signed in with Backsaw[^]+Tea Shop/);
+  assert.match(who.out(), /signed in to Backsaw[^]+Tea Shop/);
 
   const logout = cli('logout');
   assert.equal(await logout.exit, 0);
-  assert.equal(logout.out(), 'You are signed out.\n');
+  assert.equal(logout.out(), 'Signed out of Backsaw.\n');
   assert.equal(refresh.size, 0, 'the refresh token was revoked');
-  assert.equal((await credentials()).account, undefined);
+  assert.equal((await credentials()).backsaw, undefined);
   assert.equal((await credentials()).connection.api_key, 'sk-kept');
   for (const run of [again, who, logout]) assertNoSecrets(run.out(), 'the terminal');
   const twice = cli('logout');
   await twice.exit;
-  assert.equal(twice.out(), 'You were not signed in.\n');
+  assert.equal(twice.out(), 'You were not signed in to Backsaw.\n');
 });
 
 test('stray requests and a wrong state are refused and do not end the sign-in', async () => {
@@ -397,7 +408,7 @@ test('not approving, and an account with no project, are explained', async () =>
   await fetch(approve(flow.url, false));
   assert.deepEqual(await flow.done, {
     ok: false,
-    message: 'The sign-in was not approved, so nothing was connected.',
+    message: 'The sign-in was cancelled in the browser, so nothing was connected.',
   });
 
   projects = [];
@@ -464,8 +475,8 @@ test('only an https Backsaw is used, or one on this computer', async () => {
   ]) {
     process.env.AICTORS_BACKSAW_URL = address;
     const account = createAccount({ fetch: never });
-    await assert.rejects(account.signIn(), /must be an https address/);
-    assert.match((await account.status()).message!, /must be an https address/);
+    await assert.rejects(account.signIn(), /must be an https:\/\/ address/);
+    assert.match((await account.status()).message!, /must be an https:\/\/ address/);
   }
 });
 
@@ -475,7 +486,7 @@ test('tokens go only to the origin that issued them, and no redirect is followed
   const asked: string[] = [];
   const spy: typeof fetch = async (url, init) => {
     asked.push(String(url));
-    assert.equal(init?.redirect, 'error');
+    assert.equal(init?.redirect, 'manual');
     assert.ok(init?.signal, 'every request can time out');
     return fetch(url, init);
   };
@@ -483,14 +494,17 @@ test('tokens go only to the origin that issued them, and no redirect is followed
   assert.equal((await other.status()).signed_in, false);
   assert.deepEqual(asked, []);
   // Signing out still reaches the one that issued them.
-  assert.deepEqual(await other.signOut(), { was: true, message: null });
-  assert.deepEqual(asked, [`${origin}/oauth/revoke`]);
+  assert.equal(await other.signOut(), 'Signed out of Backsaw.');
+  assert.deepEqual(asked, [
+    `${origin}/.well-known/oauth-authorization-server`,
+    `${origin}/oauth/revoke`,
+  ]);
 });
 
 test('nothing is asked of Backsaw while signed out', async () => {
   const account = createAccount({ fetch: () => assert.fail('a request was made') });
   assert.equal((await account.status()).signed_in, false);
-  assert.deepEqual(await account.signOut(), { was: false, message: null });
+  assert.equal(await account.signOut(), 'You were not signed in to Backsaw.');
   assert.deepEqual(await readdir(home), []);
 });
 
@@ -523,7 +537,7 @@ test('a sign-in that replaces another ends the earlier one, where it was made', 
   await first.done;
   await fetch(approve(second.url));
   await second.done;
-  const { account } = await credentials();
+  const { backsaw: account } = await credentials();
   assert.deepEqual([...refresh], [account.refresh_token], 'only the stored one is live');
 
   // The same server by another name is another Backsaw.
@@ -542,7 +556,7 @@ test('a sign-in that replaces another ends the earlier one, where it was made', 
   await fetch(back);
   assert.deepEqual(await flow.done, { ok: true });
   assert.equal(asked.at(-1), `${origin}/oauth/revoke`);
-  assert.deepEqual([...refresh], [(await credentials()).account.refresh_token]);
+  assert.deepEqual([...refresh], [(await credentials()).backsaw.refresh_token]);
 });
 
 test('a sign-in that cannot be saved is revoked, and leaves no token or path behind', async () => {
@@ -577,8 +591,7 @@ test('the page in the sign-in tab escapes its text', () => {
   let html = '';
   const res = { writeHead: () => {}, end: (text: string) => (html = text) };
   sendAccountPage(res as unknown as ServerResponse, 400, '<b>&', `"'<script>`);
-  assert.doesNotMatch(html, /<b>|<script/);
-  assert.match(html, /&#60;b&#62;&#38;.*&#34;&#39;&#60;script&#62;/);
+  assert.ok(html.includes('<h1>&#60;b&#62;&#38;</h1><p>&#34;&#39;&#60;script&#62;</p>'), html);
 });
 
 // ── Locks ───────────────────────────────────────────────────────────────────
@@ -665,7 +678,7 @@ test('one refresh serves every caller, in this process and across instances', as
   const all = await Promise.all([one, one, two, two, one].map((a) => a.status()));
   for (const s of all) assert.deepEqual(s.projects, ['Mug Shop', 'Tea Shop']);
   assert.equal(count('POST /oauth/token'), 2, 'the sign-in, then one refresh');
-  assert.ok(refresh.has((await credentials()).account.refresh_token), 'the live one is stored');
+  assert.ok(refresh.has((await credentials()).backsaw.refresh_token), 'the live one is stored');
 });
 
 test('two processes refresh once between them', async () => {
@@ -713,7 +726,7 @@ test('invalid_grant signs out; a network error, a server error or a proxy’s 4x
     assert.match(s.message!, /could not be reached to list your projects/);
     assertNoSecrets(JSON.stringify(s), `a ${status}`);
   }
-  assert.ok((await credentials()).account);
+  assert.ok((await credentials()).backsaw);
   broken = null;
   assert.equal((await account.status()).message, null, 'and it recovers');
 
@@ -723,7 +736,7 @@ test('invalid_grant signs out; a network error, a server error or a proxy’s 4x
   assert.equal(s.signed_in, false);
   assert.match(s.message!, /sign-in has ended/);
   assertNoSecrets(JSON.stringify(s), 'a refusal');
-  assert.equal((await credentials()).account, undefined);
+  assert.equal((await credentials()).backsaw, undefined);
   assert.equal((await resolveConnection())?.apiKey, 'sk-kept');
 });
 
@@ -735,17 +748,18 @@ test('signing out during a refresh stays signed out, and revokes the new tokens'
   await until('the refresh', () => count('POST /oauth/token') === 2);
   await account.signOut();
   assert.equal((await status).signed_in, false);
-  assert.equal((await credentials()).account, undefined);
+  assert.equal((await credentials()).backsaw, undefined);
   assert.equal(refresh.size, 0);
 });
 
 test('signing out offline still forgets, and says the connection may live on', async () => {
   await signedIn();
   const offline = createAccount({ fetch: () => Promise.reject(new Error('offline')) });
-  const { was, message } = await offline.signOut();
-  assert.equal(was, true);
-  assert.match(message!, /signed out on this computer, but Backsaw could not be told/);
-  assert.equal((await credentials()).account, undefined);
+  assert.match(
+    await offline.signOut(),
+    /Signed out on this computer, but Backsaw could not be told/
+  );
+  assert.equal((await credentials()).backsaw, undefined);
 });
 
 test('saving the model connection and signing in at once keep each other', async () => {
@@ -759,7 +773,7 @@ test('saving the model connection and signing in at once keep each other', async
   ]);
   assert.deepEqual(await flow.done, { ok: true });
   const all = await credentials();
-  assert.ok(all.account.refresh_token);
+  assert.ok(all.backsaw.refresh_token);
   assert.equal(all.connection.api_key, 'sk-kept');
 });
 
@@ -833,13 +847,13 @@ test('Studio signs in through its own tab, and no token reaches the page or the 
 
   // Saved from the page while signed in, and the account is still there.
   await api('/connection', { provider: 'anthropic', model: 'm', api_key: 'sk-page' });
-  assert.ok((await credentials()).account);
+  assert.ok((await credentials()).backsaw);
 
-  const { account } = await credentials();
+  const { backsaw: account } = await credentials();
   for (const s of [account.access_token, account.refresh_token, account.client_id]) secrets.add(s);
-  for (const name of await readdir(project, { recursive: true })) {
-    const full = join(project, name);
-    if ((await stat(full)).isFile()) assertNoSecrets(await readFile(full, 'utf8'), name);
+  for (const entry of await readdir(project, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    assertNoSecrets(await readFile(join(entry.parentPath, entry.name), 'utf8'), entry.name);
   }
   const out = JSON.parse((await api('/account/sign-out', {})).text);
   assert.equal(out.signed_in, false);
@@ -925,7 +939,7 @@ test('Settings: sign in, cancel, the projects, sign out', async (t) => {
   await tab!.goto(approve(tab!.url(), false)).catch(() => {});
   await tab!.getByRole('heading', { name: 'You are not signed in' }).waitFor();
   await tab!.close();
-  await section.getByText(/was not approved/).waitFor();
+  await section.getByText(/was cancelled in the browser/).waitFor();
   await shoot('not-approved');
 
   [tab] = await Promise.all([context.waitForEvent('page'), link.click()]);
@@ -947,13 +961,13 @@ test('Settings: sign in, cancel, the projects, sign out', async (t) => {
     'nothing overflows at 390px'
   );
 
-  const { account } = await credentials();
+  const { backsaw: account } = await credentials();
   for (const s of [account.access_token, account.refresh_token, account.client_id]) secrets.add(s);
   assertNoSecrets(bodies + (await page.content()), 'the Studio page');
   assert.equal(new URL(page.url()).origin, base);
 
   await section.getByRole('button', { name: 'Sign out' }).click();
   await link.waitFor();
-  assert.equal((await credentials()).account, undefined);
+  assert.equal((await credentials()).backsaw, undefined);
   assert.deepEqual(errors, []);
 });

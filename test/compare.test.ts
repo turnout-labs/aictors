@@ -762,3 +762,11 @@ test('headline: the same numbers from different pages, or a problem that spread,
     'No checks changed. An accessibility problem affects a different number of elements.'
   );
 });
+
+test('a cloud run and a local one are not alike', () => {
+  const base = made({ day: 1, values: { steps: 5 } });
+  const cloud = made({ values: { steps: 9 }, runner: { kind: 'cloud' } as Partial<Run['runner']> });
+  const compared = compareRuns(base, cloud, [base]);
+  assert.match(compared.headline, /The runs also differ in browser location\./);
+  assert.equal(metric(compared).verdict, 'unclear');
+});

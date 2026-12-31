@@ -1615,6 +1615,11 @@
         { class: 'section-note', id: 'account-grant' },
         'The connection acts as you: it can do whatever your role on each project allows, including making changes. You can remove it at any time in your Backsaw settings.'
       );
+      const email = h(
+        'p',
+        { class: 'section-note' },
+        'If you use Backsaw with an email address, sign in to Backsaw in this browser first.'
+      );
       // A real link, so no popup blocker stops the tab. The click starts the
       // sign-in, and the tab waits on the server for it.
       const begin = (event) => {
@@ -1627,6 +1632,7 @@
       };
       return [
         note,
+        email,
         h(
           'div',
           { class: 'form-actions' },
@@ -1749,7 +1755,8 @@
       h(
         'p',
         { class: 'section-note' },
-        'Optional. Runs on this computer do not need an account; signing in connects this computer to your Backsaw projects.'
+        'Optional: runs on this computer do not need an account. Signing in lets you run a checklist in a browser hosted by Backsaw, from your terminal, in projects that have hosted checklists turned on: ',
+        h('code', {}, 'npx aictors run <checklist> --cloud')
       ),
       card
     );

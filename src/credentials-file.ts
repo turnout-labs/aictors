@@ -1,9 +1,9 @@
 // The file behind the Studio's secrets: `~/.aictors/credentials.json`
 // (mode 0600, in a 0700 folder), never the project's `.aictors/`, never a
 // log and never the page. It holds the person's model connection (read only by
-// credentials.ts) and their account (read only by account.ts). This module only
-// reads and writes the file: it knows nothing of models or keys
-// (test/no-model.test.ts).
+// credentials.ts) and their Backsaw sign-in (read only by account.ts). This
+// module only reads and writes the file: it knows nothing of models, keys or
+// tokens (test/no-model.test.ts).
 
 import { randomUUID } from 'node:crypto';
 import { closeSync, openSync, readFileSync, rmSync, statSync, writeSync } from 'node:fs';
@@ -16,8 +16,8 @@ const CredentialsSchema = z
   .object({
     /** The model connection: credentials.ts parses it. */
     connection: z.unknown().optional(),
-    /** The sign-in: account.ts parses it. */
-    account: z.unknown().optional(),
+    /** The Backsaw sign-in: account.ts parses it. */
+    backsaw: z.unknown().optional(),
   })
   .loose();
 export type Credentials = z.infer<typeof CredentialsSchema>;

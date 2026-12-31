@@ -25,7 +25,16 @@ claude plugin marketplace add https://aictors.app/marketplace.json
 claude plugin install aictors@aictors
 ```
 
-In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one. Your agent plays the actor itself, so there is no model connection to set up. Codex and other MCP clients work too: [setup for each](docs/coding-agents.md).
+In Claude Code, `/aictors:setup` writes your first actor and checklists, and `/aictors:run <checklist>` runs one. Your agent plays the actor itself, so there is no model connection to set up.
+
+In Codex or the ChatGPT desktop app, install the plugin and ask for the same things in your own words, such as "Set up Aictors in this project":
+
+```sh
+codex plugin marketplace add turnout-labs/aictors
+codex plugin add aictors@aictors
+```
+
+Other MCP clients work too: [setup for each](docs/coding-agents.md).
 
 Both keep everything in the same `.aictors/` folder in your project, so a run your agent starts shows up in Studio, and every run is a file you can commit and share with your team.
 
@@ -49,6 +58,17 @@ A new project starts with a guided setup on one page: Studio finds your product 
 
 More on setup, the model connection and run limits: [docs/studio.md](docs/studio.md).
 
+## In the cloud
+
+`aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of on your computer, and brings the results back to `.aictors/runs/` like any other run. You sign in with your Backsaw account, and the run uses your Backsaw plan's browser minutes and AI allowance, so there is no model connection to set up.
+
+```sh
+npx aictors login
+npx aictors run checkout --cloud
+```
+
+It is for Backsaw projects with hosted checklists turned on, which is not everyone yet. Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
+
 ## In Backsaw
 
 [Backsaw](https://backsaw.app) can give its coding sessions Aictors, so the agent working on a task runs your checklists against its change before it opens the pull request.
@@ -60,10 +80,11 @@ More on setup, the model connection and run limits: [docs/studio.md](docs/studio
 ```sh
 npx aictors studio [dir]           # open Studio for a project (the default in a terminal; --port, --no-open)
 npx aictors run <checklist>        # run a checklist on your model connection (--resume, --max-steps)
+npx aictors run <checklist> --cloud # run it in a browser hosted by Backsaw (--url, --project, --max-steps)
+npx aictors login                  # sign in to Backsaw, for cloud runs (--no-open); also `logout` and `whoami`
 npx aictors mcp                    # the MCP server; your coding agent starts this for you
 npx aictors view [dir]             # a read-only viewer for a project's runs
-npx aictors login                  # optional: sign in with Backsaw (also logout, whoami)
-npx aictors doctor                 # checks Node, Chrome, the viewer port, the project and how runs are billed
+npx aictors doctor                 # checks Node, Chrome, the viewer port, the project, how runs are billed and your Backsaw sign-in
 ```
 
 The tools your coding agent gets are listed in [docs/coding-agents.md](docs/coding-agents.md#tools).
@@ -94,16 +115,17 @@ The full rules: [docs/files-and-safety.md#safety](docs/files-and-safety.md#safet
 
 ### Which AI model it uses
 
-Aictors only ever uses a model you chose.
+On your computer, Aictors only ever uses a model you chose.
 
 - **In your coding agent**, the agent plays the actor. Aictors never calls a model of its own, never starts an agent and never reads an agent's credentials.
 - **In Studio**, runs use only the connection you set up: an Anthropic API key or an OpenAI-compatible endpoint (OpenAI, OpenRouter, or a local server such as Ollama or LM Studio). Your key stays in `~/.aictors/credentials.json`, readable by you only, and never reaches the page or the project.
+- **In a cloud run** (`--cloud`), Backsaw runs the actor on your Backsaw project's AI allowance. Your own model connection is not used or sent.
 
 Nothing in this package uses a Claude subscription: no claude.ai sign-in, no Claude Code credentials, no `claude` process. `test/no-model.test.ts` fails the build if any of that changes.
 
 ### Account
 
-You do not need one: everything above works without signing in. If you use [Backsaw](https://backsaw.app), you can connect this computer to your projects with the same sign-in, in Studio's Settings or with `npx aictors login`. What that allows, and where it is kept: [docs/studio.md](docs/studio.md#backsaw-account).
+Only cloud runs need one: your Backsaw account, signed in from Studio's Settings or with `npx aictors login`. Everything else works without signing in. What signing in allows, and where it is kept: [docs/studio.md](docs/studio.md#backsaw-account).
 
 ### Requirements
 
@@ -117,4 +139,4 @@ For visual changes, see the [brand guide and design kit](docs/brand.md).
 
 ## Licence
 
-[Apache-2.0](./LICENSE), copyright 2026 Turnout Labs Ltd. Aictors is a trademark of Turnout Labs Ltd.
+[Apache-2.0](./LICENSE), copyright 2027 Turnout Labs Ltd. Aictors is a trademark of Turnout Labs Ltd.

@@ -202,7 +202,8 @@ function screenOf(run: Run): string {
   ]);
 }
 
-const browserOf = (run: Run): string => run.runner.browser ?? 'local';
+const browserOf = (run: Run): string =>
+  run.runner.kind === 'cloud' ? 'cloud' : (run.runner.browser ?? 'local');
 
 const samePlayer = (a: Run, b: Run): boolean =>
   playedBy(a) === playedBy(b) && providerOf(a) === providerOf(b);

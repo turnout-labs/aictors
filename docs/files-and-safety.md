@@ -24,6 +24,8 @@ A run on your computer swaps the site in a checklist's URL for `local_base_url`,
 
 A Studio run's `run.json` says which model it ran on: `runner` gains `model` (`{"provider": "anthropic", "id": "claude-opus-5-5"}`) and, once it finishes, `usage` (`steps`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cost_usd`). Both are optional, so older files read as before.
 
+A [cloud run](cloud.md) has `runner.kind` `cloud`, with `run_id` and `url`, its page in Backsaw. It keeps no step pictures, so it has no `steps/` folder and its activity lines name no `shot`. It has no `audits.json` either, so its pages have no load or accessibility numbers.
+
 `activity.jsonl` has a line per tool call (`at`, `tool`, `input`, `text`). Since `run.json` revision 2, a browser step's line also has:
 
 - `ms`: how long the step took.

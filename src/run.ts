@@ -198,7 +198,7 @@ type Active = {
 type ChecklistActive = Extract<Active, { kind: 'checklist' }>;
 type InterviewActive = Extract<Active, { kind: 'interview' }>;
 
-/** The checklist URL with its origin swapped for `local_base_url`. */
+/** The checklist URL with its origin swapped for `local_base_url`, or for `--url` in the cloud. */
 export function rebase(url: string, localBase: string | null | undefined): string {
   if (!localBase) return url;
   const target = new URL(url);
@@ -210,6 +210,32 @@ export function rebase(url: string, localBase: string | null | undefined): strin
 function stamp(date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`;
+}
+
+/** A new folder under `runs/` or `interview-runs/`, named for when it started, and its path. */
+export async function newRunDir(
+  root: string,
+  folder: 'runs' | 'interview-runs',
+  slug: string,
+  startedAt?: Date
+): Promise<[string, string]> {
+  await mkdir(join(root, folder), { recursive: true });
+  // Two started in the same second get a suffix rather than one folder. An id
+  // taken in the other folder is skipped too: the running marker and the stop
+  // flag are keyed by id alone.
+  const other = folder === 'runs' ? 'interview-runs' : 'runs';
+  for (let n = 1; ; n++) {
+    const id = `${stamp(startedAt)}-${slug}${n > 1 ? `-${n}` : ''}`;
+    if (await stat(join(root, other, id)).catch(() => null)) continue;
+    const made = await mkdir(join(root, folder, id)).then(
+      () => true,
+      (err: NodeJS.ErrnoException) => {
+        if (err.code === 'EEXIST') return false;
+        throw err;
+      }
+    );
+    if (made) return [id, join(root, folder, id)];
+  }
 }
 
 const now = () => new Date().toISOString();
@@ -406,7 +432,7 @@ export class LocalSession {
       urls: [run.url, checklist.url],
       browserConfig: checklist.browser_config,
     });
-    if (!input.resume) [run.id, dir] = await this.newRunDir('runs', input.checklist);
+    if (!input.resume) [run.id, dir] = await newRunDir(this.root, 'runs', input.checklist);
     run.runner = { ...run.runner, browser: where };
     // A resumed run keeps what it measured until it gets to that page again.
     const audits = (input.resume && (await readAudits(this.root, run.id))) || [];
@@ -550,27 +576,6 @@ export class LocalSession {
       tempProfile,
       everyScreenshot: config.model_screenshots === 'every_action',
     };
-  }
-
-  /** A new folder under `runs/` or `interview-runs/`, named for when it started. */
-  private async newRunDir(folder: string, slug: string): Promise<[string, string]> {
-    await mkdir(join(this.root, folder), { recursive: true });
-    // Two started in the same second get a suffix rather than one folder. An id
-    // taken in the other folder is skipped too: the running marker and the stop
-    // flag are keyed by id alone.
-    const other = folder === 'runs' ? 'interview-runs' : 'runs';
-    for (let n = 1; ; n++) {
-      const id = `${stamp()}-${slug}${n > 1 ? `-${n}` : ''}`;
-      if (await stat(join(this.root, other, id)).catch(() => null)) continue;
-      const made = await mkdir(join(this.root, folder, id)).then(
-        () => true,
-        (err: NodeJS.ErrnoException) => {
-          if (err.code === 'EEXIST') return false;
-          throw err;
-        }
-      );
-      if (made) return [id, join(this.root, folder, id)];
-    }
   }
 
   /** One of the browser toolset's direct tools, on the active run's browser. */
@@ -895,7 +900,8 @@ export class LocalSession {
       urls: [run.url, interview.url],
       browserConfig: interview.browser_config,
     });
-    if (!input.resume) [run.id, dir] = await this.newRunDir('interview-runs', input.interview);
+    if (!input.resume)
+      [run.id, dir] = await newRunDir(this.root, 'interview-runs', input.interview);
     run.runner = { ...run.runner, browser: where };
     this.active = {
       ...browser,

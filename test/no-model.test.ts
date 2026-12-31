@@ -4,11 +4,14 @@
  * Inside Claude Code (`aictors mcp`) this package is a tool provider and
  * nothing more: the person's own session does every bit of reasoning, so the
  * MCP server and everything it imports make no model calls, never read a
- * model key, never see the person's account and never start a process. The
- * standalone Studio may call a model, but only on a connection the person
- * configures (their own Anthropic API key or an OpenAI-compatible endpoint),
- * through one module, model.ts, which only the standalone runner imports. The
- * optional account (account.ts) is reached only from the Studio and the CLI. Nothing anywhere uses a Claude subscription: no model SDK, no
+ * model key and never start a process. Nor do they reach the person's Backsaw
+ * sign-in (account.ts), which is the Studio's and the command line's, or start a
+ * cloud run: `aictors run --cloud` (cloud.ts, backsaw.ts) is the command line's
+ * alone, and never calls a model or reads its key. The standalone Studio may
+ * call a model, but only on a connection the person configures (their own
+ * Anthropic API key or an OpenAI-compatible endpoint), through one module,
+ * model.ts, which only the standalone runner imports. Nothing anywhere uses a
+ * Claude subscription: no model SDK, no
  * claude.ai login, no `claude` process, no reading `~/.claude` or Claude
  * Code's credentials. These scans fail the build if any of that changes.
  */
@@ -76,6 +79,9 @@ const STANDALONE = [
   'setup-routes.ts',
   'setup.ts',
   'open-browser.ts',
+  'credentials-file.ts',
+  'backsaw.ts',
+  'cloud.ts',
 ];
 
 test('the MCP server never reaches the model client, the keys, the Studio or a process', async () => {
@@ -91,6 +97,34 @@ test('the MCP server never reaches the model client, the keys, the Studio or a p
       `${file} names a model API`
     );
     assert.doesNotMatch(text, /child_process/, `${file} uses child_process`);
+  }
+});
+
+test("cloud runs are the command line's alone, and never reach a model or its key", async () => {
+  for (const { file, text } of await sources()) {
+    const imports = localImports(text, file);
+    if (imports.includes('cloud.ts')) assert.equal(file, 'cli.ts', file);
+    if (imports.includes('backsaw.ts')) {
+      assert.ok(['cli.ts', 'cloud.ts', 'account.ts'].includes(file), file);
+    }
+    // The sign-in has one reader.
+    if (file !== 'account.ts') assert.doesNotMatch(text, /access_token|refresh_token/, file);
+  }
+  // The sign-in is handed to cloud.ts, which cannot reach the file it is kept in.
+  const cloud = await graphOf('cloud.ts');
+  assert.ok(cloud.has('backsaw.ts') && cloud.has('files.ts'), 'the graph is followed');
+  assert.ok(!cloud.has('credentials-file.ts') && !cloud.has('account.ts'));
+  const graph = new Map([...cloud, ...(await graphOf('account.ts'))]);
+  assert.ok(graph.has('credentials-file.ts'), 'the graph is followed');
+  for (const file of ['model.ts', 'runner.ts', 'credentials.ts', 'setup-draft.ts', 'studio.ts']) {
+    assert.ok(!graph.has(file), `cloud.ts reaches ${file}`);
+  }
+  for (const file of ['cloud.ts', 'backsaw.ts', 'account.ts']) {
+    assert.doesNotMatch(
+      graph.get(file)!,
+      /api_key|API_KEY|\.connection\b|chat\/completions|\/v1\/messages/,
+      `${file} touches a model connection`
+    );
   }
 });
 

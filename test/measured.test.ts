@@ -1,6 +1,7 @@
 /** Reading measurements off disk: missing and damaged files, and which run is the base. */
 
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, symlink, truncate, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -146,6 +147,20 @@ test('only regular files in a real run folder are read, up to a size', async () 
   await rm(join(dir, 'activity.jsonl'));
   await symlink('/dev/zero', join(dir, 'activity.jsonl'));
   assert.deepEqual(await readActivity(root, run.id), []);
+});
+
+test('a run.json that is a pipe is an unreadable run, not a hang', async (t) => {
+  if (process.platform === 'win32') return t.skip('No named pipes in a folder on Windows');
+  const root = await mkdtemp(join(tmpdir(), 'aictors-pipe-'));
+  try {
+    await mkdir(join(root, 'runs', 'pipe'), { recursive: true });
+    execFileSync('mkfifo', [join(root, 'runs', 'pipe', 'run.json')]);
+    const [entry] = await readRuns(root);
+    assert.ok(entry && 'error' in entry);
+    assert.match(entry.error, /not a file/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
 });
 
 test('a run.json that links to a device is an unreadable run, not a hang', async () => {

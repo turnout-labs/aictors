@@ -8,17 +8,8 @@
 // rather than a setting silently ignored.
 
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import {
-  appendFile,
-  lstat,
-  mkdir,
-  readdir,
-  readFile,
-  rename,
-  stat,
-  writeFile,
-} from 'node:fs/promises';
+import { constants, readFileSync } from 'node:fs';
+import { appendFile, lstat, mkdir, open, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
 import { z } from 'zod';
 
@@ -318,11 +309,17 @@ export async function readJson<S extends z.ZodType>(
 ): Promise<z.infer<S>> {
   let raw: string;
   try {
-    // A cloned repo can ship a link to a device or a pipe, which would never finish reading.
-    const info = await stat(path);
-    if (!info.isFile())
-      throw Object.assign(new Error(), { code: info.isDirectory() ? 'EISDIR' : 'not a file' });
-    raw = await readFile(path, 'utf8');
+    // A cloned repo can ship a link to a device or a pipe, which would never finish
+    // reading. O_NONBLOCK, which Windows lacks, keeps opening a pipe from waiting too.
+    const file = await open(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+    try {
+      const info = await file.stat();
+      if (!info.isFile())
+        throw Object.assign(new Error(), { code: info.isDirectory() ? 'EISDIR' : 'not a file' });
+      raw = await file.readFile('utf8');
+    } finally {
+      await file.close();
+    }
   } catch (err) {
     const code = (err as NodeJS.ErrnoException).code;
     throw new Error(

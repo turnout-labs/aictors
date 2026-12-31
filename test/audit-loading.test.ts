@@ -83,6 +83,9 @@ let base = '';
 const hits: string[] = [];
 const dirs: string[] = [];
 
+/** Milliseconds that `/wait/<ms>` can take to answer. */
+const WAITS = [0, 50, 300, 800, 1500];
+
 before(async () => {
   const asked = new Set<string>();
   site = createServer((req, res) => {
@@ -96,8 +99,8 @@ before(async () => {
         : [200, page(CONTENT)];
       return res.writeHead(status, { 'Content-Type': 'text/html' }).end(html);
     }
-    const wait = /^\/wait\/(\d+)$/.exec(path);
-    if (wait) return setTimeout(() => res.end('ok'), Number(wait[1]));
+    const wait = WAITS.find((ms) => path === `/wait/${ms}`);
+    if (wait !== undefined) return setTimeout(() => res.end('ok'), wait);
     if (path === '/once' && !asked.has(path)) return asked.add(path) && res.end('ok');
     if (path === '/stream-of-events')
       return res.writeHead(200, { 'Content-Type': 'text/event-stream' }).write('data: 1\n\n');

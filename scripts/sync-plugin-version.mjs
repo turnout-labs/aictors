@@ -1,7 +1,8 @@
-// Keeps the Claude Code plugin in `plugin/` on the package's version: its
-// `plugin.json` version and every `aictors@x.y.z` pin in the plugin.
+// Keeps the Claude Code plugin in `plugin/` and the ChatGPT plugin in
+// `plugin-chatgpt/` on the package's version: each `plugin.json` version and
+// every `aictors@x.y.z` pin.
 // `pnpm version-packages` runs it after `changeset version`, so the
-// "Version packages" pull request moves the plugin with the package.
+// "Version packages" pull request moves the plugins with the package.
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -16,12 +17,17 @@ function files(dir) {
   });
 }
 
-const manifest = join(root, 'plugin', '.claude-plugin', 'plugin.json');
-for (const file of files(join(root, 'plugin'))) {
+const plugins = ['plugin', 'plugin-chatgpt'].map((dir) => join(root, dir));
+const manifests = [
+  join(root, 'plugin', '.claude-plugin', 'plugin.json'),
+  join(root, 'plugin-chatgpt', '.codex-plugin', 'plugin.json'),
+];
+for (const file of plugins.flatMap(files)) {
   if (!/\.(json|md|mjs)$/.test(file)) continue;
   const before = readFileSync(file, 'utf8');
   let after = before.replace(pin, `aictors@${version}`);
-  if (file === manifest) after = after.replace(/"version": "[^"]+"/, `"version": "${version}"`);
+  if (manifests.includes(file))
+    after = after.replace(/"version": "[^"]+"/, `"version": "${version}"`);
   if (after !== before) writeFileSync(file, after);
 }
-console.log(`plugin: aictors@${version}`);
+console.log(`plugins: aictors@${version}`);

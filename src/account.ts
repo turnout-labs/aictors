@@ -1,13 +1,15 @@
 // The person's Aictors account, which is their Backsaw account: signing in here
 // is OAuth with Backsaw (https://backsaw.app/auth.md), as a public client with
-// PKCE and a loopback redirect (RFC 8252). It is optional: nothing asks for it,
-// and nothing here runs until the person signs in or looks at their account.
+// PKCE and a loopback redirect (RFC 8252). Studio's Settings, `aictors login`
+// and `aictors run --cloud` share the one sign-in. It is optional: nothing else
+// asks for it, and nothing here runs until the person signs in or uses it.
 //
 // The tokens stay in ~/.aictors/credentials.json (credentials-file.ts), beside
-// the address that issued them, and are sent only there. No token, code,
-// verifier or client id goes to the Studio page, the project, a log or an error
-// message: every message below is written here, never copied from a reply. Only
-// studio.ts and cli.ts import this module; the MCP server never does
+// the address that issued them, and are sent only there. This is the one module
+// that knows them: a request made with one (backsaw.ts) is handed it. No token,
+// code, verifier or client id goes to the Studio page, the project, a log or an
+// error message: every message below is written here, never copied from a reply.
+// Only studio.ts and cli.ts import this module; the MCP server never does
 // (test/no-model.test.ts).
 
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
@@ -16,6 +18,15 @@ import type { AddressInfo } from 'node:net';
 import { z } from 'zod';
 
 import {
+  Backsaw,
+  BacksawError,
+  jsonOf,
+  plain,
+  send,
+  SignInNeeded,
+  type Answer,
+} from './backsaw.ts';
+import {
   readCredentials,
   updateCredentials,
   withLock,
@@ -23,11 +34,12 @@ import {
 } from './credentials-file.ts';
 
 const BACKSAW = 'https://backsaw.app';
+/** Another address for the service, for development (CONTRIBUTING.md). */
+export const BACKSAW_URL_ENV = 'AICTORS_BACKSAW_URL';
 const SCOPE = 'tasks';
 const CALLBACK = '/callback';
 /** How long the person has to sign in and approve. */
 const SIGN_IN_MS = 5 * 60_000;
-/** Shorter than a lock lasts (credentials-file.ts): a refresh is one request under one. */
 const REQUEST_MS = 10_000;
 /** An access token this close to its end is refreshed first. */
 const LEEWAY_MS = 60_000;
@@ -36,10 +48,14 @@ const TIMED_OUT =
   'The sign-in was not finished in time. If Backsaw said you need a project, create one there or ask to join one, then sign in again.';
 const NO_PROJECT =
   'Backsaw did not finish the sign-in. The usual reason is an account with no project where you are an owner or operator: open Backsaw, create a project or ask to join one, then sign in again.';
-const NOT_APPROVED = 'The sign-in was not approved, so nothing was connected.';
-const WRONG_ISSUER = 'The answer did not come from Backsaw, so it was not used. Sign in again.';
+const NOT_APPROVED = 'The sign-in was cancelled in the browser, so nothing was connected.';
+const WRONG_ISSUER =
+  'Backsaw did not finish the sign-in: the answer did not come from Backsaw, so it was not used. Sign in again.';
+const ANOTHER_SITE = 'Backsaw named a sign-in address on another site, so it was not used.';
 const ENDED = 'Your Backsaw sign-in has ended. Sign in again to reach your projects.';
-const UNREACHABLE = 'Backsaw could not be reached. Check your internet connection, then try again.';
+const UNREACHABLE =
+  'Backsaw could not be reached, or did not answer as expected. Check your internet connection, then try again.';
+const NOT_RENEWED = 'Backsaw could not renew your sign-in. Try again in a moment.';
 const UNREACHABLE_PROJECTS =
   'You are signed in, but Backsaw could not be reached to list your projects. Try again in a moment.';
 const CANCELLED = 'The sign-in was cancelled.';
@@ -48,35 +64,42 @@ const NOT_SAVED =
   'Aictors could not save your sign-in on this computer. Check that you can write to the .aictors folder in your home folder and that the disk is not full, then sign in again.';
 const UNFINISHED = 'Something went wrong and the sign-in was not finished. Sign in again.';
 const NOT_REVOKED =
-  'You are signed out on this computer, but Backsaw could not be told. To end the connection there too, remove Aictors in your Backsaw settings.';
+  'Signed out on this computer, but Backsaw could not be told. To end the connection there too, remove Aictors in your Backsaw settings.';
 
 /** An error whose message is ours, so it may be shown. */
 class Told extends Error {}
-
 /** Backsaw did not answer, or not usefully: it says nothing about the sign-in. */
-class Unreachable extends Told {
-  constructor() {
-    super(UNREACHABLE);
-  }
-}
+const unreachable = (status: number) => new BacksawError(UNREACHABLE, status);
+/** Nothing here makes a BacksawError from Backsaw's own words. */
+const isOurs = (err: unknown): err is Error => err instanceof Told || err instanceof BacksawError;
 
+const Token = z.string().regex(/^[\x21-\x7e]{1,4000}$/);
 const AccountSchema = z.object({
-  /** The origin that issued the tokens, and the only one they are sent to. */
-  issuer: z.string(),
+  /** The server that issued these, and the only one they are sent to. */
+  origin: z.url(),
   client_id: z.string().min(1),
-  access_token: z.string().min(1),
-  refresh_token: z.string().min(1),
-  /** Milliseconds since 1970. */
+  access_token: Token,
+  refresh_token: Token,
+  /** When the access token ends, in epoch milliseconds. */
   expires_at: z.number(),
 });
 type StoredAccount = z.infer<typeof AccountSchema>;
 
 const TokenReply = z.object({
-  access_token: z.string().min(1),
-  refresh_token: z.string().min(1),
+  access_token: Token,
+  refresh_token: Token.optional(),
   token_type: z.string().regex(/^bearer$/i),
   expires_in: z.number().positive().default(3600),
 });
+/** Backsaw's discovery document (RFC 8414), as much of it as is used. */
+const ServerSchema = z.object({
+  issuer: z.string(),
+  authorization_endpoint: z.string(),
+  token_endpoint: z.string(),
+  registration_endpoint: z.string(),
+  revocation_endpoint: z.string(),
+});
+type AuthServer = z.infer<typeof ServerSchema>;
 /** The only answers that end a sign-in (RFC 6749, 5.2): a proxy's 403 page is not one. */
 const Refusal = z.object({ error: z.enum(['invalid_grant', 'invalid_client']) });
 const ProjectsReply = z.object({ projects: z.array(z.object({ name: z.string() })) });
@@ -106,7 +129,7 @@ type Flow = {
   end(result: SignInResult, quietly?: boolean): void;
 };
 
-/** An address tokens may be sent to: https, or http on this computer for testing. */
+/** The origin of an address tokens may be sent to: https, or http on this computer. */
 function originOf(address: string): string | null {
   const url = URL.parse(address);
   if (!url || url.username || url.password) return null;
@@ -114,10 +137,25 @@ function originOf(address: string): string | null {
   return url.protocol === 'https:' || (url.protocol === 'http:' && loopback) ? url.origin : null;
 }
 
-function issuerOrigin(): string {
-  const origin = originOf(process.env.AICTORS_BACKSAW_URL || BACKSAW);
-  if (!origin) throw new Error('AICTORS_BACKSAW_URL must be an https address.');
+/** The service's origin. Tokens go to it, so it is https, or this computer. */
+export function backsawOrigin(address = process.env[BACKSAW_URL_ENV] || BACKSAW): string {
+  const origin = originOf(address);
+  if (!origin) {
+    throw new Told(`${BACKSAW_URL_ENV} must be an https:// address, or one on this computer.`);
+  }
   return origin;
+}
+
+const parse = (stored: unknown): StoredAccount | null =>
+  AccountSchema.safeParse(stored).data ?? null;
+const withoutAccount = ({ backsaw: _account, ...rest }: Credentials): Credentials => rest;
+
+/** For `aictors doctor`: read from the file, so nothing is asked of the service. */
+export async function signInLine(): Promise<string> {
+  const account = parse((await readCredentials()).backsaw);
+  return account
+    ? `ok   Signed in to Backsaw (${new URL(account.origin).host}), for \`aictors run --cloud\``
+    : '--   Not signed in to Backsaw: only `aictors run --cloud` needs it (`aictors login`)';
 }
 
 const secret = () => randomBytes(32).toString('base64url');
@@ -149,67 +187,64 @@ export function sendAccountPage(
   );
 }
 
-/** A name for a page or a terminal: no control or direction-changing characters. */
-const plain = (name: string) =>
-  name
-    .replace(/[\p{Cc}\u202a-\u202e\u2066-\u2069]/gu, ' ')
-    .trim()
-    .slice(0, 200);
-
-export function createAccount(options: { fetch?: typeof fetch; signInMs?: number } = {}) {
+export function createAccount(
+  options: { origin?: string; fetch?: typeof fetch; signInMs?: number } = {}
+) {
+  const origin = () => options.origin ?? backsawOrigin();
   let flow: Flow | null = null;
   /** The last attempt that ended, so its tab is answered at once. */
   let endedAttempt: string | null = null;
   /** Why there is no sign-in, until the next one starts. */
   let message: string | null = null;
   let refreshing: Promise<StoredAccount | null> | undefined;
+  const servers = new Map<string, Promise<AuthServer>>();
 
-  /** One request, never redirected: a token must not follow one elsewhere. */
-  async function call(url: string, init: RequestInit): Promise<{ status: number; body: unknown }> {
-    let status: number;
-    let text: string;
-    try {
-      const res = await (options.fetch ?? fetch)(url, {
-        ...init,
-        redirect: 'error',
-        signal: AbortSignal.timeout(REQUEST_MS),
-      });
-      status = res.status;
-      text = await res.text();
-    } catch {
-      throw new Unreachable();
-    }
-    // Busy, slow or broken is not an answer about the sign-in.
-    if (status < 200 || status >= 500 || [408, 425, 429].includes(status)) throw new Unreachable();
-    try {
-      return { status, body: JSON.parse(text) };
-    } catch {
-      return { status, body: null };
-    }
-  }
-
-  const form = (url: string, fields: Record<string, string>) =>
-    call(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'application/json' },
-      body: new URLSearchParams(fields).toString(),
+  /** A request that needs no token, or carries one in its body. */
+  const ask = (at: string, address: string, init: RequestInit = {}): Promise<Answer> =>
+    send(at, address, init, { fetch: options.fetch, timeoutMs: REQUEST_MS }).catch(() => {
+      throw unreachable(0);
     });
+
+  const form = (at: string, address: string, fields: Record<string, string>) =>
+    ask(at, address, { method: 'POST', body: new URLSearchParams(fields) });
+
+  /** Where to sign in, from the server's own discovery document, held to its own origin. */
+  function discover(at: string): Promise<AuthServer> {
+    const known = servers.get(at);
+    if (known) return known;
+    const asked = (async () => {
+      const answer = await ask(at, '/.well-known/oauth-authorization-server');
+      const parsed = ServerSchema.safeParse(jsonOf(answer));
+      if (!answer.ok || !parsed.success) throw unreachable(answer.status);
+      for (const address of Object.values(parsed.data)) {
+        if (URL.parse(address)?.origin !== at) throw new Told(ANOTHER_SITE);
+      }
+      return parsed.data;
+    })();
+    servers.set(at, asked);
+    asked.catch(() => servers.delete(at));
+    return asked;
+  }
 
   /** New tokens for a code or a refresh token, or null when Backsaw refuses. */
   async function tokens(
-    issuer: string,
+    at: string,
     clientId: string,
     fields: Record<string, string>
   ): Promise<StoredAccount | null> {
-    const reply = await form(`${issuer}/oauth/token`, { ...fields, client_id: clientId });
-    if (reply.status >= 400 && Refusal.safeParse(reply.body).success) return null;
-    const parsed = TokenReply.safeParse(reply.body);
-    if (reply.status >= 400 || !parsed.success) throw new Unreachable();
+    const { token_endpoint } = await discover(at);
+    const answer = await form(at, token_endpoint, { ...fields, client_id: clientId });
+    const body = jsonOf(answer);
+    if (answer.status >= 400 && answer.status < 500 && Refusal.safeParse(body).success) return null;
+    const parsed = TokenReply.safeParse(body);
+    // A server may keep a refresh token going rather than send a new one.
+    const refreshToken = parsed.data?.refresh_token ?? fields.refresh_token;
+    if (!answer.ok || !parsed.success || !refreshToken) throw unreachable(answer.status);
     return {
-      issuer,
+      origin: at,
       client_id: clientId,
       access_token: parsed.data.access_token,
-      refresh_token: parsed.data.refresh_token,
+      refresh_token: refreshToken,
       expires_at: Date.now() + parsed.data.expires_in * 1000,
     };
   }
@@ -217,30 +252,24 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
   /** Whether Backsaw was told. The refresh token takes its access tokens with it. */
   async function revoke(account: StoredAccount): Promise<boolean> {
     // The file may have been edited: a token still goes only where one may.
-    if (originOf(account.issuer) !== account.issuer) return false;
+    if (originOf(account.origin) !== account.origin) return false;
     try {
-      const reply = await form(`${account.issuer}/oauth/revoke`, {
+      const { revocation_endpoint } = await discover(account.origin);
+      const answer = await form(account.origin, revocation_endpoint, {
         token: account.refresh_token,
         token_type_hint: 'refresh_token',
         client_id: account.client_id,
       });
-      return reply.status < 400;
+      return answer.ok;
     } catch {
       return false;
     }
   }
 
-  const parse = (stored: unknown): StoredAccount | null => {
-    const parsed = AccountSchema.safeParse(stored);
-    return parsed.success ? parsed.data : null;
-  };
-
-  const withoutAccount = ({ account: _account, ...rest }: Credentials): Credentials => rest;
-
   /** The stored sign-in, if it is with the Backsaw this process talks to. */
   async function stored(): Promise<StoredAccount | null> {
-    const account = parse((await readCredentials()).account);
-    return account && account.issuer === issuerOrigin() ? account : null;
+    const account = parse((await readCredentials()).backsaw);
+    return account?.origin === origin() ? account : null;
   }
 
   /**
@@ -254,22 +283,22 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       now = await withLock('account', async () => {
         const account = await stored();
         if (!account || account.access_token !== stale) return account;
-        next = await tokens(account.issuer, account.client_id, {
+        next = await tokens(account.origin, account.client_id, {
           grant_type: 'refresh_token',
           refresh_token: account.refresh_token,
         });
         // Written only over the sign-in that was refreshed: meanwhile the person
         // may have signed out, or in again.
         const after = await updateCredentials((all) => {
-          if (parse(all.account)?.refresh_token !== account.refresh_token) return all;
-          if (next) return { ...all, account: next };
+          if (parse(all.backsaw)?.refresh_token !== account.refresh_token) return all;
+          if (next) return { ...all, backsaw: next };
           message = ENDED;
           return withoutAccount(all);
         });
-        return parse(after.account);
+        return parse(after.backsaw);
       });
     } catch (err) {
-      throw err instanceof Told ? err : new Told(NOT_SAVED, { cause: err });
+      throw isOurs(err) ? err : new Told(NOT_SAVED, { cause: err });
     } finally {
       // New tokens that were not kept must not live on at Backsaw.
       if (next && now?.refresh_token !== next.refresh_token) await revoke(next);
@@ -289,30 +318,31 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
     }));
   }
 
+  /** A token to send with a request: backsaw.ts asks for one each time. */
+  async function accessToken(refused?: string): Promise<string> {
+    if (!(await stored())) throw new SignInNeeded();
+    const current = await fresh(refused).catch((err: unknown) => {
+      // Worth trying again, whatever came back: the sign-in is still there.
+      throw err instanceof BacksawError ? new BacksawError(NOT_RENEWED, 503) : err;
+    });
+    if (!current) throw new SignInNeeded(true);
+    return current.access_token;
+  }
+
   /** The names of the projects the sign-in reaches, or null when there is none. */
   async function projects(): Promise<string[] | null> {
-    const list = (account: StoredAccount) =>
-      call(`${account.issuer}/api/v1/projects`, {
-        headers: { Authorization: `Bearer ${account.access_token}`, Accept: 'application/json' },
-      });
-    let account = await fresh();
-    if (!account) return null;
-    let reply = await list(account);
-    if (reply.status === 401) {
-      account = await fresh(account.access_token);
-      if (!account) return null;
-      reply = await list(account);
-    }
-    const parsed = ProjectsReply.safeParse(reply.body);
-    if (reply.status >= 400 || !parsed.success) throw new Unreachable();
-    return parsed.data.projects.map((p) => plain(p.name)).filter(Boolean);
+    if (!(await stored())) return null;
+    const client = new Backsaw(account, { fetch: options.fetch, timeoutMs: REQUEST_MS });
+    const parsed = ProjectsReply.safeParse(jsonOf(await client.api('projects')));
+    if (!parsed.success) throw unreachable(200);
+    return parsed.data.projects.map((p) => plain(p.name, 200)).filter(Boolean);
   }
 
   async function status(): Promise<AccountStatus> {
     const none = { signed_in: false, pending: false, projects: [] };
     if (flow) return { ...none, pending: true, message: null };
     try {
-      issuerOrigin();
+      origin();
     } catch (err) {
       return { ...none, message: (err as Error).message };
     }
@@ -320,7 +350,8 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
     try {
       names = await projects();
     } catch (err) {
-      const why = err instanceof Told && !(err instanceof Unreachable) ? err.message : null;
+      if (err instanceof SignInNeeded && !(await stored())) return { ...none, message };
+      const why = err instanceof Told ? err.message : null;
       return { ...none, signed_in: true, message: why ?? UNREACHABLE_PROJECTS };
     }
     if (!names) return { ...none, message };
@@ -328,9 +359,10 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
   }
 
   /** Listen on loopback, register, and say which page to open. */
-  async function open(current: Flow, issuer: string, serve: (server: Server) => void) {
+  async function open(current: Flow, at: string, serve: (server: Server) => void) {
     const state = secret();
     const verifier = secret();
+    let issuer = '';
     let clientId = '';
     let redirect = '';
     let hosts: string[] = [];
@@ -341,9 +373,10 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       // Which server answered (RFC 9207): Backsaw always says, and a code from
       // another must not be sent on.
       if (query.get('iss') !== issuer) return { ok: false, message: WRONG_ISSUER };
+      if (query.get('error') === 'access_denied') return { ok: false, message: NOT_APPROVED };
       const code = query.get('code');
-      if (query.has('error') || !code) return { ok: false, message: NOT_APPROVED };
-      const account = await tokens(issuer, clientId, {
+      if (query.has('error') || !code) return { ok: false, message: UNFINISHED };
+      const account = await tokens(at, clientId, {
         grant_type: 'authorization_code',
         code,
         redirect_uri: redirect,
@@ -356,8 +389,8 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
         await updateCredentials((all) => {
           // Cancelled while the code was being exchanged: keep nothing.
           kept = !current.ended;
-          replaced = parse(all.account);
-          return kept ? { ...all, account } : all;
+          replaced = parse(all.backsaw);
+          return kept ? { ...all, backsaw: account } : all;
         });
       } catch {
         await revoke(account);
@@ -392,7 +425,7 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       answered = true;
       const result = await finish(url.searchParams).catch((err: unknown): SignInResult => ({
         ok: false,
-        message: err instanceof Told ? err.message : UNFINISHED,
+        message: isOurs(err) ? err.message : UNFINISHED,
       }));
       // The port closes when the page has been sent, or its tab has gone.
       res.on('close', () => current.end(result));
@@ -409,27 +442,29 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       }
     }
 
-    const server = createServer((req, res) => {
+    const listener = createServer((req, res) => {
       void answer(req, res).catch(() => res.destroy());
     });
-    serve(server);
+    serve(listener);
     await new Promise<void>((ok, fail) => {
-      server.once('error', fail);
-      server.listen(0, '127.0.0.1', ok);
+      listener.once('error', fail);
+      listener.listen(0, '127.0.0.1', ok);
     });
     // Cancelled or replaced before there was a port to close.
     if (current.ended) {
-      server.close();
+      listener.close();
       throw new Told(CANCELLED);
     }
-    const port = (server.address() as AddressInfo).port;
+    const port = (listener.address() as AddressInfo).port;
     hosts = [`127.0.0.1:${port}`, `localhost:${port}`];
     redirect = `http://127.0.0.1:${port}${CALLBACK}`;
 
+    const server = await discover(at);
+    issuer = server.issuer;
     // Registered without the port, which differs each time (RFC 8252, 7.3).
-    const reply = await call(`${issuer}/oauth/register`, {
+    const registered = await ask(at, server.registration_endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         client_name: 'Aictors',
         redirect_uris: [`http://127.0.0.1${CALLBACK}`],
@@ -438,26 +473,30 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
         token_endpoint_auth_method: 'none',
       }),
     });
-    const client = z.object({ client_id: z.string().min(1) }).safeParse(reply.body);
-    if (reply.status >= 400 || !client.success) throw new Unreachable();
+    const client = z.object({ client_id: z.string().min(1) }).safeParse(jsonOf(registered));
+    if (!registered.ok || !client.success) throw unreachable(registered.status);
     clientId = client.data.client_id;
 
-    return `${issuer}/oauth/authorize?${new URLSearchParams({
+    const page = new URL(server.authorization_endpoint);
+    for (const [name, value] of Object.entries({
       response_type: 'code',
       client_id: clientId,
       redirect_uri: redirect,
       state,
       code_challenge: digest(verifier).toString('base64url'),
       code_challenge_method: 'S256',
-      resource: `${issuer}/mcp`,
+      resource: `${at}/mcp`,
       scope: SCOPE,
-    })}`;
+    })) {
+      page.searchParams.set(name, value);
+    }
+    return page.href;
   }
 
   /** Start signing in. One at a time: a new one takes the place of the last. */
-  async function signIn(attempt: string = randomUUID()): Promise<SignIn> {
-    const issuer = issuerOrigin();
-    if (await stored()) {
+  async function signIn(attempt: string = randomUUID(), again = false): Promise<SignIn> {
+    const at = origin();
+    if (!again && (await stored())) {
       endedAttempt = attempt;
       throw new Error('You are already signed in. Sign out first to use another account.');
     }
@@ -485,7 +524,7 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       },
     };
     flow = current;
-    current.url = open(current, issuer, (s) => (server = s));
+    current.url = open(current, at, (s) => (server = s));
     try {
       const url = await current.url;
       // Cancelled or replaced while Backsaw was answering.
@@ -496,11 +535,27 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
       );
       return { url, done, cancel: () => current.end({ ok: false, message: CANCELLED }, true) };
     } catch (err) {
-      const why =
-        current.ended || err instanceof Unreachable ? (err as Error).message : NOT_LISTENING;
+      const why = current.ended || isOurs(err) ? (err as Error).message : NOT_LISTENING;
       current.end({ ok: false, message: why });
       throw new Error(why, { cause: err });
     }
+  }
+
+  /**
+   * Sign in from a terminal: over the sign-in there is, if any. Rejects, in
+   * words to show, when it does not end in one.
+   */
+  async function login(terminal: {
+    open: (url: string) => void;
+    say: (line: string) => void;
+  }): Promise<void> {
+    const { url, done } = await signIn(undefined, true);
+    terminal.say(
+      `Sign in to Backsaw in your browser. If it did not open, go to this address on this computer:\n\n  ${url}\n\nIf you use Backsaw with an email address, sign in at ${origin()} in that browser first.\nThe connection acts as you: it can do whatever your role on each project allows.`
+    );
+    terminal.open(url);
+    const result = await done;
+    if (!result.ok) throw new Told(result.message);
   }
 
   /** Give up on the sign-in in progress, if there is one. */
@@ -525,18 +580,15 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
     return url && !current?.ended ? url : null;
   }
 
-  /**
-   * Forget the sign-in here first, then tell Backsaw. Resolves to whether there
-   * was one, and a message when Backsaw could not be told.
-   */
-  async function signOut(): Promise<{ was: boolean; message: string | null }> {
+  /** Forget the sign-in here first, then tell Backsaw. Resolves to what happened, in words. */
+  async function signOut(): Promise<string> {
     cancel();
-    const before = (await readCredentials()).account;
+    const before = (await readCredentials()).backsaw;
     let account = parse(before);
     if (before !== undefined) {
       try {
         await updateCredentials((all) => {
-          account = parse(all.account);
+          account = parse(all.backsaw);
           return withoutAccount(all);
         });
       } catch (err) {
@@ -545,11 +597,24 @@ export function createAccount(options: { fetch?: typeof fetch; signInMs?: number
         throw err;
       }
     }
-    if (account && !(await revoke(account))) message = NOT_REVOKED;
-    return { was: account !== null, message };
+    if (!account) return 'You were not signed in to Backsaw.';
+    if (await revoke(account)) return 'Signed out of Backsaw.';
+    return (message = NOT_REVOKED);
   }
 
-  return { status, signIn, cancel, address, signOut };
+  const account = {
+    get origin() {
+      return origin();
+    },
+    accessToken,
+    status,
+    signIn,
+    login,
+    cancel,
+    address,
+    signOut,
+  };
+  return account;
 }
 
 export type Account = ReturnType<typeof createAccount>;

@@ -8,6 +8,8 @@ npx aictors studio [dir]              # open Studio for a project (--port, --no-
 npx aictors run <checklist>           # run a checklist from the terminal on your model connection (--resume, --max-steps)
 ```
 
+To run a checklist in a browser hosted by Backsaw instead, add `--cloud`: [cloud runs](cloud.md).
+
 ## Guided setup
 
 A project with no `.aictors/` folder yet starts with a short guided setup on one page. It does what `/aictors:setup` does in Claude Code:
@@ -39,7 +41,7 @@ Studio never uses a Claude subscription: see [which AI model it uses](../README.
 
 ## Backsaw account
 
-Optional. Runs on this computer do not need an account, and Aictors contacts Backsaw only when you sign in, or when you are signed in and open Settings or use the commands below.
+Optional. Runs on this computer do not need an account: signing in is for [cloud runs](cloud.md), started with `aictors run <checklist> --cloud`. Aictors contacts Backsaw only when you sign in, or when you are signed in and open Settings or use the commands below.
 
 **Sign in with Backsaw** in Settings opens Backsaw in your browser, where you sign in as you usually do and approve the connection. From a terminal:
 
@@ -50,7 +52,7 @@ npx aictors logout     # sign out
 ```
 
 - You need to be an owner or operator of at least one Backsaw project.
-- The connection acts as you: it can do whatever your role on each project allows, including making changes. For now Aictors only reads the names of your projects.
+- The connection acts as you: it can do whatever your role on each project allows, including making changes. Aictors uses it to read the names of your projects and to start, follow and stop your cloud runs.
 - The sign-in is kept in `~/.aictors/credentials.json`, readable by you only. It is never saved in a project, and never sent to the page, the actor or a model.
 
 ## A Studio run
