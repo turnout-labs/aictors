@@ -18,7 +18,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
-import { RunSchema } from '../src/files.ts';
+import { ActorSchema, RunSchema } from '../src/files.ts';
 import { fakeModel, type FakeModel } from './helpers/fake-model.ts';
 
 const PKG = fileURLToPath(new URL('..', import.meta.url));
@@ -296,6 +296,64 @@ test('studio: onboarding, editing, a run on a scripted model, and the run in the
     if (process.env.AICTORS_E2E_SHOTS) {
       await page.screenshot({ path: process.env.AICTORS_E2E_SHOTS, fullPage: true });
     }
+  } finally {
+    await browser.close();
+  }
+});
+
+test('studio: a new actor starts from a common persona', async (t) => {
+  if (chromeMissing) return t.skip('No Chrome on this machine');
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${origin}/actors/new?t=${new URL(link).searchParams.get('t')}`);
+    const personas = page.getByRole('group', { name: 'Start from a common persona' });
+    await personas.waitFor();
+    const name = page.getByLabel('Name', { exact: true });
+    const file = page.getByLabel('File name');
+    const description = page.getByLabel('Description');
+    const titles = page.getByLabel('Title');
+
+    // The one setup already wrote is not offered: it would clash with its file.
+    const names = await personas.getByRole('button').allTextContents();
+    assert.equal(names.length, 5, String(names));
+    assert.ok(!names.includes('First-time visitor'));
+
+    // Another persona replaces the last one, knowledge included.
+    await personas.getByRole('button', { name: 'Keyboard-only user' }).click();
+    assert.equal(await file.inputValue(), 'keyboard-only-user');
+    assert.equal(await titles.count(), 1);
+    await personas.getByRole('button', { name: 'Busy manager' }).click();
+    assert.equal(await name.inputValue(), 'Busy manager');
+    assert.equal(await titles.count(), 0);
+
+    // What the person wrote is kept.
+    await description.fill('Runs a warehouse');
+    await personas.getByRole('button', { name: 'Comparison shopper' }).click();
+    assert.equal(await name.inputValue(), 'Comparison shopper');
+    assert.equal(await description.inputValue(), 'Runs a warehouse');
+    if (process.env.AICTORS_E2E_PERSONA_SHOT) {
+      await page.screenshot({ path: process.env.AICTORS_E2E_PERSONA_SHOT, fullPage: true });
+    }
+
+    // Each one saves as a valid actor.
+    for (const persona of names) {
+      await page.goto(`${origin}/actors/new`);
+      await personas.getByRole('button', { name: persona }).click();
+      const slug = await file.inputValue();
+      await page.getByRole('button', { name: 'Save actor' }).click();
+      await page.waitForURL(`${origin}/actors/${slug}`);
+      const saved = ActorSchema.parse(
+        JSON.parse(await readFile(join(dir, '.aictors', 'actors', `${slug}.json`), 'utf8'))
+      );
+      assert.equal(saved.name, persona);
+      assert.ok(saved.description && saved.system_prompt);
+    }
+
+    // With none left to offer, the row goes; an existing actor never shows it.
+    await page.goto(`${origin}/actors/new`);
+    await name.waitFor();
+    assert.equal(await personas.count(), 0);
   } finally {
     await browser.close();
   }

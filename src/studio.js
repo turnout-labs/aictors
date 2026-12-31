@@ -553,6 +553,10 @@
         collect();
         return rows.map((r) => r.item);
       },
+      replace: (next) => {
+        rows.splice(0, rows.length, ...next.map((item) => ({ item })));
+        draw();
+      },
     };
   }
 
@@ -881,6 +885,78 @@
     ];
   }
 
+  /**
+   * Common personas to start a new actor from. Each fills in the form, and
+   * nothing is saved until the person saves it. Named by role, like any actor.
+   */
+  const PERSONAS = [
+    {
+      name: 'First-time visitor',
+      description:
+        'Has never used the product, arrives cold and decides within a minute whether it is worth their time. Comfortable online, but skims rather than reads.',
+      system_prompt:
+        'Go only by what the page tells you. If it is not clear what to do next, say so rather than working it out.',
+    },
+    {
+      name: 'Comparison shopper',
+      description:
+        'Has two or three alternatives open in other tabs and wants the best value. Looks for the full price, what is included and how to cancel or return, and distrusts anything vague.',
+      system_prompt:
+        'Look for the total cost and the terms before you commit to a step. Note any cost that appears late.',
+      knowledge: [
+        {
+          kind: 'expertise',
+          title: 'What they compare',
+          content:
+            'Total price including delivery, tax and fees; what each option includes; the cancellation or returns policy; reviews from other customers.',
+        },
+      ],
+    },
+    {
+      name: 'Returning customer',
+      description:
+        'Already has an account and has used the product a few times. Comes back to do one familiar task and expects it to be where it was last time.',
+      system_prompt: 'Sign in with the test account you know about, and go straight to the task.',
+      knowledge: [
+        {
+          kind: 'account',
+          title: 'Test account',
+          content:
+            'Use a test account, such as an address like studio-test@example.com, and never real credentials or a real card. This file is committed.',
+        },
+      ],
+    },
+    {
+      name: 'Busy manager',
+      description:
+        'Fits this in between meetings and is easily interrupted. Wants the answer or the finished task in as few steps as possible, and leaves anything that looks like it will take a while.',
+      system_prompt:
+        'Take the most obvious route and do not explore. Note every step that feels unnecessary.',
+    },
+    {
+      name: 'Cautious beginner',
+      description:
+        'Not confident with technology and worried about doing something wrong. Reads everything before clicking, does not know jargon or unlabelled icons, and looks for help when unsure.',
+      system_prompt:
+        'Do not use shortcuts or guess what an icon means. Note any word, icon or message this person would not understand.',
+    },
+    {
+      name: 'Keyboard-only user',
+      description:
+        'Cannot use a mouse and moves through every page with the keyboard. Experienced online, and quick to notice when focus is lost or a control cannot be reached.',
+      system_prompt:
+        'Use only the keyboard: never click. If you cannot reach or operate something that way, treat it as unavailable.',
+      knowledge: [
+        {
+          kind: 'process',
+          title: 'Getting around by keyboard',
+          content:
+            'Tab and Shift+Tab move between controls, Enter follows links and presses buttons, Space presses buttons and ticks checkboxes, the arrow keys move within menus and radio buttons, and Escape closes dialogs.',
+        },
+      ],
+    },
+  ];
+
   async function renderActorEditor(slug) {
     const isNew = slug === 'new';
     const { actors } = await getJson('/api/definitions');
@@ -962,6 +1038,65 @@
         };
       },
     });
+    // A persona fills in only what is empty or still as the last persona left
+    // it, so choosing one never discards what the person wrote.
+    let filled = { name: '', description: '', system_prompt: '', knowledge: '[]' };
+    function startFrom(persona) {
+      const next = {
+        name: persona.name,
+        description: persona.description,
+        system_prompt: persona.system_prompt,
+        knowledge: JSON.stringify(persona.knowledge ?? []),
+      };
+      let kept = false;
+      const fill = (key, current, set) => {
+        if (current === filled[key]) set();
+        else kept = true;
+      };
+      fill('name', name.value, () => {
+        name.value = next.name;
+        if (!slugInput.dataset.touched) slugInput.value = slugify(next.name);
+      });
+      fill('description', description.value, () => (description.value = next.description));
+      fill('system_prompt', prompt.value, () => (prompt.value = next.system_prompt));
+      fill('knowledge', JSON.stringify(knowledge.values()), () =>
+        knowledge.replace(persona.knowledge ?? [])
+      );
+      filled = next;
+      announce('Filled in from ' + persona.name + (kept ? '. Your own changes were kept' : ''));
+    }
+    // One already in the project would only clash with its own file.
+    const personas = isNew
+      ? PERSONAS.filter((p) => !actors.some((a) => a.slug === slugify(p.name)))
+      : [];
+    const personaRow =
+      personas.length > 0 &&
+      h(
+        'div',
+        { class: 'field' },
+        h('span', { class: 'label', id: 'personas-label' }, 'Start from a common persona'),
+        h(
+          'div',
+          {
+            class: 'presets',
+            role: 'group',
+            'aria-labelledby': 'personas-label',
+            'aria-describedby': 'personas-hint',
+          },
+          personas.map((p) =>
+            h(
+              'button',
+              { type: 'button', class: 'btn outline', onclick: () => startFrom(p) },
+              p.name
+            )
+          )
+        ),
+        h(
+          'p',
+          { class: 'hint', id: 'personas-hint' },
+          'Fills in the form for you to edit. Anything you have written stays as it is.'
+        )
+      );
     const save = h('button', { type: 'submit', class: 'btn primary' }, h('span', {}, 'Save actor'));
     const saved = h('span', { class: 'note', role: 'status' });
     const form = h(
@@ -1003,6 +1138,7 @@
         'section',
         { class: 'form-section' },
         h('h2', {}, 'Who they are'),
+        personaRow,
         h(
           'div',
           { class: 'fields two' },
