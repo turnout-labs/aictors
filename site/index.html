@@ -6,7 +6,7 @@
     <title>Aictors: user testing with AI personas</title>
     <meta
       name="description"
-      content="An AI persona works through your product in a real Chrome browser and brings back a verdict, the evidence and a screenshot for every check. In Aictors Studio, or from Claude Code, Codex or any MCP client. Free and open source."
+      content="Find where your product loses people before your customers do. An AI persona uses your product in a real Chrome browser and shows you what to fix, with a screenshot as proof. No recruiting, no waiting. Free and open source."
     />
     <link rel="canonical" href="https://aictors.app/" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -17,7 +17,7 @@
     <meta property="og:title" content="Aictors: user testing with AI personas" />
     <meta
       property="og:description"
-      content="See where your product trips up a real person, before anyone else does."
+      content="Find where your product loses people, before it loses you customers."
     />
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">
@@ -673,7 +673,7 @@
         <nav>
           <a class="hide-sm" href="#how">How it works</a>
           <a class="hide-sm" href="#example">Example</a>
-          <a class="hide-sm" href="#start">Set up Aictors</a>
+          <a class="hide-sm" href="#start">Get started</a>
           <a class="hide-sm" href="https://www.npmjs.com/package/aictors">npm</a>
           <a class="btn gh" href="https://github.com/turnout-labs/aictors">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -689,14 +689,15 @@
       <main>
         <div class="hero">
           <div>
-            <h1>See where your product trips up a real person, before anyone else does.</h1>
+            <h1>Find where your product loses people, before it loses you customers.</h1>
             <p class="lede">
-              Aictors is user testing with AI personas. An actor, a persona with a goal and a point
-              of view, works through your product in a real Chrome browser and brings back a
-              verdict, the evidence and a screenshot for every check on your checklist.
+              Aictors is user testing you can run whenever you like. An AI persona with a goal and a
+              point of view uses your product in a real Chrome browser, then shows you what worked,
+              what got in the way and exactly where, with a screenshot as proof. No recruiting, no
+              scheduling, no waiting for the next round of research.
             </p>
             <div class="ctas">
-              <a class="btn primary" href="#start">Set up Aictors</a>
+              <a class="btn primary" href="#start">Get started free</a>
               <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
             </div>
             <p class="install">
@@ -724,39 +725,42 @@
         </div>
 
         <section id="how">
-          <h2>The loop</h2>
+          <h2>From a hunch to a fix, in one sitting</h2>
           <p class="sub">
-            Run a checklist, read what failed, fix it, run it again. Every run is a file in
-            <code>.aictors/</code> that you can commit and share with your team.
+            Run a test, see what went wrong, fix it and run it again, all before your next meeting.
+            Every run is saved in <code>.aictors/</code> in your project, so your whole team can see
+            what changed and why.
           </p>
           <ol class="scenes">
             <li>
               <span class="n">1</span>
               <div>
-                <h3>Run it</h3>
+                <h3>Watch someone new use your product</h3>
                 <p>
-                  The actor works through your product in a fresh Chrome profile. Watch it live, and
-                  stop it whenever you like.
+                  Your actor works through your product the way a new customer would, in a fresh
+                  browser. Watch every step live, and stop it whenever you like.
                 </p>
               </div>
             </li>
             <li>
               <span class="n">2</span>
               <div>
-                <h3>Read what failed</h3>
+                <h3>Know exactly what to fix</h3>
                 <p>
-                  A pass has to point to text or an element that is on the page. A failure says what
-                  the actor did and saw, with a screenshot.
+                  Every verdict comes with its evidence. A pass points to what is on the page. A
+                  failure tells you what the actor tried and what it saw, with a screenshot of the
+                  moment.
                 </p>
               </div>
             </li>
             <li>
               <span class="n">3</span>
               <div>
-                <h3>Fix it and run again</h3>
+                <h3>Fix it, then prove it</h3>
                 <p>
                   Change the design yourself or hand the failure to your coding agent, then run the
-                  checklist again. The runs list keeps every result.
+                  checklist again. Your runs list keeps every result, so you can show the problem is
+                  gone.
                 </p>
               </div>
             </li>
@@ -831,15 +835,16 @@
         </section>
 
         <section id="example">
-          <h2>An example, start to finish</h2>
+          <h2>One small file, one clear answer</h2>
           <p class="sub">
-            A checklist is a small file in <code>.aictors/checklists/</code>. Run it and the actor
-            brings back a result like the one on the right, with a screenshot behind every line.
+            Say who is using your product, what they are trying to do and what has to be true. That
+            is a checklist, a small file in <code>.aictors/checklists/</code>. Run it and you get a
+            result you can act on, with a screenshot behind every line.
           </p>
           <div class="example">
             <div>
               <h3>The checklist</h3>
-              <p>Maya buys the cheapest mug as a guest and stops at payment.</p>
+              <p>Maya wants the cheapest mug, checks out as a guest and stops at payment.</p>
               <pre><span class="c">// .aictors/checklists/checkout.json</span>
 {
   "name": "Checkout",
@@ -864,7 +869,10 @@
             </div>
             <div>
               <h3>The result</h3>
-              <p>Each pass cites what was on the page. Each failure says what the actor saw.</p>
+              <p>
+                The delivery charge catches Maya out at payment. Now you know, and you have the
+                screenshot to show your team.
+              </p>
               <div class="run-sheet" role="group" aria-label="Example run result">
                 <header>
                   <h4>Checkout, run 4</h4>
@@ -900,18 +908,18 @@
         </section>
 
         <section id="start">
-          <h2>Two ways to use it</h2>
+          <h2>Start where you already work</h2>
           <p class="sub">
-            Both keep everything in the same <code>.aictors/</code> folder, so a run your agent
-            starts shows up in Studio.
+            Your first run is one command away. Use Studio, your coding agent or both: they share
+            the same <code>.aictors/</code> folder, so a run your agent starts shows up in Studio.
           </p>
           <div class="ways">
             <div>
               <h3>In Aictors Studio</h3>
               <p>
-                A local app in your browser. Set up a project, write actors and checklists, watch
-                runs live and read the results, on your own Anthropic key or any OpenAI-compatible
-                endpoint, including local models.
+                A local app that opens in your browser. Studio finds your product, drafts your first
+                actor and checklists, and lets you watch runs live and read the results. Bring your
+                own Anthropic key or any OpenAI-compatible endpoint, including local models.
               </p>
               <pre><span class="c"># in your project folder</span>
 npx aictors studio
@@ -922,8 +930,8 @@ npx aictors run &lt;checklist&gt;</pre>
             <div>
               <h3>From your coding agent</h3>
               <p>
-                If you design in code, your agent plays the actor itself, so there is no model
-                connection to set up.
+                Design in code? Your agent plays the actor itself, so there is nothing extra to
+                connect. Ask for a run, read what failed and have it fixed in the same session.
               </p>
               <pre><span class="c"># Claude Code</span>
 claude plugin marketplace add https://aictors.app/marketplace.json
@@ -935,7 +943,7 @@ npx -y aictors mcp</pre>
             </div>
           </div>
           <p class="install">
-            <span>Published on npm as</span>
+            <span>Free on npm as</span>
             <a href="https://www.npmjs.com/package/aictors"><code>aictors</code></a>
             <span>Node 22.18 or later and Google Chrome.</span>
           </p>
@@ -943,42 +951,51 @@ npx -y aictors mcp</pre>
 
         <section>
           <h2>Built to be trusted with your product</h2>
-          <p class="sub">Free and open source under Apache-2.0. No account, nothing hosted.</p>
+          <p class="sub">
+            Free and open source under Apache-2.0. No account to create and nothing hosted:
+            everything runs on your computer.
+          </p>
           <dl class="points">
             <div>
-              <dt>Evidence for every verdict</dt>
-              <dd>A pass points to what is on the page. A failure comes with a screenshot.</dd>
-            </div>
-            <div>
-              <dt>Only a model you chose</dt>
+              <dt>Proof, not opinion</dt>
               <dd>
-                In your coding agent, the agent plays the actor. In Studio, only the connection you
-                set up.
+                Every pass points to what is on the page and every failure comes with a screenshot,
+                so nobody has to take a result on trust.
               </dd>
             </div>
             <div>
-              <dt>A fresh browser every run</dt>
-              <dd>A new Chrome profile per run, deleted afterwards. Yours is never used.</dd>
-            </div>
-            <div>
-              <dt>Safe by default</dt>
+              <dt>Your model, your choice</dt>
               <dd>
-                On any other site, the actor refuses to pay, subscribe, sign up or type a password
-                or card number.
+                Aictors only ever uses a model you picked: your coding agent, or the connection you
+                set up in Studio.
               </dd>
             </div>
             <div>
-              <dt>Interviews too</dt>
+              <dt>Your browser stays yours</dt>
               <dd>
-                The actor answers your discussion guide in character and rates the product on the
-                UMUX usability questionnaire.
+                Each run gets a new Chrome profile, deleted afterwards. Your own history and
+                sign-ins are never touched.
               </dd>
             </div>
             <div>
-              <dt>In Backsaw</dt>
+              <dt>Nothing bought by accident</dt>
+              <dd>
+                On any site other than yours, the actor refuses to pay, subscribe, sign up or type a
+                password or card number.
+              </dd>
+            </div>
+            <div>
+              <dt>Hear it in their words</dt>
+              <dd>
+                Run an interview and the actor answers your discussion guide in character, then
+                rates your product on the UMUX usability questionnaire.
+              </dd>
+            </div>
+            <div>
+              <dt>Caught before the pull request</dt>
               <dd>
                 <a href="https://backsaw.app">Backsaw</a> coding sessions can run your checklists
-                against their change before opening the pull request.
+                against their change, so problems are found before the pull request opens.
               </dd>
             </div>
           </dl>

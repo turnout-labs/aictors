@@ -1,6 +1,6 @@
 # Aictors for Claude Code
 
-User testing with AI personas. See where your product trips up a real person, before anyone else does.
+User testing with AI personas. Find where your product loses people, before it loses you customers.
 
 An actor is an AI persona with a goal and a point of view. It works through your product in a real Chrome browser on your computer, following a checklist you wrote: on a prototype running locally, a staging site or the live product. It brings back evidence for every check: the verdict, what it saw and a screenshot of the moment. Claude Code plays the actor itself, so there is no account to create and no model connection to set up. Every run is kept as files in your project, ready to commit.
 

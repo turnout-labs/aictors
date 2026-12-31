@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml/badge.svg)](https://github.com/turnout-labs/aictors/actions/workflows/ci.yml) [![Licence](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](./LICENSE)
 
-User testing with AI personas. See where your product trips up a real person, before anyone else does. Website: [aictors.app](https://aictors.app).
+User testing with AI personas. Find where your product loses people, before it loses you customers. Website: [aictors.app](https://aictors.app).
 
 An actor is an AI persona with a goal and a point of view: a first-time shopper, say, or a busy finance manager. It works through your product in a real Chrome browser on your computer, following a checklist you wrote, and brings back evidence for every check: the verdict, what it saw and a screenshot of the moment. You can watch it live.
 
