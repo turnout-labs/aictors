@@ -16,12 +16,15 @@ test('the site lists every persona Studio offers', () => {
   }
 });
 
-test('the site runs one script of its own and nothing inline', () => {
+test('the site runs its own script, Cloudflare Web Analytics and nothing inline', () => {
   const site = readFileSync('site/index.html', 'utf8');
   const scripts = [...site.matchAll(/<script\b([^>]*)>/gi)].map((m) => m[1].trim());
   assert.deepEqual(scripts.sort(), ['src="/site.js" defer', 'type="application/ld+json"']);
   assert.doesNotMatch(site, /\son[a-z]+="/, 'no inline event handlers');
-  assert.match(readFileSync('site/_headers', 'utf8'), /script-src 'self';/);
+  // Cloudflare adds its analytics script as it serves the page.
+  const headers = readFileSync('site/_headers', 'utf8');
+  assert.match(headers, /; script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(headers, /; connect-src 'self';/);
 });
 
 test('every tab on the site names a panel that exists', () => {
