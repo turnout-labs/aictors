@@ -45,6 +45,6 @@ For any of these, run the checklist on your computer without `--cloud`:
 - **Signing in or paying.** The actor does neither, and a check that needs one is not judged. A checklist run from Backsaw itself can start signed in, with a sign-in an owner saves once in Backsaw's browser (paid plans). One started from the command line cannot.
 - **How something looks.** The actor reads pages as text, so a check about a colour, an image or a layout is not judged.
 - **Resuming.** `--resume` is refused. Start a new run instead.
-- **Interviews.** Checklists only.
+- **Interviews.** `--cloud` runs checklists only. Backsaw has hosted interviews of its own, which you set up and run there.
 
 The first two and `--resume` are refused before anything is sent.

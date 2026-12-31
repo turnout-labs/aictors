@@ -95,7 +95,7 @@ Aictors is free on your computer for as long as you like. When you would rather 
 | Run history         | Files in your project                          | Kept in Backsaw too, with a replay of each run                                                   |
 | Pull requests       | Ask your coding agent to run them              | Checked on each preview before it merges                                                         |
 | Checklists          | Yes                                            | Yes                                                                                              |
-| Interviews          | Yes                                            | No                                                                                               |
+| Interviews          | Yes                                            | Set up and run in Backsaw, not with `--cloud`                                                    |
 
 `aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of on your computer, and brings the results back to `.aictors/runs/` like any other run. You sign in with your Backsaw account, and the run uses your Backsaw plan's browser minutes and AI allowance, so there is no model connection to set up.
 
