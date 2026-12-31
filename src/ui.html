@@ -305,9 +305,13 @@
         letter-spacing: -0.012em;
         white-space: nowrap;
       }
-      /* The lockup takes the text colour: graphite in light, white in dark. */
-      .product .lockup {
+      /* "Aictors Studio" as one line of lettering, in the text colour. */
+      .product .wordmark {
+        display: block;
         height: 1.375rem;
+      }
+      .product .studio {
+        fill: var(--muted-foreground);
       }
       .bar nav {
         display: flex;
@@ -1724,7 +1728,7 @@
     <header class="bar">
       <div class="steel" aria-hidden="true"></div>
       <div class="container">
-        <span class="product"><!--lockup--><span>Studio</span></span>
+        <span class="product"><!--name--></span>
         <nav aria-label="Viewer">
           <a href="/" data-nav>Runs</a>
           <a href="/definitions" data-nav>Checklists and actors</a>

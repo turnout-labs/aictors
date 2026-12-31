@@ -16,7 +16,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import type { AddressInfo } from 'node:net';
 import { basename, extname, join, resolve, sep } from 'node:path';
 
-import { iconSvg, lockupSvg, steelSvg } from './brand.ts';
+import { iconSvg, steelSvg, studioNameSvg } from './brand.ts';
 import { earlierRuns } from './compare.ts';
 import {
   ActorSchema,
@@ -261,7 +261,7 @@ export async function startUi(options: {
       extension?.pages?.test(path)
     ) {
       let page = await readFile(new URL('./ui.html', import.meta.url), 'utf8');
-      page = page.replace('<!--lockup-->', lockupSvg());
+      page = page.replace('<!--name-->', studioNameSvg());
       if (extension) {
         page = page.replace('</body>', `<script src="${extension.script}"></script>\n  </body>`);
       }
