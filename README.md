@@ -18,20 +18,20 @@ It doesn't replace testing with real people. It catches the obvious friction fir
 
 ## Even great sites trip people up
 
-Eight real runs on public pages of well-known sites, made on 31 December 2026 with the starter personas, a coding agent playing the actor, without signing up. Five of the eight found something to fix: six failed checks out of 34. Explore each run, with its evidence, at [aictors.app/#demo](https://aictors.app/#demo).
+Eight real runs on public pages of well-known sites, made on 31 December 2026 with the starter personas, a coding agent playing the actor, without signing up. Five of the eight found something to fix: six improvements out of 34 checks. Explore each run, with its evidence, at [aictors.app/#demo](https://aictors.app/#demo).
 
-| Site    | Persona            | Result | UMUX | What failed                                                            |
-| ------- | ------------------ | ------ | ---- | ---------------------------------------------------------------------- |
-| Slack   | Cautious beginner  | 3 of 5 | 45.8 | Unexplained terms on every plan card; nothing on cancelling or refunds |
-| Shopify | Comparison shopper | 4 of 5 | 75.0 | Says you can cancel, not whether you get a refund                      |
-| Figma   | Comparison shopper | 3 of 4 | 70.8 | No number for how many files the free plan allows                      |
-| Notion  | Keyboard-only user | 3 of 4 | 75.0 | No skip link                                                           |
-| Stripe  | Comparison shopper | 3 of 4 | 75.0 | No volume figure for who qualifies for custom pricing                  |
-| Vercel  | Busy manager       | 4 of 4 | 83.3 |                                                                        |
-| Linear  | First-time visitor | 4 of 4 | 95.8 |                                                                        |
-| GitHub  | Keyboard-only user | 4 of 4 | 100  |                                                                        |
+| Site    | Persona            | Result | UMUX | What to improve                                                                            |
+| ------- | ------------------ | ------ | ---- | ------------------------------------------------------------------------------------------ |
+| Slack   | Cautious beginner  | 3 of 5 | 45.8 | Explain the technical terms on each plan card; say how to cancel and whether refunds apply |
+| Shopify | Comparison shopper | 4 of 5 | 75.0 | Say whether a yearly payment is refunded if you cancel                                     |
+| Figma   | Comparison shopper | 3 of 4 | 70.8 | Give the free plan's file limit as a number                                                |
+| Notion  | Keyboard-only user | 3 of 4 | 75.0 | Add a skip link as the first stop for the keyboard                                         |
+| Stripe  | Comparison shopper | 3 of 4 | 75.0 | Say what volume qualifies for custom pricing                                               |
+| Vercel  | Busy manager       | 4 of 4 | 83.3 |                                                                                            |
+| Linear  | First-time visitor | 4 of 4 | 95.8 |                                                                                            |
+| GitHub  | Keyboard-only user | 4 of 4 | 100  |                                                                                            |
 
-UMUX is a usability score out of 100, here from a short interview with the same persona on the same task: its own rating of those pages, not a measure of the whole product. A fail means that persona could not find or do something on that day. Sites change, so a run today may differ. Aictors is not affiliated with these companies, and their names belong to their owners.
+UMUX is a usability score out of 100, here from a short interview with the same persona on the same task: its own rating of those pages, not a measure of the whole product. An improvement means that persona could not find or do something on that day. Sites change, so a run today may differ. Aictors is not affiliated with these companies, and their names belong to their owners.
 
 ## Try it in one command
 
@@ -71,7 +71,7 @@ Every way in keeps everything in the same `.aictors/` folder in your project, so
 
 1. **Personas and user journeys, created automatically.** Studio or your coding agent looks at your product and drafts a persona and the journeys to try, as plain sentences such as "Shipping cost is shown before payment". You start by editing, not from a blank page.
 2. **Watch your aictors perform.** An actor is a persona with a goal and a point of view, such as a first-time shopper or a busy finance manager. It uses your product in a real Chrome browser on your computer. You can watch live and stop whenever you like.
-3. **See exactly where it went wrong.** Every verdict comes with its evidence. A pass has to point to text or an element that is on the page. A fail says what the actor tried and what it saw, with a screenshot of the moment.
+3. **Know exactly what to fix.** Every finding comes with its evidence: what the actor tried, what it saw and a screenshot of the moment. A pass has to point to text or an element that is on the page.
 
 ## Fix it, run it again, watch it pass
 
