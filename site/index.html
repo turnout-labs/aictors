@@ -648,6 +648,34 @@
         font-size: 0.9688rem;
       }
 
+      ul.real {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 24px;
+        align-items: start;
+      }
+      ul.real > li {
+        min-width: 0;
+      }
+      .real .who {
+        margin: 0;
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+      }
+      .real blockquote {
+        margin: var(--space-3) 0 var(--space-4);
+        font: 400 1.125rem/1.4 var(--font-display);
+        letter-spacing: -0.01em;
+      }
+      @media (max-width: 1000px) {
+        ul.real {
+          grid-template-columns: 1fr;
+          max-width: 640px;
+        }
+      }
       ul.personas {
         list-style: none;
         margin: 0;
@@ -1178,6 +1206,173 @@
               </div>
             </div>
           </div>
+        </section>
+
+        <section id="real" aria-labelledby="real-h">
+          <h2 id="real-h">Tried on sites you know</h2>
+          <p class="sub">
+            Three real runs on public pages, shown as the actors reported them, passes included.
+            Each took about a minute. Imagine the same on the pages only you can change.
+          </p>
+          <ul class="real">
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Stripe: what will it cost me?</p>
+                  <span class="stamp lead fail">1 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 75%"></span>
+                  <span class="failed" style="width: 25%"></span>
+                </div>
+                <p class="who">
+                  Comparison shopper on
+                  <a href="https://stripe.com/pricing" rel="nofollow noopener"
+                    >stripe.com/pricing</a
+                  >
+                </p>
+                <blockquote>
+                  “The headline card rate is on the first screen and the extra fees are one click
+                  away, with numbers. The page does not say what volume qualifies for custom
+                  pricing.”
+                </blockquote>
+                <ul>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>The standard card rate is on the first screen</b>Cites “2.9% + $0.30”
+                      under Payments.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>Extra fees are stated with numbers</b>One click deeper, on “See pricing
+                      details”: “+ 1.5% for international card transactions”.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>It says whether there are setup fees or a contract</b>In a closed question
+                      at the foot of the page: “Stripe does not charge setup fees or any other
+                      hidden fees like closure fees.”</span
+                    >
+                  </li>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>It says who qualifies for custom pricing</b>Only “businesses with large
+                      payments volumes or unique business models”. No volume figure on either
+                      pricing page.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Linear: first look</p>
+                  <span class="stamp lead">4 of 4 passed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 100%"></span>
+                </div>
+                <p class="who">
+                  First-time visitor on
+                  <a href="https://linear.app/" rel="nofollow noopener">linear.app</a>
+                </p>
+                <blockquote>
+                  “A newcomer can tell who it is for, sees one next step and reaches every price and
+                  the free plan limits in one click.”
+                </blockquote>
+                <ul>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>The first screen says what it is and who it is for</b>Cites the headline
+                      “Where your teams plan, build, and review software”, though no line names the
+                      kind of tool.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>There is one clear next step without scrolling</b>Cites “Get started”
+                      under the headline.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>The price is within two clicks</b>One click on “Pricing”: “Basic $10 per
+                      user/month”, “Billed yearly”.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>It says what you get free</b>Cites “Free $0”, with “Unlimited members”, “2
+                      teams” and “250 issues”.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">GitHub: home page by keyboard</p>
+                  <span class="stamp lead">4 of 4 passed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 100%"></span>
+                </div>
+                <p class="who">
+                  Keyboard-only user on
+                  <a href="https://github.com/" rel="nofollow noopener">github.com</a>
+                </p>
+                <blockquote>“Everything I tried works without a mouse.”</blockquote>
+                <ul>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown at the
+                      top left.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>A menu opens from the keyboard</b>Enter opened “Products” and the next Tab
+                      focused its first link.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>Escape closes the menu</b>Focus went back to the “Products” button.</span
+                    >
+                  </li>
+                  <li class="pass">
+                    <span class="stamp">Pass</span>
+                    <span
+                      ><b>The sign-up button can be reached</b>Ten Tab presses from a fresh page
+                      landed on “Sign up”, with a visible outline.</span
+                    >
+                  </li>
+                </ul>
+              </div>
+            </li>
+          </ul>
+          <p class="install">
+            <span
+              >Run on 31 December 2026 with the personas below, played by a coding agent. Sites
+              change, so a run today may differ. Aictors is not affiliated with these companies, and
+              their names belong to their owners.</span
+            >
+          </p>
         </section>
 
         <section id="personas" aria-labelledby="personas-h">
