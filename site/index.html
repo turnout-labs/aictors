@@ -1367,6 +1367,34 @@
           color var(--duration-quick) var(--ease-snap);
       }
 
+      /* The film: one for each scheme. site.js plays the one on show. */
+      .film {
+        margin: 0 0 clamp(40px, 5vw, 72px);
+      }
+      .film video {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--border);
+        background: var(--panel);
+      }
+      .film .film-dark {
+        display: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .film .film-light {
+          display: none;
+        }
+        .film .film-dark {
+          display: block;
+        }
+      }
+      .film figcaption {
+        margin-top: var(--space-3);
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+      }
+
       /* Steps: a number, a picture, one line. */
       ol.steps {
         gap: clamp(24px, 4vw, 56px);
@@ -1878,6 +1906,35 @@
           <header class="head" data-reveal>
             <h2 id="how-h">Like a usability test, without the scheduling</h2>
           </header>
+          <figure class="film" data-reveal>
+            <video
+              class="film-light"
+              src="/studio-light.mp4"
+              poster="/studio-light.webp"
+              width="1600"
+              height="900"
+              controls
+              muted
+              playsinline
+              preload="none"
+              aria-label="Aictors Studio on a run of a sample shop. A checklist lists three things that must be true. A first-time buyer picks a mug, continues as a guest, fills in an address and reaches payment, where a £4.95 delivery charge appears for the first time. The run passes two of three checks, and the failed one shows what the buyer saw, with a screenshot."
+            ></video>
+            <video
+              class="film-dark"
+              src="/studio-dark.mp4"
+              poster="/studio-dark.webp"
+              width="1600"
+              height="900"
+              controls
+              muted
+              playsinline
+              preload="none"
+              aria-label="Aictors Studio on a run of a sample shop. A checklist lists three things that must be true. A first-time buyer picks a mug, continues as a guest, fills in an address and reaches payment, where a £4.95 delivery charge appears for the first time. The run passes two of three checks, and the failed one shows what the buyer saw, with a screenshot."
+            ></video>
+            <figcaption>
+              A real run in Aictors Studio, sped up. The shop is a sample, and so is its mistake.
+            </figcaption>
+          </figure>
           <ol class="steps">
             <li data-reveal style="--i: 0">
               <div class="vis" aria-hidden="true">
