@@ -12,9 +12,9 @@ import { after, test } from 'node:test';
 
 import type { Connection } from '../src/credentials.ts';
 import type { LocalDriver } from '../src/driver.ts';
-import { readJson, RunSchema } from '../src/files.ts';
+import { InterviewRunSchema, readJson, RunSchema } from '../src/files.ts';
 import { LocalSession } from '../src/run.ts';
-import { scrub, startStandaloneRun } from '../src/runner.ts';
+import { scrub, startStandaloneInterview, startStandaloneRun } from '../src/runner.ts';
 
 function fakeDriver(visible: string[]): LocalDriver {
   let current = 'about:blank';
@@ -242,4 +242,97 @@ test('scrub drops the viewer key from loopback links', () => {
     'Watch it at the Studio now'
   );
   assert.equal(scrub('https://example.com/?t=1'), 'https://example.com/?t=1');
+});
+
+const GUIDE = {
+  name: 'First visit',
+  actor: 'shopper',
+  url: 'http://localhost:4100/',
+  research_brief: 'Do people trust the checkout?',
+  usability_scale: 'umux_lite',
+  sections: [
+    {
+      title: 'Buying',
+      items: [{ type: 'task', prompt: 'Find a mug.' }, { prompt: 'Sure of it?' }],
+    },
+  ],
+};
+const RATINGS = [
+  { item: 'capabilities', rating: 6, reason: 'It had what I came for.' },
+  { item: 'ease', rating: 7, reason: 'No trouble at all.' },
+];
+async function interviewProject(guide: object = GUIDE): Promise<string> {
+  const dir = await project();
+  await mkdir(join(dir, '.aictors', 'interviews'), { recursive: true });
+  await writeFile(join(dir, '.aictors', 'interviews', 'first.json'), JSON.stringify(guide));
+  return dir;
+}
+const interviewRun = (dir: string, id: string) =>
+  readJson(join(dir, '.aictors', 'interview-runs', id, 'interview.json'), InterviewRunSchema);
+
+test('a model on its own connection answers an interview in character and rates the product', async () => {
+  const dir = await interviewProject();
+  const script: Call[][] = [
+    [{ name: 'read_page', arguments: {} }],
+    // Wrong tool and wrong input: both refusals go back to the model.
+    [
+      { name: 'evaluate_check', arguments: { check: 'a', status: 'failed', evidence: 'x' } },
+      { name: 'answer_item', arguments: { answer: '' } },
+    ],
+    [{ name: 'answer_item', arguments: { answer: 'I found one straight away.' } }],
+    [{ name: 'answer_item', arguments: { answer: 'Yes, I think so.' } }],
+    [{ name: 'rate_usability', arguments: { ratings: RATINGS } }],
+    [{ name: 'finish_interview', arguments: { summary: 'It went well.' } }],
+  ];
+  const { fn, bodies } = fakeFetch((n) => script[n]!);
+  const started = await startStandaloneInterview({
+    session: session(dir),
+    connection,
+    interview: 'first',
+    fetch: fn,
+  });
+  const done = await started.done;
+  assert.equal(done.failed, false);
+  const run = await interviewRun(dir, started.runId);
+  assert.equal(run.status, 'completed');
+  assert.deepEqual(
+    run.transcript.map((t) => t.answer),
+    ['I found one straight away.', 'Yes, I think so.']
+  );
+  assert.equal(run.usability?.ratings.length, 2);
+  assert.deepEqual([run.summary, run.runner.usage?.steps], ['It went well.', 6]);
+  assert.match(done.report, /2\/2 items answered/);
+  assert.match(bodies[0]!, /Find a mug/);
+  assert.doesNotMatch(bodies.join(), /trust the checkout/, 'the research brief is never shown');
+  assert.match(bodies[2]!, /There is no tool called evaluate_check/);
+  assert.match(bodies[2]!, /answer: /);
+});
+
+test('an interview the model leaves, or whose connection breaks, keeps the answers it has', async () => {
+  const dir = await interviewProject();
+  const answer: Call[] = [{ name: 'answer_item', arguments: { answer: 'Found it.' } }];
+  const { fn } = fakeFetch((n) => (n === 0 ? answer : new Error('no credit left')));
+  const broken = await startStandaloneInterview({
+    session: session(dir),
+    connection,
+    interview: 'first',
+    fetch: fn,
+  });
+  assert.equal((await broken.done).failed, true);
+  const run = await interviewRun(dir, broken.runId);
+  assert.deepEqual([run.status, run.transcript.length], ['failed', 1]);
+  assert.match(run.summary!, /The interview ended early: .*no credit left/);
+
+  const steps = fakeFetch(() => [{ name: 'read_page', arguments: {} }]);
+  const long = await startStandaloneInterview({
+    session: session(dir),
+    connection,
+    interview: 'first',
+    limits: { maxSteps: 2 },
+    fetch: steps.fn,
+  });
+  await long.done;
+  assert.equal(steps.bodies.length, 3);
+  assert.match(steps.bodies[2]!, /call finish_interview now/);
+  assert.match((await interviewRun(dir, long.runId)).summary!, /limit of 2 model calls/);
 });

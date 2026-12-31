@@ -163,7 +163,7 @@ You do not have to write your first actor from scratch. Studio's **New actor** f
 
 ### Interviews
 
-You can also ask your coding agent to run an interview: the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire. [How interviews work](docs/files-and-safety.md#interviews).
+You can also run an interview, with `npx aictors interview <interview>` on your model connection or by asking your coding agent: the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire. [How interviews work](docs/files-and-safety.md#interviews).
 
 ## Reference
 
@@ -173,6 +173,7 @@ You can also ask your coding agent to run an interview: the actor answers your d
 npx aictors studio [dir]           # open Studio for a project (the default in a terminal; --port, --no-open)
 npx aictors run <checklist>        # run a checklist on your model connection (--resume, --max-steps)
 npx aictors run <checklist> --cloud # run it in a browser hosted by Backsaw (--url, --project, --max-steps)
+npx aictors interview <interview>  # run an interview on your model connection (--resume, --max-steps)
 npx aictors login                  # sign in to Backsaw, for cloud runs (--no-open); also `logout` and `whoami`
 npx aictors mcp                    # the MCP server; your coding agent starts this for you
 npx aictors view [dir]             # a read-only viewer for a project's runs

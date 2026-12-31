@@ -37,7 +37,7 @@ Any of these is left out when the browser could not say. `run.json` keeps `"form
 
 ## Interviews
 
-An interview is a discussion guide the actor answers in character, run from your coding agent. The agent calls `start_interview`, an `answer_item` per item, `rate_usability`, then `finish_interview`.
+An interview is a discussion guide the actor answers in character. Ask your coding agent to run it, or run `aictors interview <interview>` on your own model connection (`--resume` and `--max-steps` work as they do for a checklist). It exits 0 when every item has an answer. Either way, the actor calls `start_interview`, an `answer_item` per item, `rate_usability`, then `finish_interview`.
 
 ```json
 {

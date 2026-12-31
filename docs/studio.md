@@ -6,6 +6,7 @@ Aictors Studio is one local app for the whole loop: say what must be true, watch
 npx aictors                           # in a terminal: the same as `studio` in this folder
 npx aictors studio [dir]              # open Studio for a project (--port, --no-open)
 npx aictors run <checklist>           # run a checklist from the terminal on your model connection (--resume, --max-steps)
+npx aictors interview <interview>     # run an interview the same way
 ```
 
 To run a checklist in a browser hosted by Backsaw instead, add `--cloud`: [cloud runs](cloud.md).
