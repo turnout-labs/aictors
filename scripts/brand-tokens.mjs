@@ -11,7 +11,13 @@ const root = new URL('..', import.meta.url);
 const read = (file) => readFileSync(new URL(file, root), 'utf8');
 
 export const SOURCE = 'docs/brand/tokens.css';
-export const TARGETS = ['site/index.html', 'src/ui.html', 'src/report.ts', 'docs/brand/kit.html'];
+export const TARGETS = [
+  'site/index.html',
+  'site/404.html',
+  'src/ui.html',
+  'src/report.ts',
+  'docs/brand/kit.html',
+];
 
 function block(text, file) {
   const a = text.indexOf(START);

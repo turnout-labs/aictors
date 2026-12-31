@@ -61,7 +61,7 @@ The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stu
 
 ## The website
 
-`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
+`site/` is the landing page at [aictors.app](https://aictors.app): one static HTML page, a 404 page and their assets, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Cloudflare Workers Builds deploys it with `npx wrangler deploy` whenever a change to `site/` or `wrangler.jsonc` reaches `main`, so there is nothing to run by hand. For search engines and AI agents it also serves `robots.txt`, `sitemap.xml`, `llms.txt` (a plain summary with setup commands and links to the docs) and `og.png`, the social card. The FAQ on the page is repeated in its JSON-LD, so change both together, and keep `llms.txt` in step with the README. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
 
 ## Where this came from
 

@@ -1,0 +1,6 @@
+# aictors.app welcomes search engines and AI agents.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+Sitemap: https://aictors.app/sitemap.xml

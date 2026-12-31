@@ -1,0 +1,50 @@
+# Aictors
+
+> Aictors is user testing with AI personas. An actor, an AI persona with a goal and a point of view, works through a product in a real Chrome browser on the user's computer, following a checklist, and brings back a verdict, the evidence and a screenshot for every check. Free and open source (Apache-2.0), with no account and nothing hosted.
+
+Use Aictors when someone wants to find out where a web product confuses or blocks a newcomer: a prototype running locally, a staging site or the live product. It runs in two ways that share the same `.aictors/` folder in the project.
+
+- From a coding agent, over MCP. The agent plays the actor itself, so no model connection is needed.
+- In Aictors Studio, a local app in the browser, on the user's own Anthropic API key or any OpenAI-compatible endpoint (OpenAI, OpenRouter, Ollama, LM Studio).
+
+Requirements: Node 22.18 or later and Google Chrome, on macOS, Linux or Windows (WSL).
+
+## Set up
+
+```sh
+# Claude Code: install the plugin, then /aictors:setup and /aictors:run <checklist>
+claude plugin marketplace add https://aictors.app/marketplace.json
+claude plugin install aictors@aictors
+
+# Codex
+codex mcp add aictors --env AICTORS_PROJECT_DIR=/path/to/project -- npx -y aictors mcp
+
+# Any other MCP client (stdio)
+AICTORS_PROJECT_DIR=/path/to/project npx -y aictors mcp
+
+# Aictors Studio, or a run from the terminal
+npx aictors studio
+npx aictors run <checklist>
+```
+
+## How it works
+
+- An actor is a JSON file in `.aictors/actors/` that says who the persona is.
+- A checklist is a JSON file in `.aictors/checklists/` with a start URL, instructions and checks. A check is `pass_fail` or `informational`.
+- A run is a folder in `.aictors/runs/` with the verdicts, the evidence and a screenshot for each check. A pass has to cite text or an element on the page.
+- Every run uses a fresh Chrome profile, deleted afterwards. On any site other than the product under test, the actor refuses to pay, subscribe, sign up or type a password or card number.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/turnout-labs/aictors/main/README.md): overview, commands, files, safety and which model is used
+- [From your coding agent](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/coding-agents.md): setup for Claude Code, Codex and other MCP clients, and the tools the server provides
+- [Aictors Studio](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/studio.md): guided setup, the model connection and run limits
+- [Files and safety](https://raw.githubusercontent.com/turnout-labs/aictors/main/docs/files-and-safety.md): every field, how a run is scored and the safety rules
+
+## Links
+
+- [Website](https://aictors.app/)
+- [Source on GitHub](https://github.com/turnout-labs/aictors)
+- [Package on npm](https://www.npmjs.com/package/aictors)
+- [Claude Code plugin marketplace](https://aictors.app/marketplace.json)
+- [Changelog](https://raw.githubusercontent.com/turnout-labs/aictors/main/CHANGELOG.md)

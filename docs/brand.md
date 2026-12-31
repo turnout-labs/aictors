@@ -143,13 +143,14 @@ Plain and specific, in the second person, British English in docs and prose. On 
 
 ## Where it lives
 
-| Surface                       | File                                  |
-| ----------------------------- | ------------------------------------- |
-| Landing page, aictors.app     | `site/index.html`, `site/favicon.svg` |
-| Aictors Studio and the viewer | `src/ui.html` (tokens at the top)     |
-| Run reports                   | `src/report.ts` (`CSS`)               |
-| Marks in code                 | `src/brand.ts`                        |
-| Plugin icon                   | `plugin/.claude-plugin/icon.png`      |
-| Diagram                       | `docs/images/how-it-fits.svg`         |
-| Tokens                        | `docs/brand/tokens.css`               |
-| Design kit                    | `docs/brand/kit.html`                 |
+| Surface                       | File                                       |
+| ----------------------------- | ------------------------------------------ |
+| Landing page, aictors.app     | `site/index.html`, `site/favicon.svg`      |
+| Social card and touch icon    | `site/og.png`, `site/apple-touch-icon.png` |
+| Aictors Studio and the viewer | `src/ui.html` (tokens at the top)          |
+| Run reports                   | `src/report.ts` (`CSS`)                    |
+| Marks in code                 | `src/brand.ts`                             |
+| Plugin icon                   | `plugin/.claude-plugin/icon.png`           |
+| Diagram                       | `docs/images/how-it-fits.svg`              |
+| Tokens                        | `docs/brand/tokens.css`                    |
+| Design kit                    | `docs/brand/kit.html`                      |
