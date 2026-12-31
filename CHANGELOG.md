@@ -1,5 +1,19 @@
 # aictors
 
+## 0.8.0
+
+### Minor Changes
+
+- [#63](https://github.com/turnout-labs/aictors/pull/63) [`4bd2a65`](https://github.com/turnout-labs/aictors/commit/4bd2a654996290b00ff59f1c9a2681b769644377) Thanks [@mrprkr](https://github.com/mrprkr)! - A failed check now comes with a suggested fix: the actor says what to change, and Studio, the report and the terminal lead with it, then show the evidence. `evaluate_check` needs a `fix` with a failed verdict, and `run.json` gains an optional `fix` on a result, so older runs read as before. A failed check now reads "Fix" and is counted as "to fix" in Studio and the report, where a run's outcome still reads "failed", and Studio's "Needs attention" group is now "To fix" and "Not judged". `finish_run` and `aictors run` list failed checks under `To fix:`, where they said `Failed:`, each with its suggested fix and then its evidence.
+
+- [#63](https://github.com/turnout-labs/aictors/pull/63) [`bb0d927`](https://github.com/turnout-labs/aictors/commit/bb0d9279c1043c25d49a8748c0857111b07bf5f2) Thanks [@mrprkr](https://github.com/mrprkr)! - Aictors Studio now looks and reads like aictors.app: the same type, buttons, tabs, stamps and copyable commands, with checklists and actors shown as a list beside their detail. The guided setup is three steps named as on the site, and ends on your first run. To connect Codex, Settings and the setup now lead with the Codex plugin, as the site and the docs do.
+
+### Patch Changes
+
+- [#65](https://github.com/turnout-labs/aictors/pull/65) [`65665b9`](https://github.com/turnout-labs/aictors/commit/65665b9a3347b42abce8cbe19a6d53564ddd1cc8) Thanks [@mrprkr](https://github.com/mrprkr)! - The help text and Studio's Settings say that cloud runs come with a paid Backsaw plan, now that they are on for all of them.
+
+- [#59](https://github.com/turnout-labs/aictors/pull/59) [`9ec96f6`](https://github.com/turnout-labs/aictors/commit/9ec96f6d98d279e9ab67a57df620a20f21ed3fb3) Thanks [@mrprkr](https://github.com/mrprkr)! - Studio's header sets "Aictors Studio" as one name on one baseline, without the mark beside it.
+
 ## 0.7.0
 
 ### Minor Changes
