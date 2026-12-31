@@ -41,7 +41,7 @@ Studio never uses a Claude subscription: see [which AI model it uses](../README.
 
 ## Backsaw account
 
-Optional. Runs on this computer do not need an account: signing in is for [cloud runs](cloud.md), started with `aictors run <checklist> --cloud`. Aictors contacts Backsaw only when you sign in, or when you are signed in and open Settings or use the commands below.
+Optional, and needs Aictors 0.5 or later. Runs on this computer do not need an account: signing in is for [cloud runs](cloud.md), started with `aictors run <checklist> --cloud`. Aictors contacts Backsaw only when you sign in, or when you are signed in and open Settings or use the commands below.
 
 **Sign in with Backsaw** in Settings opens Backsaw in your browser, where you sign in as you usually do and approve the connection. From a terminal:
 
@@ -64,8 +64,8 @@ What you see:
 - **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded.
 - **Usage.** Model calls, tokens and the cost so far, where the provider reports it or the price is known.
 - **Stop.** Ends the run at the next step, without another model call.
-- **Compare.** On a finished run: what was fixed, what broke and which numbers moved since the run before, or any earlier run you pick.
-- **Measured.** What the browser measured along the way, for the whole run and for each page.
+- **Compare** (0.5 or later). On a finished run: what was fixed, what broke and which numbers moved since the run before, or any earlier run you pick.
+- **Measured** (0.5 or later). What the browser measured along the way, for the whole run and for each page.
 - **Download report.** On a finished run: the findings by severity with their evidence and screenshots, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
 
 Limits and costs:
