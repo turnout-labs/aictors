@@ -15,11 +15,12 @@ Fixes land in the latest published release. While `aictors` is below 1.0, only t
 
 ## Scope
 
-In scope: the published `aictors` package, including:
+In scope: the published `aictors` package and the cloud service in `cloud/`, including:
 
 - Studio and the viewer: reaching them from anything but their own `127.0.0.1` address and key, a write without Studio's own `Origin`, or a page value rendered as anything but text.
 - Keys and tokens in `~/.aictors/credentials.json` reaching the page, a log, the project or the model.
 - The browser reaching a local or private address other than the app under test, or a page getting past the third-party guard (payments, sign-ups, passwords, card numbers) when `safety` is `third_party`.
+- In the cloud service: one workspace reaching another's runs, a model key being stored or logged, or a page under test reaching the runner beside it.
 - The MCP server calling a model, starting an agent or reading an agent's credentials.
 
 The browser guards come from `@stuntkit/browser-toolset` and read the DOM the page shows. They are a strong default rather than a sandbox, so a report is most useful when it shows a realistic page getting past them. A bypass in the guards themselves can also go to [StuntKit](https://github.com/stunt-double/stuntkit/security/advisories/new).

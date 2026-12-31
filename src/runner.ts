@@ -214,7 +214,7 @@ async function loop(input: {
   if (report === null) {
     const stopped = await stopRequested(session.root, runId);
     const summary = stopped
-      ? 'Stopped from Studio before the actor finished.'
+      ? 'Stopped before the actor finished.'
       : failure
         ? `The run ended early: ${failure}`
         : outOfSteps

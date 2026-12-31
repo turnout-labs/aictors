@@ -18,5 +18,7 @@
     "allowImportingTsExtensions": true,
     "forceConsistentCasingInFileNames": true
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "tsup.config.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "cloud/container/**/*.ts", "tsup.config.ts"],
+  // The Worker, with its own types: cloud/tsconfig.json.
+  "exclude": ["test/helpers/cloud-worker.ts"]
 }

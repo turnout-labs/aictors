@@ -6,6 +6,7 @@ Studio is the local app: `npx aictors studio` opens it in your browser for one p
 npx aictors                           # in a terminal: the same as `studio` in this folder
 npx aictors studio [dir]              # open Studio for a project (--port, --no-open)
 npx aictors run <checklist>           # run a checklist from the terminal on your model connection (--resume, --max-steps)
+npx aictors run <checklist> --cloud   # the same, in a browser on your Cloudflare account (docs/cloud.md)
 ```
 
 ## Guided setup

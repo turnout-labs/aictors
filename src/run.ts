@@ -59,6 +59,7 @@ import {
   questionnaireText,
   scoreInterview,
 } from './interview.ts';
+import { rebase } from './rebase.ts';
 import { findStudio, studioLink } from './studio-link.ts';
 import { startUi, type UiExtension, type UiServer } from './ui-server.ts';
 import { resolveSkippedChecks } from './vendor/scoring/conditions.ts';
@@ -69,6 +70,8 @@ import {
   scoreChecklistRun,
 } from './vendor/scoring/scoring.ts';
 import { usabilityItems } from './vendor/usability/usability.ts';
+
+export { rebase };
 
 export const PACKAGE = `${pkg.name}@${pkg.version}`;
 
@@ -145,16 +148,8 @@ type Active = {
 type ChecklistActive = Extract<Active, { kind: 'checklist' }>;
 type InterviewActive = Extract<Active, { kind: 'interview' }>;
 
-/** The checklist URL with its origin swapped for `local_base_url`. */
-export function rebase(url: string, localBase: string | null | undefined): string {
-  if (!localBase) return url;
-  const target = new URL(url);
-  // Not `target.host = base.host`: that keeps the checklist's port when the base has none.
-  return new URL(target.pathname + target.search + target.hash, new URL(localBase).origin).href;
-}
-
 /** `20261103-142210`, in local time, so folders sort by when they started. */
-function stamp(date = new Date()): string {
+export function stamp(date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`;
 }
@@ -318,9 +313,10 @@ export class LocalSession {
         revision: RUN_REVISION,
         id: '',
         runner: {
+          // `local`, unless the cloud's container says otherwise.
+          kind: 'local',
           ...this.runnerFields,
           ...(this.client ? { client: this.client } : {}),
-          kind: 'local',
           package: PACKAGE,
           judged: false,
         },

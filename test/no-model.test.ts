@@ -75,6 +75,7 @@ const STANDALONE = [
   'setup-routes.ts',
   'setup.ts',
   'open-browser.ts',
+  'cloud.ts',
 ];
 
 test('the MCP server never reaches the model client, the keys, the Studio or a process', async () => {

@@ -47,6 +47,10 @@ A new project starts with a guided setup on one page: Studio finds your product 
 
 More on setup, the model connection and run limits: [docs/studio.md](docs/studio.md).
 
+## In the cloud
+
+Deploy the Aictors cloud service to your own Cloudflare account, and `npx aictors run <checklist> --cloud` runs the checklist in a browser there, which suits CI and several runs at once. It uses your own model connection, and the results come back to `.aictors/runs/`. Setup, limits and the API: [docs/cloud.md](docs/cloud.md).
+
 ## In Backsaw
 
 [Backsaw](https://backsaw.app) can give its coding sessions Aictors, so the agent working on a task runs your checklists against its change before it opens the pull request.
@@ -58,6 +62,7 @@ More on setup, the model connection and run limits: [docs/studio.md](docs/studio
 ```sh
 npx aictors studio [dir]           # open Studio for a project (the default in a terminal; --port, --no-open)
 npx aictors run <checklist>        # run a checklist on your model connection (--resume, --max-steps)
+npx aictors run <checklist> --cloud # run it in a browser on your own Cloudflare account (--url)
 npx aictors mcp                    # the MCP server; your coding agent starts this for you
 npx aictors view [dir]             # a read-only viewer for a project's runs
 npx aictors doctor                 # checks Node, Chrome, the viewer port, the project and how runs are billed
@@ -95,6 +100,7 @@ Aictors only ever uses a model you chose.
 
 - **In your coding agent**, the agent plays the actor. Aictors never calls a model of its own, never starts an agent and never reads an agent's credentials.
 - **In Studio**, runs use only the connection you set up: an Anthropic API key or an OpenAI-compatible endpoint (OpenAI, OpenRouter, or a local server such as Ollama or LM Studio). Your key stays in `~/.aictors/credentials.json`, readable by you only, and never reaches the page or the project.
+- **In the cloud**, a run uses that same connection. Your key goes to the service you deployed, for that run only, and is [never stored there](docs/cloud.md#your-model-key).
 
 Nothing in this package uses a Claude subscription: no claude.ai sign-in, no Claude Code credentials, no `claude` process. `test/no-model.test.ts` fails the build if any of that changes.
 

@@ -16,11 +16,15 @@ const USAGE = `Usage: aictors [command]
 
   studio [dir]          Open Aictors Studio for a project (the default in a terminal)
   run <checklist>       Run a checklist on your own model connection
+                        (--cloud runs it on your Aictors cloud service, --url on another address)
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
   doctor                Check Node, Chrome, the viewer port and how local runs are billed
 
 Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.`;
+
+const NO_CONNECTION =
+  'No model connection: set ANTHROPIC_API_KEY, or set one up in `aictors studio` (Settings).';
 
 async function view(dir: string | undefined): Promise<void> {
   const { startUi } = await import('./ui-server.ts');
@@ -54,9 +58,7 @@ async function run(
   const { resolveConnection } = await import('./credentials.ts');
   const connection = await resolveConnection();
   if (!connection || (!connection.apiKey && connection.provider === 'anthropic')) {
-    throw new Error(
-      'No model connection: set ANTHROPIC_API_KEY, or set one up in `aictors studio` (Settings).'
-    );
+    throw new Error(NO_CONNECTION);
   }
   const { LocalSession } = await import('./run.ts');
   const { startStandaloneRun } = await import('./runner.ts');
@@ -93,12 +95,63 @@ async function run(
   process.exitCode = entry && 'run' in entry && entry.run.score?.outcome === 'passed' ? 0 : 1;
 }
 
+async function runCloud(
+  checklist: string | undefined,
+  flags: { resume: boolean; 'max-steps'?: string; url?: string }
+): Promise<void> {
+  if (!checklist) throw new Error('Name a checklist: aictors run <checklist> --cloud.');
+  if (flags.resume) throw new Error('A cloud run cannot be resumed: start it again.');
+  const project = resolve(projectDir());
+  const { buildRequest, CloudClient, cloudService, saveCloudRun } = await import('./cloud.ts');
+  const { resolveConnection } = await import('./credentials.ts');
+  const client = new CloudClient(cloudService());
+  const connection = await resolveConnection();
+  if (!connection || (!connection.apiKey && connection.provider === 'anthropic')) {
+    throw new Error(NO_CONNECTION);
+  }
+  const request = await buildRequest({
+    project,
+    checklist,
+    connection,
+    url: flags.url,
+    maxSteps: flags['max-steps'] ? Number(flags['max-steps']) : undefined,
+  });
+  console.error('Starting a browser in the cloud...');
+  const started = await client.start(request);
+  console.error(`Cloud run ${started.id} started on ${started.model}, at ${started.url}`);
+  let stopping = false;
+  process.on('SIGINT', () => {
+    if (stopping) process.exit(130);
+    stopping = true;
+    console.error('Stopping the run. Ctrl+C again to leave it.');
+    client.stop(started.id).catch((err: Error) => console.error(err.message));
+  });
+  let last: string | null = null;
+  const done = await client.follow(started.id, (r) => {
+    if (r.last && r.last !== last) console.error(`  ${r.last.slice(0, 120)}`);
+    last = r.last;
+  });
+  const saved = await saveCloudRun(client, project, done);
+  console.log(
+    [
+      `Run ${done.status}${done.outcome ? `: ${done.outcome}` : ''}.`,
+      done.error,
+      saved && `Report: .aictors/runs/${saved}/ (open it with \`npx aictors studio\`)`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+  );
+  process.exitCode = done.status === 'completed' && done.outcome === 'passed' ? 0 : 1;
+}
+
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   strict: false,
   options: {
     resume: { type: 'boolean', default: false },
     'max-steps': { type: 'string' },
+    cloud: { type: 'boolean', default: false },
+    url: { type: 'string' },
     port: { type: 'string' },
     'no-open': { type: 'boolean', default: false },
   },
@@ -123,7 +176,11 @@ try {
   } else if (command === 'studio') {
     await studio(arg, { port: values.port as string | undefined, open: !values['no-open'] });
   } else if (command === 'run') {
-    await run(arg, values as { resume: boolean; 'max-steps'?: string });
+    const flags = values as { resume: boolean; 'max-steps'?: string; url?: string };
+    if (flags.url && !values.cloud) {
+      throw new Error('--url is for --cloud. Here, set local_base_url in .aictors/aictors.json.');
+    }
+    await (values.cloud ? runCloud(arg, flags) : run(arg, flags));
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
     const { ok, lines } = await doctor();
