@@ -31,7 +31,7 @@ const USAGE = `Usage: aictors [command]
   doctor                Check Node, Chrome, the viewer port, how local runs are billed and your sign-in
 
 Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.
-Cloud runs use your Backsaw plan instead, and need a project with hosted checklists turned on.`;
+Cloud runs use your Backsaw plan instead, and need a paid one (a trial counts).`;
 
 async function view(dir: string | undefined): Promise<void> {
   const { startUi } = await import('./ui-server.ts');

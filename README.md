@@ -95,7 +95,7 @@ Aictors is free on your computer for as long as you like. When you would rather 
 | Run history         | Files in your project                          | Kept in Backsaw too, with a replay of each run                                                   |
 | Pull requests       | Ask your coding agent to run them              | Checked on each preview before it merges                                                         |
 | Checklists          | Yes                                            | Yes                                                                                              |
-| Interviews          | Yes                                            | No                                                                                               |
+| Interviews          | Yes                                            | Set up and run in Backsaw, not with `--cloud`                                                    |
 
 `aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of on your computer, and brings the results back to `.aictors/runs/` like any other run. You sign in with your Backsaw account, and the run uses your Backsaw plan's browser minutes and AI allowance, so there is no model connection to set up.
 
@@ -104,7 +104,7 @@ npx aictors login
 npx aictors run checkout --cloud
 ```
 
-Cloud runs need Aictors 0.5 or later, and a Backsaw project with hosted checklists turned on, which is not everyone yet. Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
+Cloud runs need Aictors 0.5 or later, and a project on a paid Backsaw plan (a trial counts). Your checklist, its actor and the text of the pages it visits go to Backsaw. What a cloud run can and cannot do: [docs/cloud.md](docs/cloud.md).
 
 ## Built to be trusted
 

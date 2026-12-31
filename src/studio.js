@@ -2007,7 +2007,7 @@
       h(
         'p',
         { class: 'section-note' },
-        'You don’t need an account to run on this computer. Signing in to Backsaw is for cloud runs, which you start from a terminal in a project that has hosted checklists turned on:'
+        'You don’t need an account to run on this computer. Signing in to Backsaw is for cloud runs, on a paid Backsaw plan, which you start from a terminal:'
       ),
       sd.cmd('npx aictors run <checklist> --cloud'),
       card
