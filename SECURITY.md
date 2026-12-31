@@ -19,6 +19,7 @@ In scope: the published `aictors` package, including:
 
 - Studio and the viewer: reaching them from anything but their own `127.0.0.1` address and key, a write without Studio's own `Origin`, or a page value rendered as anything but text.
 - Keys and tokens in `~/.aictors/credentials.json` reaching the page, a log, the project or the model.
+- A Backsaw sign-in token reaching any server but the one that issued it, or a cloud run writing outside its own folder in `.aictors/runs/`.
 - The browser reaching a local or private address other than the app under test, or a page getting past the third-party guard (payments, sign-ups, passwords, card numbers) when `safety` is `third_party`.
 - The MCP server calling a model, starting an agent or reading an agent's credentials.
 

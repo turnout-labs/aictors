@@ -35,6 +35,10 @@ Conventions:
 - `test/no-model.test.ts` holds the policy line in the README: nothing in the MCP server calls a model, and nothing uses a Claude subscription. Keep it passing.
 - No emdash characters, in code or prose. British English in prose.
 
+## Cloud runs against another server
+
+`aictors login` and `aictors run --cloud` (`src/backsaw.ts`, `src/cloud.ts`) talk to https://backsaw.app. Set `AICTORS_BACKSAW_URL` to use another address in development: `https://`, or `http://` on this computer only. A sign-in belongs to the server that issued it, so sign in again after changing it; setting `AICTORS_HOME` to a scratch folder as well keeps your own sign-in. The tests use the stand-in in `test/helpers/fake-backsaw.ts`.
+
 ## Changesets
 
 Every pull request that changes what `aictors` does includes a changeset:

@@ -8,6 +8,8 @@ npx aictors studio [dir]              # open Studio for a project (--port, --no-
 npx aictors run <checklist>           # run a checklist from the terminal on your model connection (--resume, --max-steps)
 ```
 
+To run a checklist in a browser hosted by Backsaw instead, add `--cloud`: [cloud runs](cloud.md).
+
 ## Guided setup
 
 A project with no `.aictors/` folder yet starts with a short guided setup on one page. It does what `/aictors:setup` does in Claude Code:

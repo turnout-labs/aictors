@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// aictors studio [dir] | run <checklist> | mcp | view [dir] | doctor
+// aictors studio [dir] | run <checklist> | login | logout | mcp | view [dir] | doctor
 //
 // `mcp` is what Claude Code starts: the person's session is the model and the
 // tools make no model calls. Everything else here is the standalone Studio,
-// which runs on a connection the person configures, never a Claude plan.
+// which runs on a connection the person configures, never a Claude plan, but for
+// `run --cloud`, which Backsaw runs on the plan of the person signed in to it.
 
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -16,11 +17,15 @@ const USAGE = `Usage: aictors [command]
 
   studio [dir]          Open Aictors Studio for a project (the default in a terminal)
   run <checklist>       Run a checklist on your own model connection
+  run <checklist> --cloud
+                        Run it in a browser hosted by Backsaw instead (--url, --project, --max-steps)
+  login, logout         Sign in to Backsaw for cloud runs, or out again
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
-  doctor                Check Node, Chrome, the viewer port and how local runs are billed
+  doctor                Check Node, Chrome, the viewer port, how local runs are billed and your sign-in
 
-Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.`;
+Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.
+Cloud runs use your Backsaw plan instead, and need a project with hosted checklists turned on.`;
 
 async function view(dir: string | undefined): Promise<void> {
   const { startUi } = await import('./ui-server.ts');
@@ -93,12 +98,86 @@ async function run(
   process.exitCode = entry && 'run' in entry && entry.run.score?.outcome === 'passed' ? 0 : 1;
 }
 
+async function login(open: boolean): Promise<void> {
+  const { Backsaw } = await import('./backsaw.ts');
+  const { openBrowser } = await import('./open-browser.ts');
+  const backsaw = new Backsaw();
+  await backsaw.signIn({ open: open ? openBrowser : () => {}, say: (line) => console.error(line) });
+  console.error(`Signed in to Backsaw (${backsaw.host}).`);
+}
+
+async function runInCloud(
+  checklist: string | undefined,
+  flags: Record<string, unknown>
+): Promise<void> {
+  if (!checklist) throw new Error('Name a checklist: aictors run <checklist> --cloud.');
+  if (flags.resume) {
+    throw new Error('A cloud run cannot be resumed. Leave out --resume to start a new one.');
+  }
+  const value = (name: string): string | undefined => {
+    const given = flags[name];
+    if (given === undefined) return undefined;
+    if (typeof given !== 'string' || !given) throw new Error(`--${name} needs a value.`);
+    return given;
+  };
+  const { Backsaw } = await import('./backsaw.ts');
+  const { buildRequest, runCloud } = await import('./cloud.ts');
+  const project = resolve(projectDir());
+  const maxSteps = value('max-steps');
+  const request = await buildRequest({
+    project,
+    checklist,
+    url: value('url'),
+    backsawProject: value('project'),
+    maxSteps: maxSteps === undefined ? undefined : Number(maxSteps),
+  });
+  const stop = new AbortController();
+  let page: string | undefined;
+  let stoppedAt = 0;
+  const interrupt = () => {
+    if (stop.signal.aborted) {
+      // npx passes Ctrl+C on as well as the terminal, so one press can arrive twice.
+      if (Date.now() - stoppedAt < 500) return;
+      console.error(`Left. The run may still be going${page ? `: ${page}` : '.'}`);
+      process.exit(130);
+    }
+    stoppedAt = Date.now();
+    stop.abort();
+    console.error(
+      'Stopping the run, and saving any results it left. Press Ctrl+C again to leave now.'
+    );
+  };
+  process.on('SIGINT', interrupt);
+  const { passed, report } = await runCloud({
+    project,
+    request,
+    backsaw: new Backsaw(),
+    say: (line) => console.error(line),
+    stop: stop.signal,
+    onStart: (at) => (page = at),
+    signIn:
+      process.stdin.isTTY && process.stderr.isTTY
+        ? async () => {
+            // Nothing has started, so here Ctrl+C just leaves.
+            process.off('SIGINT', interrupt);
+            await login(!flags['no-open']);
+            process.on('SIGINT', interrupt);
+          }
+        : undefined,
+  });
+  console.log(report);
+  process.exitCode = passed ? 0 : 1;
+}
+
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   strict: false,
   options: {
     resume: { type: 'boolean', default: false },
     'max-steps': { type: 'string' },
+    cloud: { type: 'boolean', default: false },
+    url: { type: 'string' },
+    project: { type: 'string' },
     port: { type: 'string' },
     'no-open': { type: 'boolean', default: false },
   },
@@ -123,10 +202,23 @@ try {
   } else if (command === 'studio') {
     await studio(arg, { port: values.port as string | undefined, open: !values['no-open'] });
   } else if (command === 'run') {
-    await run(arg, values as { resume: boolean; 'max-steps'?: string });
+    if (values.cloud) {
+      await runInCloud(arg, values);
+    } else {
+      if (values.url !== undefined || values.project !== undefined) {
+        throw new Error('--url and --project are for a cloud run: add --cloud.');
+      }
+      await run(arg, values as { resume: boolean; 'max-steps'?: string });
+    }
+  } else if (command === 'login') {
+    await login(!values['no-open']);
+  } else if (command === 'logout') {
+    const { Backsaw } = await import('./backsaw.ts');
+    console.error(await Backsaw.signOut());
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
-    const { ok, lines } = await doctor();
+    const { signInLine } = await import('./backsaw.ts');
+    const { ok, lines } = await doctor({ account: await signInLine() });
     console.log(lines.join('\n'));
     process.exitCode = ok ? 0 : 1;
   } else {

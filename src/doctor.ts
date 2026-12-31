@@ -47,9 +47,10 @@ async function localBrowser(): Promise<[boolean, string]> {
 /**
  * Every check, as `ok  `, `FAIL`, `note` or `--  ` lines. `viewerPort` is the
  * viewer this process already runs, if any: probing its port would say taken.
+ * `account` is the CLI's line on the Backsaw sign-in, which the MCP server never reads.
  */
 export async function doctor(
-  options: { project?: string; viewerPort?: number | null } = {}
+  options: { project?: string; viewerPort?: number | null; account?: string } = {}
 ): Promise<{ ok: boolean; lines: string[] }> {
   const lines: string[] = [];
   let ok = true;
@@ -105,5 +106,6 @@ export async function doctor(
       ? 'note ANTHROPIC_API_KEY is set: if Claude Code is using it (see /status), local runs are billed to that key rather than your Claude plan'
       : 'ok   Aictors makes no model calls: local runs use whatever account Claude Code is signed in with (see /status)'
   );
+  if (options.account) lines.push(options.account);
   return { ok, lines };
 }

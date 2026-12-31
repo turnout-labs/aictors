@@ -1,5 +1,5 @@
 // The person's own model connection, kept in `~/.aictors/credentials.json`
-// beside their Aictors sign-in, never in the project's `.aictors/`,
+// beside their Backsaw sign-in, never in the project's `.aictors/`,
 // never in a log and never sent to the page.
 //
 // Policy line: a standalone run uses only a connection the person configures,
