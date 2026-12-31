@@ -1,4 +1,4 @@
-// aictors.app, enhanced: copy buttons, tabs and the current section in the
+// aictors.app, enhanced: copy buttons, tabs, the film and the current section in the
 // header. The page reads the same without this file; it only makes it quicker.
 (() => {
   const doc = document.documentElement;
@@ -112,6 +112,32 @@
     for (const el of rising) reached.observe(el);
   } else {
     for (const el of rising) el.classList.add('in');
+  }
+
+  // Play the film once, when most of it is in view, and hold it while it is not.
+  // Its controls do the rest, and are all there is for anyone who asked for less.
+  if (
+    'IntersectionObserver' in window &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+    !navigator.connection?.saveData
+  ) {
+    const film = new IntersectionObserver(
+      (entries) => {
+        for (const { target: video, isIntersecting } of entries) {
+          if (isIntersecting) {
+            // Paused by the reader, or watched: theirs to start again.
+            if (video.dataset.held === 'no') continue;
+            video.dataset.held = 'no';
+            video.play().catch(() => {});
+          } else if (!video.paused) {
+            video.dataset.held = 'yes';
+            video.pause();
+          }
+        }
+      },
+      { threshold: 0.6 }
+    );
+    for (const video of document.querySelectorAll('.film video')) film.observe(video);
   }
 
   // Mark the section being read in the header.

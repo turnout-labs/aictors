@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 test('the site lists every persona Studio offers', () => {
@@ -32,4 +32,15 @@ test('every tab on the site names a panel that exists', () => {
   const controls = [...site.matchAll(/aria-controls="([^"]+)"/g)].map((m) => m[1]);
   assert.ok(controls.length > 10);
   for (const id of controls) assert.ok(site.includes(`id="${id}"`), `a panel with id ${id}`);
+});
+
+test('the film has a file and a still for each scheme, and may play', () => {
+  const site = readFileSync('site/index.html', 'utf8');
+  for (const scheme of ['light', 'dark']) {
+    for (const file of [`studio-${scheme}.mp4`, `studio-${scheme}.webp`]) {
+      assert.ok(site.includes(`"/${file}"`), `site/index.html uses ${file}`);
+      assert.ok(statSync(`site/${file}`).size < 2_000_000, `${file} is under 2 MB`);
+    }
+  }
+  assert.match(readFileSync('site/_headers', 'utf8'), /; media-src 'self';/);
 });
