@@ -1778,6 +1778,25 @@
           animation: appear var(--duration-base) var(--ease-snap);
         }
       }
+      .btn.prompt {
+        gap: var(--space-3);
+      }
+      .btn.prompt svg {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+      }
+      .hero .ctas {
+        margin-top: var(--space-8);
+      }
+      .hint {
+        margin: var(--space-4) 0 0;
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+      }
       /* Details: one height for a command and a button, evidence as pictures, quiet notes. */
       .cmd {
         min-height: var(--control-lg);
@@ -1867,20 +1886,23 @@
               customer would. You get back what tripped them up, with a screenshot of the moment.
             </p>
 
-            <div class="install">
-              <div class="cmd" data-copy="npx aictors studio">
-                <svg class="npm" viewBox="0 0 16 16" role="img" aria-label="npm">
-                  <path d="M0 0v16h16V0H0zm13 13h-2V5H8v8H3V3h10v10z" /></svg
-                ><code>npx aictors studio</code
-                ><button class="copy" type="button">
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5.5 5.5h8v8h-8z" />
-                    <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                  ><span>Copy</span>
-                </button>
-              </div>
-              <span>Run it in your project. Free and open source.</span>
+            <div class="ctas">
+              <a
+                class="btn primary prompt"
+                href="#start"
+                data-prompt="Set up Aictors (https://aictors.app) in this project so we can test it with AI personas. If you are Claude Code, run `claude plugin marketplace add https://aictors.app/marketplace.json` and `claude plugin install aictors@aictors`, then `/aictors:setup`. If you are Codex, run `codex plugin marketplace add turnout-labs/aictors` and `codex plugin add aictors@aictors`. Otherwise add the MCP server `npx -y aictors mcp`. Then write a first actor and two or three checklists for this product in `.aictors/`, run one, and show me what failed with the evidence. Setup details: https://aictors.app/llms.txt"
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M5.5 5.5h8v8h-8z" />
+                  <path d="M10.5 5.5v-3h-8v8h3" />
+                </svg>
+                <span>Copy the prompt for your agent</span>
+              </a>
             </div>
+            <p class="hint">
+              Paste it into Claude Code, Codex or any MCP client.<br />No agent?
+              <a href="#start">Start with Studio</a>
+            </p>
           </div>
           <div class="record" role="group" aria-label="Example: part of a run">
             <header style="--i: 0">
@@ -1931,9 +1953,6 @@
               preload="none"
               aria-label="Aictors Studio on a run of a sample shop. A checklist lists three things that must be true. A first-time buyer picks a mug, continues as a guest, fills in an address and reaches payment, where a £4.95 delivery charge appears for the first time. The run passes two of three checks, and the failed one shows what the buyer saw, with a screenshot."
             ></video>
-            <figcaption>
-              A real run in Aictors Studio, sped up. The shop is a sample, and so is its mistake.
-            </figcaption>
           </figure>
           <ol class="steps">
             <li data-reveal style="--i: 0">
@@ -1945,9 +1964,10 @@
                 </div>
               </div>
               <span class="n">1</span>
-              <h3>Tell it what should be true</h3>
+              <h3>Personas and user journeys, created automatically</h3>
               <p>
-                Write down what you’d check yourself, in plain sentences. That’s your checklist.
+                Aictors looks at your product and drafts a persona and the journeys to try. Change
+                anything you like, in plain sentences.
               </p>
             </li>
             <li data-reveal style="--i: 1">
@@ -1968,10 +1988,10 @@
                 </div>
               </div>
               <span class="n">2</span>
-              <h3>Watch someone new try it</h3>
+              <h3>Watch your aictors perform</h3>
               <p>
-                Pick a persona, say a first-time visitor or a busy manager. We call them actors, and
-                they use your product in a real browser while you watch.
+                Your actors use your product in a real browser, the way a first-time visitor or a
+                busy manager would, while you watch.
               </p>
             </li>
             <li data-reveal style="--i: 2">
@@ -1998,10 +2018,10 @@
         <section id="demo" aria-labelledby="demo-h">
           <span id="real"></span><span id="personas"></span>
           <header class="head" data-reveal>
-            <h2 id="demo-h">We tried it on sites you know</h2>
+            <h2 id="demo-h">Even great sites trip people up. See where.</h2>
             <p class="sub">
-              Eight runs on public pages, about a minute each. Five turned up something worth
-              fixing.
+              We ran it on eight sites you know, a minute each. Five had something worth fixing.
+              Imagine a minute on yours.
             </p>
           </header>
 

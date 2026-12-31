@@ -16,7 +16,7 @@ It doesn't replace testing with real people. It catches the obvious friction fir
 - **Nothing new to buy or learn.** It uses the coding agent or AI model you already have, and Studio drafts your first personas and checklists for you.
 - **A before and after.** Fix the problem, run it again and watch the fail turn into a pass.
 
-## See it on sites you know
+## Even great sites trip people up
 
 Eight real runs on public pages of well-known sites, made on 31 December 2026 with the starter personas, a coding agent playing the actor, without signing up. Five of the eight found something to fix: six failed checks out of 34. Explore each run, with its evidence, at [aictors.app/#demo](https://aictors.app/#demo).
 
@@ -69,8 +69,8 @@ Every way in keeps everything in the same `.aictors/` folder in your project, so
 
 ## How it works
 
-1. **Tell it what should be true.** Plain sentences, such as "Shipping cost is shown before payment". Studio or your coding agent drafts the first ones from your product, so you start by editing, not from a blank page.
-2. **Watch someone new try it.** A persona with a goal and a point of view, such as a first-time shopper or a busy finance manager, uses your product in a real Chrome browser on your computer. We call them actors. You can watch live and stop whenever you like.
+1. **Personas and user journeys, created automatically.** Studio or your coding agent looks at your product and drafts a persona and the journeys to try, as plain sentences such as "Shipping cost is shown before payment". You start by editing, not from a blank page.
+2. **Watch your aictors perform.** An actor is a persona with a goal and a point of view, such as a first-time shopper or a busy finance manager. It uses your product in a real Chrome browser on your computer. You can watch live and stop whenever you like.
 3. **See exactly where it went wrong.** Every verdict comes with its evidence. A pass has to point to text or an element that is on the page. A fail says what the actor tried and what it saw, with a screenshot of the moment.
 
 ## Fix it, run it again, watch it pass
