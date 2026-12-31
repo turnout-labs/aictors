@@ -25,12 +25,14 @@ The mark is a symmetrical A whose negative space is a person: the counter is the
 | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `docs/brand/aictors-lockup-graphite.svg`, `-white.svg`              | The mark and the name, for first use on any surface. The name is outlined from Funnel Display Regular. |
 | `docs/brand/aictors-mark-graphite.svg`, `-white.svg`                | The mark alone, where the name is already present.                                                     |
+| `studioNameSvg()` in `src/brand.ts`                                 | "Aictors Studio" as one line of lettering, for Studio's header.                                        |
 | `docs/brand/aictors-icon.svg`, `site/favicon.svg`                   | App icon and favicon: the white mark on a graphite square.                                             |
 | `docs/brand/aictors-icon-512.png`, `plugin/.claude-plugin/icon.png` | The icon as a 512px PNG, for the plugin and anywhere SVG is not accepted.                              |
 
 Rules:
 
 - Graphite on light grounds or white on graphite, nothing else. Never tint, outline, tilt or texture the mark, or fill it with a picture.
+- Inside Studio use the name alone: the mark beside it says the A twice.
 - Do not redraw it or change its proportions. It is symmetrical about its centre line.
 - Leave half the mark's height clear on every side.
 - The minimum size is 16px for the icon and 20px high for the lockup.
