@@ -125,7 +125,7 @@
                 "name": "What is the difference between free and cloud?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Free runs happen in Chrome on your computer, so they can test a prototype on localhost, sign in and run interviews. Cloud runs happen in a browser hosted by Backsaw, with nothing to install or connect, and suit preview links and live sites at a public https address. Both use the same checklists and save results to the same .aictors/ folder."
+                  "text": "Free runs happen in Chrome on your computer, so they can test a prototype on localhost and run interviews. Cloud runs happen in a browser hosted by Backsaw, with nothing to install or connect, and suit preview links and live sites at a public https address. Backsaw also keeps a history and a replay of each run, can test signed-in pages with a sign-in you save once, and can check every pull request’s preview. Both use the same checklists."
                 }
               },
               {
@@ -3255,6 +3255,7 @@ codex plugin add aictors@aictors</pre>
                 <li>Test anything, even a prototype on localhost</li>
                 <li>Your coding agent or your own model plays the actor</li>
                 <li>Studio, live view and interviews included</li>
+                <li>Every run is a file in your project</li>
               </ul>
               <div class="code">
                 <pre>npx aictors studio</pre>
@@ -3287,8 +3288,9 @@ codex plugin add aictors@aictors</pre>
               </p>
               <ul>
                 <li>Nothing to install and no model to connect</li>
-                <li>Great for preview links and live sites</li>
-                <li>Public https pages only, checklists only</li>
+                <li>Tests signed-in pages, with a sign-in you save once</li>
+                <li>Replays and history of every run, kept for you</li>
+                <li>Checks each pull request’s preview before it merges</li>
               </ul>
               <div class="code">
                 <pre>
@@ -3347,25 +3349,32 @@ npx aictors run checkout --cloud</pre>
                     <td>Public https pages, such as preview links</td>
                   </tr>
                   <tr>
-                    <th scope="row">Signing in to your product</th>
-                    <td>Yes</td>
-                    <td>No</td>
+                    <th scope="row">Signed-in pages</th>
+                    <td>Yes, the actor signs in</td>
+                    <td>Yes, with a sign-in you save once in Backsaw, on paid plans</td>
                   </tr>
                   <tr>
-                    <th scope="row">Checklists</th>
-                    <td>Yes</td>
-                    <td>Yes</td>
+                    <th scope="row">Run history</th>
+                    <td>Files in your project</td>
+                    <td>Kept in Backsaw too, with a replay of each run</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Pull requests</th>
+                    <td>Ask your coding agent to run them</td>
+                    <td>Checked on each preview before it merges</td>
                   </tr>
                   <tr>
                     <th scope="row">Interviews</th>
                     <td>Yes</td>
-                    <td>No</td>
+                    <td>Not yet</td>
                   </tr>
                 </tbody>
               </table>
             </div>
             <p class="fine">
-              Cloud runs are for Backsaw projects with hosted checklists turned on.
+              Cloud runs are for Backsaw projects with hosted checklists turned on. A run started
+              from the command line is always signed out: saved sign-ins are for checklists you run
+              from Backsaw.
               <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
                 >Read the full detail</a
               >
@@ -3445,10 +3454,11 @@ npx aictors run checkout --cloud</pre>
               <summary><h3>What is the difference between free and cloud?</h3></summary>
               <p>
                 Free runs happen in Chrome on your computer, so they can test a prototype on
-                localhost, sign in and run interviews. Cloud runs happen in a browser hosted by
-                Backsaw, with nothing to install or connect, and suit preview links and live sites
-                at a public https address. Both use the same checklists and save results to the same
-                <code>.aictors/</code> folder.
+                localhost and run interviews. Cloud runs happen in a browser hosted by Backsaw, with
+                nothing to install or connect, and suit preview links and live sites at a public
+                https address. Backsaw also keeps a history and a replay of each run, can test
+                signed-in pages with a sign-in you save once, and can check every pull request’s
+                preview. Both use the same checklists.
               </p>
             </details>
             <details>

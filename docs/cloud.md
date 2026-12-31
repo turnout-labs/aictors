@@ -42,7 +42,7 @@ For any of these, run the checklist on your computer without `--cloud`:
 
 - **Private addresses.** It cannot reach `localhost` or your own network, and opens `https://` addresses only. Use a preview deployment with `--url`.
 - **Kept logins.** An actor with `persist_login` is refused, because its login is on your computer.
-- **Signing in or paying.** The actor does neither, and a check that needs one is not judged.
+- **Signing in or paying.** The actor does neither, and a check that needs one is not judged. A checklist run from Backsaw itself can start signed in, with a sign-in an owner saves once in Backsaw's browser (paid plans). One started from the command line cannot.
 - **How something looks.** The actor reads pages as text, so a check about a colour, an image or a layout is not judged.
 - **Resuming.** `--resume` is refused. Start a new run instead.
 - **Interviews.** Checklists only.

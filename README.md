@@ -85,15 +85,17 @@ Rather not fix it yourself? Hand it to [Backsaw](https://backsaw.app). Tell it w
 
 Aictors is free on your computer for as long as you like. When you would rather not run the browser yourself, send the same checklists to the cloud. Either way, results land in the same `.aictors/` folder.
 
-|                     | Free, on your computer                         | Cloud, hosted by Backsaw                                 |
-| ------------------- | ---------------------------------------------- | -------------------------------------------------------- |
-| Account             | None                                           | Your Backsaw account                                     |
-| Browser             | Chrome on your computer                        | Hosted, with no Chrome to install                        |
-| Who plays the actor | Your coding agent or your own model connection | Backsaw, on your plan's AI allowance                     |
-| What it can reach   | Anything Chrome can open, `localhost` included | Public `https://` addresses, such as preview deployments |
-| Signing in          | Actors can sign in to your product             | No                                                       |
-| Checklists          | Yes                                            | Yes                                                      |
-| Interviews          | Yes                                            | No                                                       |
+|                     | Free, on your computer                         | Cloud, hosted by Backsaw                                                                         |
+| ------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Account             | None                                           | Your Backsaw account                                                                             |
+| Browser             | Chrome on your computer                        | Hosted, with no Chrome to install                                                                |
+| Who plays the actor | Your coding agent or your own model connection | Backsaw, on your plan's AI allowance                                                             |
+| What it can reach   | Anything Chrome can open, `localhost` included | Public `https://` addresses, such as preview deployments                                         |
+| Signed-in pages     | The actor signs in                             | With a sign-in saved once in Backsaw, on paid plans (not for runs started from the command line) |
+| Run history         | Files in your project                          | Kept in Backsaw too, with a replay of each run                                                   |
+| Pull requests       | Ask your coding agent to run them              | Checked on each preview before it merges                                                         |
+| Checklists          | Yes                                            | Yes                                                                                              |
+| Interviews          | Yes                                            | No                                                                                               |
 
 `aictors run <checklist> --cloud` runs a checklist in a browser hosted by [Backsaw](https://backsaw.app) instead of on your computer, and brings the results back to `.aictors/runs/` like any other run. You sign in with your Backsaw account, and the run uses your Backsaw plan's browser minutes and AI allowance, so there is no model connection to set up.
 
