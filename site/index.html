@@ -146,6 +146,14 @@
               },
               {
                 "@type": "Question",
+                "name": "Can it run interviews as well as checklists?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. An actor answers your discussion guide in character, then rates your product on the UMUX usability questionnaire."
+                }
+              },
+              {
+                "@type": "Question",
                 "name": "Where do my results go?",
                 "acceptedAnswer": {
                   "@type": "Answer",
@@ -580,26 +588,6 @@
         color: var(--muted-foreground);
       }
 
-      dl.points {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 32px 40px;
-        margin: 0;
-      }
-      dl.points div {
-        border-top: 1px solid var(--foreground);
-        padding-top: var(--space-4);
-      }
-      dl.points dt {
-        font-weight: 500;
-        margin-bottom: 4px;
-      }
-      dl.points dd {
-        margin: 0;
-        color: var(--muted-foreground);
-        font-size: 0.9688rem;
-      }
-
       .plans {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -632,63 +620,6 @@
       }
 
       /* Diagram and worked example */
-      .fits {
-        display: block;
-        width: 100%;
-        height: auto;
-        max-width: 880px;
-      }
-      .fits .box {
-        fill: var(--card);
-        stroke: var(--border);
-        stroke-width: 1.5;
-      }
-      .fits .hub {
-        fill: var(--accent);
-        stroke: var(--foreground);
-        stroke-width: 2;
-      }
-      .fits .h {
-        font: 500 17px var(--font-sans);
-        fill: var(--foreground);
-      }
-      .fits .p,
-      .fits .l {
-        font: 400 14px var(--font-sans);
-        fill: var(--muted-foreground);
-      }
-      .fits .l {
-        font-size: 12px;
-      }
-      .fits .m {
-        font: 400 13px var(--font-mono);
-        fill: var(--foreground);
-      }
-      .fits .hm {
-        font: 500 17px var(--font-mono);
-        fill: var(--foreground);
-      }
-      .fits .line {
-        stroke: var(--muted-foreground);
-        stroke-width: 1.5;
-        fill: none;
-      }
-      .fits .head {
-        fill: var(--muted-foreground);
-      }
-      .example {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        gap: 40px;
-        align-items: start;
-      }
-      .example > div {
-        min-width: 0;
-      }
-      .example h3 + p {
-        color: var(--muted-foreground);
-        margin: 0 0 18px;
-      }
       .run-sheet header {
         display: flex;
         align-items: center;
@@ -772,9 +703,7 @@
 
       @media (max-width: 900px) {
         .hero,
-        .example,
-        .plans,
-        dl.points {
+        .plans {
           grid-template-columns: 1fr;
         }
         .hero {
@@ -1066,9 +995,6 @@
       .mini-runs p > span:first-child {
         flex: none;
         font-weight: 500;
-      }
-      #how .fits {
-        margin-top: 64px;
       }
 
       /* Big numbers, then Studio. */
@@ -1640,6 +1566,305 @@
           transition: none;
         }
       }
+
+      /* One story, with room to breathe. */
+      section {
+        padding: clamp(88px, 11vw, 152px) 0;
+        border-top: 0;
+      }
+      .hero {
+        padding: clamp(56px, 8vw, 112px) 0 clamp(72px, 9vw, 128px);
+      }
+      .head {
+        max-width: 46rem;
+        margin-bottom: clamp(40px, 5vw, 72px);
+      }
+      .eyebrow {
+        margin: 0 0 var(--space-3);
+        color: var(--muted-foreground);
+        font-weight: 500;
+      }
+      .eyebrow::before {
+        content: '';
+        display: inline-block;
+        width: var(--space-6);
+        height: 1px;
+        margin-right: var(--space-3);
+        vertical-align: middle;
+        background: currentColor;
+      }
+      h2 {
+        font-size: clamp(2.25rem, 4.6vw, 3.5rem);
+        line-height: 1.05;
+        margin: 0;
+        text-wrap: balance;
+      }
+      .head .sub {
+        margin: var(--space-4) 0 0;
+        font-size: 1.1875rem;
+        max-width: 34em;
+      }
+      .fine {
+        max-width: 60em;
+        margin: var(--space-8) 0 0;
+        color: var(--muted-foreground);
+        font-size: 0.875rem;
+      }
+      .hero .install > span {
+        color: var(--muted-foreground);
+        font-size: 0.9375rem;
+      }
+      .btn {
+        transition:
+          transform var(--duration-press) var(--ease-snap),
+          background var(--duration-quick) var(--ease-snap),
+          color var(--duration-quick) var(--ease-snap);
+      }
+
+      /* Steps: a number, a picture, one line. */
+      ol.steps {
+        gap: clamp(24px, 4vw, 56px);
+      }
+      ol.steps .n {
+        font: 400 1rem/1 var(--font-sans);
+        margin-bottom: var(--space-3);
+        font-variant-numeric: tabular-nums;
+      }
+      ol.steps .n::after {
+        content: '';
+        display: block;
+        width: var(--space-6);
+        height: 1px;
+        margin-top: var(--space-3);
+        background: var(--foreground);
+      }
+      ol.steps h3 {
+        font-size: 1.75rem;
+      }
+      .vis {
+        min-height: 15rem;
+        transition: border-color var(--duration-base) var(--ease-snap);
+      }
+      li:hover > .vis {
+        border-color: var(--input);
+      }
+      .mini-list {
+        display: grid;
+        background: var(--card);
+        border: 1px solid var(--border);
+      }
+      .mini-list p {
+        display: flex;
+        align-items: center;
+        gap: var(--space-3);
+        padding: var(--space-3);
+        border-top: 1px solid var(--border);
+      }
+      .mini-list p:first-child {
+        border-top: 0;
+      }
+      .mini-list i {
+        flex: none;
+        width: 12px;
+        height: 12px;
+        border: 1px solid var(--input);
+      }
+
+      /* Fix it: the two runs, then Backsaw. */
+      .prove {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 48px;
+        align-items: center;
+        margin-bottom: clamp(48px, 6vw, 88px);
+      }
+      .prove .head {
+        margin: 0;
+      }
+      .prove .vis {
+        margin: 0;
+        font-size: 0.9375rem;
+      }
+      .bs-panel .bs-h {
+        margin: 0 0 var(--space-4);
+        font: 400 clamp(2.25rem, 4.4vw, 3.25rem) / 1.05 var(--bs-serif);
+        letter-spacing: -0.01em;
+        text-wrap: balance;
+      }
+
+      /* Start, plans, trust. */
+      .plans {
+        margin-top: 24px;
+      }
+      .plan ul {
+        margin-bottom: 0;
+      }
+      .plan .code {
+        margin-top: var(--space-6);
+      }
+      ul.trust {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 40px;
+      }
+      ul.trust li {
+        border-top: 1px solid var(--foreground);
+        padding-top: var(--space-6);
+      }
+      ul.trust h3 {
+        margin: 0 0 var(--space-2);
+        font: 500 1.0625rem/1.4 var(--font-sans);
+        letter-spacing: 0;
+      }
+      ul.trust p {
+        margin: 0;
+        color: var(--muted-foreground);
+        font-size: 0.9688rem;
+      }
+      .faq summary {
+        padding: var(--space-6) 0;
+      }
+
+      /* The close: one line and the command again. */
+      .closer {
+        position: relative;
+        isolation: isolate;
+      }
+      .closer::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: 0 calc(50% - 50vw);
+        background: var(--panel);
+        border-top: 1px solid var(--border);
+      }
+      .closer h2 {
+        max-width: 14em;
+        margin-bottom: var(--space-8);
+      }
+      .closer .install {
+        margin: 0;
+      }
+
+      /* Motion. Sections rise in once as they are reached, a result writes itself,
+         and the cursor works. All of it is off for reduced motion and without the script. */
+      @keyframes rise {
+        from {
+          opacity: 0;
+          translate: 0 12px;
+        }
+      }
+      @keyframes panel {
+        from {
+          opacity: 0;
+          translate: 0 6px;
+        }
+      }
+      @keyframes point {
+        0%,
+        15% {
+          translate: -4.5rem -3.5rem;
+        }
+        45%,
+        60% {
+          translate: 0 0;
+          scale: 1;
+        }
+        66% {
+          scale: 0.82;
+        }
+        72%,
+        100% {
+          translate: 0 0;
+          scale: 1;
+        }
+      }
+      @keyframes press {
+        0%,
+        62%,
+        80%,
+        100% {
+          opacity: 1;
+        }
+        68% {
+          opacity: 0.6;
+        }
+      }
+      @keyframes live {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .record > * {
+          animation: rise 600ms var(--ease-snap) both;
+          animation-delay: calc(var(--i) * 360ms + 250ms);
+        }
+        .js [data-reveal] {
+          opacity: 0;
+          translate: 0 24px;
+          transition:
+            opacity 700ms var(--ease-snap),
+            translate 700ms var(--ease-snap);
+          transition-delay: calc(var(--i, 0) * 110ms);
+        }
+        .js [data-reveal].in {
+          opacity: 1;
+          translate: 0 0;
+        }
+        .js [data-reveal] .meter > span {
+          scale: 0 1;
+          transform-origin: left;
+          transition: scale 900ms var(--ease-glide) 350ms;
+        }
+        .js [data-reveal].in .meter > span {
+          scale: 1 1;
+        }
+        .js [role='tabpanel']:not([hidden]) {
+          animation: panel var(--duration-base) var(--ease-snap);
+        }
+        .cursor {
+          animation: point 4.5s var(--ease-glide) infinite;
+        }
+        .sk-btn {
+          animation: press 4.5s linear infinite;
+        }
+        .mini-bar b::before {
+          animation: live 1.6s ease-in-out infinite;
+        }
+        @supports (interpolate-size: allow-keywords) {
+          :root {
+            interpolate-size: allow-keywords;
+          }
+          .faq details::details-content {
+            block-size: 0;
+            overflow: clip;
+            transition:
+              block-size var(--duration-slow) var(--ease-snap),
+              content-visibility var(--duration-slow) allow-discrete;
+          }
+          .faq details[open]::details-content {
+            block-size: auto;
+          }
+        }
+      }
+
+      @media (max-width: 900px) {
+        .prove {
+          grid-template-columns: 1fr;
+        }
+        ul.trust {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 520px) {
+        ul.trust {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1658,9 +1883,8 @@
         </a>
         <nav aria-label="Main">
           <a class="hide-sm" href="#how">How it works</a>
-          <a class="hide-sm" href="#demo">Demo</a>
+          <a class="hide-sm" href="#demo">Results</a>
           <a class="hide-sm" href="#start">Get started</a>
-          <a class="hide-sm" href="#plans">Free and cloud</a>
           <a class="hide-sm" href="#faq">FAQ</a>
           <a class="btn gh" href="https://github.com/turnout-labs/aictors">
             <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -1678,14 +1902,12 @@
           <div>
             <h1 id="top">Find where your product loses people, before it loses you customers.</h1>
             <p class="lede">
-              Aictors is user testing you can run whenever you like. An AI persona with a goal and a
-              point of view uses your product in a real Chrome browser, then shows you what worked,
-              what got in the way and exactly where, with a screenshot as proof. No recruiting, no
-              scheduling, no waiting for the next round of research.
+              An AI persona uses your product in a real browser and shows you exactly what got in
+              the way, with a screenshot as proof.
             </p>
             <div class="ctas">
               <a class="btn primary" href="#start">Get started free</a>
-              <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
+              <a class="btn" href="#demo">See real results</a>
             </div>
             <div class="install">
               <div class="cmd" data-copy="npx aictors studio">
@@ -1699,22 +1921,23 @@
                   ><span>Copy</span>
                 </button>
               </div>
-              <a href="https://www.npmjs.com/package/aictors">aictors on npm</a>
+              <span>Free and open source</span>
             </div>
           </div>
-
           <div class="record" role="group" aria-label="Example: part of a run">
-            <header>
+            <header style="--i: 0">
               <p class="name">Checkout</p>
               <span>Run 4</span>
             </header>
-            <p class="who">Maya, 34. First-time buyer, on her phone at lunch.</p>
-            <blockquote>“Where’s the basket? There, top right.”</blockquote>
-            <p class="note">
+            <p class="who" style="--i: 1">Maya, 34. First-time buyer, on her phone at lunch.</p>
+            <blockquote style="--i: 2">“Where’s the basket? There, top right.”</blockquote>
+            <p class="note" style="--i: 3">
               <span class="stamp">Pass</span><span>Cites “Basket (2)” in the header.</span>
             </p>
-            <blockquote>“Delivery is £4.95? Why am I only seeing that now?”</blockquote>
-            <p class="note">
+            <blockquote style="--i: 4">
+              “Delivery is £4.95? Why am I only seeing that now?”
+            </blockquote>
+            <p class="note" style="--i: 5">
               <span class="stamp fail">Fail</span
               ><span>“Delivery £4.95” first appears on the payment step. Screenshot 3.</span>
             </p>
@@ -1722,14 +1945,24 @@
         </section>
 
         <section id="how" aria-labelledby="how-h">
-          <h2 id="how-h">From a hunch to a fix, in one sitting</h2>
-          <p class="sub">
-            Run a test, see what went wrong, fix it and run it again, all before your next meeting.
-            Every run is saved in <code>.aictors/</code> in your project, so your whole team can see
-            what changed and why.
-          </p>
+          <header class="head" data-reveal>
+            <p class="eyebrow">How it works</p>
+            <h2 id="how-h">From a hunch to proof in three steps</h2>
+          </header>
           <ol class="steps">
-            <li>
+            <li data-reveal style="--i: 0">
+              <div class="vis" aria-hidden="true">
+                <div class="mini-list">
+                  <p><i></i>Guest checkout needs no account</p>
+                  <p><i></i>Shipping cost is shown before payment</p>
+                  <p><i></i>The order total is easy to find</p>
+                </div>
+              </div>
+              <span class="n">1</span>
+              <h3>Say what must be true</h3>
+              <p>Write a checklist in plain sentences. No test code.</p>
+            </li>
+            <li data-reveal style="--i: 1">
               <div class="vis" aria-hidden="true">
                 <div class="mini">
                   <div class="mini-bar">
@@ -1746,14 +1979,11 @@
                   </div>
                 </div>
               </div>
-              <span class="n">Step 1</span>
-              <h3>Watch someone new use your product</h3>
-              <p>
-                Your actor works through your product the way a new customer would, in a fresh
-                browser. Watch every step live, and stop it whenever you like.
-              </p>
+              <span class="n">2</span>
+              <h3>An AI persona tries it</h3>
+              <p>Your actor works through your product in a real browser while you watch.</p>
             </li>
-            <li>
+            <li data-reveal style="--i: 2">
               <div class="vis" aria-hidden="true">
                 <div class="mini-rows">
                   <p><span class="stamp">Pass</span><span>Cites “Continue as guest”</span></p>
@@ -1764,206 +1994,20 @@
                   <p class="shot"><span></span>Screenshot 3</p>
                 </div>
               </div>
-              <span class="n">Step 2</span>
-              <h3>Know exactly what to fix</h3>
-              <p>
-                Every verdict comes with its evidence. A pass points to what is on the page. A
-                failure tells you what the actor tried and what it saw, with a screenshot of the
-                moment.
-              </p>
-            </li>
-            <li>
-              <div class="vis" aria-hidden="true">
-                <div class="mini-runs">
-                  <p>
-                    <span>Run 4</span>
-                    <span class="meter"
-                      ><span class="passed" style="width: 67%"></span
-                      ><span class="failed" style="width: 33%"></span></span
-                    ><span class="stamp fail">1 failed</span>
-                  </p>
-                  <p>
-                    <span>Run 5</span>
-                    <span class="meter"><span class="passed" style="width: 100%"></span></span
-                    ><span class="stamp">Passed</span>
-                  </p>
-                </div>
-              </div>
-              <span class="n">Step 3</span>
-              <h3>Fix it, then prove it</h3>
-              <p>
-                Change the design yourself, hand the failure to your coding agent or
-                <a href="#fix">let Backsaw open the pull request</a>, then run the checklist again.
-                Your runs list keeps every result, so you can show the problem is gone.
-              </p>
+              <span class="n">3</span>
+              <h3>You get proof</h3>
+              <p>Every verdict comes with its evidence and a screenshot of the moment.</p>
             </li>
           </ol>
-
-          <svg
-            class="fits"
-            viewBox="0 0 880 330"
-            role="img"
-            aria-labelledby="fits-t fits-d"
-            style="margin-top: 48px"
-          >
-            <title id="fits-t">How Aictors fits together</title>
-            <desc id="fits-d">
-              Your coding agent (through npx aictors mcp) and Aictors Studio (through npx aictors
-              studio) both read and write the same .aictors/ folder in your project, and both drive
-              Chrome on your computer.
-            </desc>
-            <defs>
-              <marker
-                id="fits-a"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="8"
-                markerHeight="8"
-                orient="auto-start-reverse"
-              >
-                <path class="head" d="M0 0L10 5L0 10z" />
-              </marker>
-            </defs>
-            <rect class="box" x="20" y="30" width="250" height="120" />
-            <text class="h" x="40" y="64">Your coding agent</text>
-            <text class="p" x="40" y="90">Claude Code, Codex or any</text>
-            <text class="p" x="40" y="109">MCP client</text>
-            <text class="m" x="40" y="134">npx aictors mcp</text>
-            <rect class="hub" x="315" y="30" width="250" height="120" />
-            <text class="hm" x="335" y="64">.aictors/</text>
-            <text class="p" x="335" y="90">Actors, checklists and runs,</text>
-            <text class="p" x="335" y="109">with every screenshot</text>
-            <text class="m" x="335" y="134">files in your project</text>
-            <rect class="box" x="610" y="30" width="250" height="120" />
-            <text class="h" x="630" y="64">Aictors Studio</text>
-            <text class="p" x="630" y="90">Setup, editing, live view</text>
-            <text class="p" x="630" y="109">and results</text>
-            <text class="m" x="630" y="134">npx aictors studio</text>
-            <path
-              class="line"
-              d="M274 90H311"
-              marker-start="url(#fits-a)"
-              marker-end="url(#fits-a)"
-            />
-            <path
-              class="line"
-              d="M569 90H606"
-              marker-start="url(#fits-a)"
-              marker-end="url(#fits-a)"
-            />
-            <text class="l" x="440" y="174" text-anchor="middle">
-              Both read and write the same files
-            </text>
-            <rect class="box" x="20" y="230" width="840" height="76" />
-            <text class="h" x="440" y="264" text-anchor="middle">Chrome on your computer</text>
-            <text class="p" x="440" y="288" text-anchor="middle">
-              The actor works through your product, one fresh profile per run
-            </text>
-            <path class="line" d="M145 154V226" marker-end="url(#fits-a)" />
-            <path class="line" d="M735 154V226" marker-end="url(#fits-a)" />
-            <text class="l" x="155" y="208">your agent plays the actor</text>
-            <text class="l" x="725" y="208" text-anchor="end">your model plays the actor</text>
-          </svg>
-        </section>
-
-        <section id="example" data-nav="how" aria-labelledby="example-h">
-          <h2 id="example-h">One small file, one clear answer</h2>
-          <p class="sub">
-            Say who is using your product, what they are trying to do and what has to be true. That
-            is a checklist, a small file in <code>.aictors/checklists/</code>. Run it and you get a
-            result you can act on, with a screenshot behind every line.
-          </p>
-          <div class="example">
-            <div>
-              <h3>The checklist</h3>
-              <p>Maya wants the cheapest mug, checks out as a guest and stops at payment.</p>
-              <div class="code">
-                <pre><span class="c">// .aictors/checklists/checkout.json</span>
-{
-  "name": "Checkout",
-  "actor": "first-time-shopper",
-  "url": "http://localhost:3000",
-  "instructions": "Buy the cheapest mug as a guest. Stop at the payment step.",
-  "checks": [
-    { "key": "guest-checkout",
-      "description": "Guest checkout needs no account",
-      "type": "pass_fail", "on_failure": "stop" },
-    { "key": "shipping-early",
-      "description": "Shipping cost is shown before payment",
-      "type": "pass_fail" },
-    { "key": "order-total",
-      "description": "Record the order total",
-      "type": "informational" }
-  ]
-}</pre>
-                <button class="copy" type="button">
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5.5 5.5h8v8h-8z" />
-                    <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                  ><span>Copy</span>
-                </button>
-              </div>
-              <div class="install">
-                <div class="cmd" data-copy="npx aictors run checkout">
-                  <code>npx aictors run checkout</code
-                  ><button class="copy" type="button">
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M5.5 5.5h8v8h-8z" />
-                      <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                    ><span>Copy</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-            <div>
-              <h3>The result</h3>
-              <p>
-                The delivery charge catches Maya out at payment. Now you know, and you have the
-                screenshot to show your team.
-              </p>
-              <div class="run-sheet" role="group" aria-label="Example run result">
-                <header>
-                  <p class="name">Checkout, run 4</p>
-                  <span class="stamp lead fail">1 failed</span>
-                </header>
-                <div class="meter" aria-hidden="true">
-                  <span class="passed" style="width: 50%"></span>
-                  <span class="failed" style="width: 50%"></span>
-                </div>
-                <ul>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>Guest checkout needs no account</b>Cites the “Continue as guest”
-                      button.</span
-                    >
-                  </li>
-                  <li class="fail">
-                    <span class="stamp fail">Fail</span>
-                    <span
-                      ><b>Shipping cost is shown before payment</b>“Delivery £4.95” first appears on
-                      the payment step. Screenshot 3.</span
-                    >
-                  </li>
-                  <li class="info">
-                    <span class="stamp">Note</span>
-                    <span><b>Record the order total</b>£16.45 including delivery.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
         </section>
 
         <section id="demo" aria-labelledby="demo-h">
-          <h2 id="demo-h">See what an actor brings back</h2>
-          <p class="sub">
-            Explore eight real runs on public pages of products you probably use, laid out the way
-            Studio shows them. Five of the eight turned up something to fix. The other three passed
-            everything, and they are here too.
-          </p>
-          <dl class="stats">
+          <header class="head" data-reveal>
+            <p class="eyebrow">Real results</p>
+            <h2 id="demo-h">Tried on sites you know</h2>
+            <p class="sub">Eight real runs on public pages. Five found something to fix.</p>
+          </header>
+          <dl class="stats" data-reveal>
             <div>
               <dt>Real runs</dt>
               <dd>8</dd>
@@ -1981,771 +2025,774 @@
               <dd>1 min</dd>
             </div>
           </dl>
-          <div class="studio" data-tabs>
-            <div class="studio-bar">
-              <span class="studio-name"
-                ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
-                  <path
-                    fill-rule="evenodd"
-                    d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
-                  /></svg
-                >Aictors Studio</span
-              >
-              <div role="tablist" aria-label="Studio views">
-                <button
-                  role="tab"
-                  type="button"
-                  id="view-runs-t"
-                  aria-controls="view-runs"
-                  aria-selected="true"
+          <div data-reveal>
+            <div class="studio" data-tabs>
+              <div class="studio-bar">
+                <span class="studio-name"
+                  ><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true">
+                    <path
+                      fill-rule="evenodd"
+                      d="M104 24H152L240 232H198L170 166H86L58 232H16zM128 86a25 25 0 1 0 0 50a25 25 0 1 0 0-50z"
+                    /></svg
+                  >Aictors Studio</span
                 >
-                  Runs <span class="count">8</span>
-                </button>
-                <button
-                  role="tab"
-                  type="button"
-                  id="view-actors-t"
-                  aria-controls="view-actors"
-                  aria-selected="false"
-                >
-                  Actors <span class="count">6</span>
-                </button>
-              </div>
-              <code class="studio-path">.aictors/</code>
-            </div>
-            <div class="studio-view" role="tabpanel" id="view-runs" aria-labelledby="view-runs-t">
-              <p class="view-title">Runs</p>
-              <div class="split" data-tabs>
-                <div
-                  class="split-list"
-                  role="tablist"
-                  aria-label="Runs"
-                  aria-orientation="vertical"
-                >
+                <div role="tablist" aria-label="Studio views">
                   <button
                     role="tab"
                     type="button"
-                    id="run-slack-t"
-                    aria-controls="run-slack"
+                    id="view-runs-t"
+                    aria-controls="view-runs"
                     aria-selected="true"
                   >
-                    <span class="t"><b>Slack</b><span>Cautious beginner</span></span
-                    ><span class="stamp fail">2 failed</span>
+                    Runs <span class="count">8</span>
                   </button>
                   <button
                     role="tab"
                     type="button"
-                    id="run-shopify-t"
-                    aria-controls="run-shopify"
+                    id="view-actors-t"
+                    aria-controls="view-actors"
                     aria-selected="false"
                   >
-                    <span class="t"><b>Shopify</b><span>Comparison shopper</span></span
-                    ><span class="stamp fail">1 failed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-figma-t"
-                    aria-controls="run-figma"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>Figma</b><span>Comparison shopper</span></span
-                    ><span class="stamp fail">1 failed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-notion-t"
-                    aria-controls="run-notion"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>Notion</b><span>Keyboard-only user</span></span
-                    ><span class="stamp fail">1 failed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-stripe-t"
-                    aria-controls="run-stripe"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>Stripe</b><span>Comparison shopper</span></span
-                    ><span class="stamp fail">1 failed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-vercel-t"
-                    aria-controls="run-vercel"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>Vercel</b><span>Busy manager</span></span
-                    ><span class="stamp">Passed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-linear-t"
-                    aria-controls="run-linear"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>Linear</b><span>First-time visitor</span></span
-                    ><span class="stamp">Passed</span>
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="run-github-t"
-                    aria-controls="run-github"
-                    aria-selected="false"
-                  >
-                    <span class="t"><b>GitHub</b><span>Keyboard-only user</span></span
-                    ><span class="stamp">Passed</span>
+                    Actors <span class="count">6</span>
                   </button>
                 </div>
-                <div class="split-detail">
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-slack"
-                    aria-labelledby="run-slack-t"
-                  >
-                    <header>
-                      <h3 class="name">Slack: can I work out what to buy?</h3>
-                      <span class="stamp lead fail">2 failed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 60%"></span
-                      ><span class="failed" style="width: 40%"></span>
-                    </div>
-                    <p class="who">
-                      Cautious beginner on
-                      <a href="https://slack.com/pricing" rel="nofollow noopener"
-                        >slack.com/pricing</a
-                      >
-                    </p>
-                    <blockquote>
-                      “I can see the prices and what the free plan leaves out. I could not tell what
-                      several listed features mean, and nothing on the page says how to cancel or
-                      whether I would get money back.”
-                    </blockquote>
-                    <ul>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>Plan differences are described without unexplained terms</b>Every plan
-                          card, Free included, lists “SAML-based single sign-on”, “SCIM user
-                          management” and “EMM integration support”. Unlike the items above them,
-                          they have no “More information” button.</span
-                        >
-                      </li>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>The page says how to cancel or whether you get a refund</b>Seven
-                          questions cover paying, discounts and adding people, and none covers
-                          stopping. The small print of the discount offer only points to “the terms
-                          of your Agreement” for how to cancel, and refunds are not mentioned.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>Each paid plan shows a price per person</b>Cites “per user / month,
-                          when paying monthly”. Pro shows “$8.75” and “$4.38” side by side under
-                          “50% OFF FOR 3 MONTHS*”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says what the free plan cannot do</b>Cites “90 days of message
-                          history”, with “Up to 10 apps” and “1:1 meetings”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>You can ask a question without an account</b>“TALK TO SALES” opens a
-                          form with no sign-in, and a number to call.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-shopify"
-                    aria-labelledby="run-shopify-t"
-                  >
-                    <header>
-                      <h3 class="name">Shopify: the full cost of the cheapest plan</h3>
-                      <span class="stamp lead fail">1 failed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 80%"></span
-                      ><span class="failed" style="width: 20%"></span>
-                    </div>
-                    <p class="who">
-                      Comparison shopper on
-                      <a href="https://www.shopify.com/pricing" rel="nofollow noopener"
-                        >shopify.com/pricing</a
-                      >
-                    </p>
-                    <blockquote>
-                      “Every price I needed is on the page, though the fee for another payment
-                      provider is deep in the comparison table. It does not say whether a yearly
-                      payment is refunded if I cancel.”
-                    </blockquote>
-                    <ul>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>The page says how to cancel and whether you get a refund</b>It says
-                          “simply cancel your account”. The word refund does not appear on the
-                          pricing page, and yearly billing means paying 12 months up front.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The monthly price is shown for monthly and yearly billing</b>Basic
-                          shows “$29/mo” with “Pay yearly” on and “$39/mo” with it off.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The card rate is shown as a number</b>Cites “Card rates from 2.9% +
-                          30¢ USD”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The fee for another payment provider is a number</b>Far down the
-                          comparison table: “Third-party transaction fees”, 2% on Basic. The plan
-                          cards do not mention it.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says what you pay when the offer ends</b>Cites “$1 per month for
-                          the first 3 months, then switch to standard monthly pricing”.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-figma"
-                    aria-labelledby="run-figma-t"
-                  >
-                    <header>
-                      <h3 class="name">Figma: what will a team of five cost?</h3>
-                      <span class="stamp lead fail">1 failed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 75%"></span
-                      ><span class="failed" style="width: 25%"></span>
-                    </div>
-                    <p class="who">
-                      Comparison shopper on
-                      <a href="https://www.figma.com/pricing/" rel="nofollow noopener"
-                        >figma.com/pricing</a
-                      >
-                    </p>
-                    <blockquote>
-                      “Seat prices and the monthly and yearly difference are clear: $90 a month for
-                      my team, or $72 billed yearly. I could not find how many files the free plan
-                      allows.”
-                    </blockquote>
-                    <ul>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>The free plan’s limits are stated with numbers</b>Starter says “Free
-                          limited access to Figma products” and numbers only its AI credits.
-                          Professional offers “Unlimited files and projects”, but no file limit is
-                          given for the free plan, even with every row of the comparison table
-                          showing.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>Each paid seat has a price</b>Cites “Full seat $16/mo”, “Dev seat
-                          $12/mo” and “Collab seat $3/mo”, billed yearly.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>Monthly and yearly prices can both be seen</b>A switch on the
-                          Professional plan: the Full seat reads “$20/mo” monthly and “$16/mo”
-                          yearly.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says how to cancel or downgrade</b>In the questions at the foot of
-                          the page. Organization and Enterprise must “contact our Sales team”.
-                          Refunds are not mentioned.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-notion"
-                    aria-labelledby="run-notion-t"
-                  >
-                    <header>
-                      <h3 class="name">Notion: to the prices by keyboard</h3>
-                      <span class="stamp lead fail">1 failed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 75%"></span
-                      ><span class="failed" style="width: 25%"></span>
-                    </div>
-                    <p class="who">
-                      Keyboard-only user on
-                      <a href="https://www.notion.com/" rel="nofollow noopener">notion.com</a>
-                    </p>
-                    <blockquote>
-                      “Menus, the pricing link and the billing switch all work from the keyboard.
-                      There is no skip link, so every page starts with a trip through the whole
-                      header.”
-                    </blockquote>
-                    <ul>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>The first Tab reaches a skip link</b>The first Tab focused the logo in
-                          the middle of the header and the second “Product”. No skip link appeared,
-                          and none could be found on the page.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>A menu opens from the keyboard</b>Enter opened “Resources” and the
-                          next Tab focused its first link, with a clear outline.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The pricing page opens from the header</b>One Tab after closing the
-                          menu reached “Pricing”, and Enter opened it.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The billing switch works from the keyboard</b>The left arrow key
-                          changed it to “Pay monthly”: Plus went from “$10” to “$12 per seat /
-                          month”.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-stripe"
-                    aria-labelledby="run-stripe-t"
-                  >
-                    <header>
-                      <h3 class="name">Stripe: what will it cost me?</h3>
-                      <span class="stamp lead fail">1 failed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 75%"></span
-                      ><span class="failed" style="width: 25%"></span>
-                    </div>
-                    <p class="who">
-                      Comparison shopper on
-                      <a href="https://stripe.com/pricing" rel="nofollow noopener"
-                        >stripe.com/pricing</a
-                      >
-                    </p>
-                    <blockquote>
-                      “The headline card rate is on the first screen and the extra fees are one
-                      click away, with numbers. The page does not say what volume qualifies for
-                      custom pricing.”
-                    </blockquote>
-                    <ul>
-                      <li class="fail">
-                        <span class="stamp fail">Fail</span
-                        ><span
-                          ><b>It says who qualifies for custom pricing</b>Only “businesses with
-                          large payments volumes or unique business models”. No volume figure on
-                          either pricing page.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The standard card rate is on the first screen</b>Cites “2.9% + $0.30”
-                          under Payments.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>Extra fees are stated with numbers</b>One click deeper, on “See
-                          pricing details”: “+ 1.5% for international card transactions”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says whether there are setup fees or a contract</b>In a closed
-                          question at the foot of the page: “Stripe does not charge setup fees or
-                          any other hidden fees like closure fees.”</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-vercel"
-                    aria-labelledby="run-vercel-t"
-                  >
-                    <header>
-                      <h3 class="name">Vercel: what if we go over?</h3>
-                      <span class="stamp lead">4 of 4 passed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 100%"></span>
-                    </div>
-                    <p class="who">
-                      Busy manager on
-                      <a href="https://vercel.com/pricing" rel="nofollow noopener"
-                        >vercel.com/pricing</a
-                      >
-                    </p>
-                    <blockquote>
-                      “I got finance their answer without leaving the page: the plan price, what is
-                      included, what going over costs and that spending can be capped. The price per
-                      extra developer is only in the table lower down.”
-                    </blockquote>
-                    <ul>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The team plan’s price is on the first screen</b>Cites “Regular price
-                          $25”. The card does not say how many people that covers: the table lists
-                          “Developer seat” at “$20 / month”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>What the plan includes is stated with numbers</b>Cites “$20 of
-                          included usage credit”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The price of going over is stated</b>On the same page: Function
-                          Invocations at “$0.60 per 1M”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says whether you can cap spending</b>Cites “Set a limit, get
-                          alerts, and we’ll stop usage before you go over budget.”</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-linear"
-                    aria-labelledby="run-linear-t"
-                  >
-                    <header>
-                      <h3 class="name">Linear: first look</h3>
-                      <span class="stamp lead">4 of 4 passed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 100%"></span>
-                    </div>
-                    <p class="who">
-                      First-time visitor on
-                      <a href="https://linear.app/" rel="nofollow noopener">linear.app</a>
-                    </p>
-                    <blockquote>
-                      “A newcomer can tell who it is for, sees one next step and reaches every price
-                      and the free plan limits in one click.”
-                    </blockquote>
-                    <ul>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The first screen says what it is and who it is for</b>Cites the
-                          headline “Where your teams plan, build, and review software”, though no
-                          line names the kind of tool.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>There is one clear next step without scrolling</b>Cites “Get started”
-                          under the headline.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The price is within two clicks</b>One click on “Pricing”: “Basic $10
-                          per user/month”, “Billed yearly”.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>It says what you get free</b>Cites “Free $0”, with “Unlimited
-                          members”, “2 teams” and “250 issues”.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                  <article
-                    class="run-sheet"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="run-github"
-                    aria-labelledby="run-github-t"
-                  >
-                    <header>
-                      <h3 class="name">GitHub: home page by keyboard</h3>
-                      <span class="stamp lead">4 of 4 passed</span>
-                    </header>
-                    <div class="meter" aria-hidden="true">
-                      <span class="passed" style="width: 100%"></span>
-                    </div>
-                    <p class="who">
-                      Keyboard-only user on
-                      <a href="https://github.com/" rel="nofollow noopener">github.com</a>
-                    </p>
-                    <blockquote>
-                      “Everything I tried works without a mouse: a skip link on the first Tab, menus
-                      that open and close from the keyboard, and a sign-up button in the tab order.”
-                    </blockquote>
-                    <ul>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown at
-                          the top left.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>A menu opens from the keyboard</b>Enter opened “Products” and the next
-                          Tab focused its first link.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>Escape closes the menu</b>Focus went back to the “Products”
-                          button.</span
-                        >
-                      </li>
-                      <li class="pass">
-                        <span class="stamp">Pass</span
-                        ><span
-                          ><b>The sign-up button can be reached</b>Ten Tab presses from a fresh page
-                          landed on “Sign up”, with a visible outline.</span
-                        >
-                      </li>
-                    </ul>
-                  </article>
-                </div>
+                <code class="studio-path">.aictors/</code>
               </div>
-            </div>
-            <div
-              class="studio-view"
-              role="tabpanel"
-              id="view-actors"
-              aria-labelledby="view-actors-t"
-            >
-              <p class="view-title">Actors: six personas to start from</p>
-              <div class="split" data-tabs>
-                <div
-                  class="split-list"
-                  role="tablist"
-                  aria-label="Actors"
-                  aria-orientation="vertical"
-                >
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-first-time-visitor-t"
-                    aria-controls="actor-first-time-visitor"
-                    aria-selected="true"
+              <div class="studio-view" role="tabpanel" id="view-runs" aria-labelledby="view-runs-t">
+                <p class="view-title">Runs</p>
+                <div class="split" data-tabs>
+                  <div
+                    class="split-list"
+                    role="tablist"
+                    aria-label="Runs"
+                    aria-orientation="vertical"
                   >
-                    <span class="t"
-                      ><b>First-time visitor</b
-                      ><span>Finds unclear first screens and missing next steps.</span></span
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-slack-t"
+                      aria-controls="run-slack"
+                      aria-selected="true"
                     >
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-comparison-shopper-t"
-                    aria-controls="actor-comparison-shopper"
-                    aria-selected="false"
-                  >
-                    <span class="t"
-                      ><b>Comparison shopper</b
-                      ><span>Finds hidden costs and vague terms.</span></span
+                      <span class="t"><b>Slack</b><span>Cautious beginner</span></span
+                      ><span class="stamp fail">2 failed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-shopify-t"
+                      aria-controls="run-shopify"
+                      aria-selected="false"
                     >
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-returning-customer-t"
-                    aria-controls="actor-returning-customer"
-                    aria-selected="false"
-                  >
-                    <span class="t"
-                      ><b>Returning customer</b
-                      ><span>Finds familiar tasks that have moved or slowed down.</span></span
+                      <span class="t"><b>Shopify</b><span>Comparison shopper</span></span
+                      ><span class="stamp fail">1 failed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-figma-t"
+                      aria-controls="run-figma"
+                      aria-selected="false"
                     >
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-busy-manager-t"
-                    aria-controls="actor-busy-manager"
-                    aria-selected="false"
-                  >
-                    <span class="t"
-                      ><b>Busy manager</b><span>Finds steps that waste time.</span></span
+                      <span class="t"><b>Figma</b><span>Comparison shopper</span></span
+                      ><span class="stamp fail">1 failed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-notion-t"
+                      aria-controls="run-notion"
+                      aria-selected="false"
                     >
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-cautious-beginner-t"
-                    aria-controls="actor-cautious-beginner"
-                    aria-selected="false"
-                  >
-                    <span class="t"
-                      ><b>Cautious beginner</b
-                      ><span>Finds jargon, unlabelled icons and missing help.</span></span
+                      <span class="t"><b>Notion</b><span>Keyboard-only user</span></span
+                      ><span class="stamp fail">1 failed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-stripe-t"
+                      aria-controls="run-stripe"
+                      aria-selected="false"
                     >
-                  </button>
-                  <button
-                    role="tab"
-                    type="button"
-                    id="actor-keyboard-only-user-t"
-                    aria-controls="actor-keyboard-only-user"
-                    aria-selected="false"
-                  >
-                    <span class="t"
-                      ><b>Keyboard-only user</b
-                      ><span>Finds controls you cannot reach without a mouse.</span></span
+                      <span class="t"><b>Stripe</b><span>Comparison shopper</span></span
+                      ><span class="stamp fail">1 failed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-vercel-t"
+                      aria-controls="run-vercel"
+                      aria-selected="false"
                     >
-                  </button>
-                </div>
-                <div class="split-detail">
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-first-time-visitor"
-                    aria-labelledby="actor-first-time-visitor-t"
-                  >
-                    <h3>First-time visitor</h3>
-                    <p class="finds">Finds unclear first screens and missing next steps.</p>
-                    <p>
-                      Has never used the product, arrives cold and decides within a minute whether
-                      it is worth their time. Comfortable online, but skims rather than reads.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Go only by what the page tells you. If it is not clear what to do next,
-                          say so rather than working it out.
-                        </dd>
+                      <span class="t"><b>Vercel</b><span>Busy manager</span></span
+                      ><span class="stamp">Passed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-linear-t"
+                      aria-controls="run-linear"
+                      aria-selected="false"
+                    >
+                      <span class="t"><b>Linear</b><span>First-time visitor</span></span
+                      ><span class="stamp">Passed</span>
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="run-github-t"
+                      aria-controls="run-github"
+                      aria-selected="false"
+                    >
+                      <span class="t"><b>GitHub</b><span>Keyboard-only user</span></span
+                      ><span class="stamp">Passed</span>
+                    </button>
+                  </div>
+                  <div class="split-detail">
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-slack"
+                      aria-labelledby="run-slack-t"
+                    >
+                      <header>
+                        <h3 class="name">Slack: can I work out what to buy?</h3>
+                        <span class="stamp lead fail">2 failed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 60%"></span
+                        ><span class="failed" style="width: 40%"></span>
                       </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/first-time-visitor.json</span>
+                      <p class="who">
+                        Cautious beginner on
+                        <a href="https://slack.com/pricing" rel="nofollow noopener"
+                          >slack.com/pricing</a
+                        >
+                      </p>
+                      <blockquote>
+                        “I can see the prices and what the free plan leaves out. I could not tell
+                        what several listed features mean, and nothing on the page says how to
+                        cancel or whether I would get money back.”
+                      </blockquote>
+                      <ul>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>Plan differences are described without unexplained terms</b>Every
+                            plan card, Free included, lists “SAML-based single sign-on”, “SCIM user
+                            management” and “EMM integration support”. Unlike the items above them,
+                            they have no “More information” button.</span
+                          >
+                        </li>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>The page says how to cancel or whether you get a refund</b>Seven
+                            questions cover paying, discounts and adding people, and none covers
+                            stopping. The small print of the discount offer only points to “the
+                            terms of your Agreement” for how to cancel, and refunds are not
+                            mentioned.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>Each paid plan shows a price per person</b>Cites “per user / month,
+                            when paying monthly”. Pro shows “$8.75” and “$4.38” side by side under
+                            “50% OFF FOR 3 MONTHS*”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says what the free plan cannot do</b>Cites “90 days of message
+                            history”, with “Up to 10 apps” and “1:1 meetings”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>You can ask a question without an account</b>“TALK TO SALES” opens a
+                            form with no sign-in, and a number to call.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-shopify"
+                      aria-labelledby="run-shopify-t"
+                    >
+                      <header>
+                        <h3 class="name">Shopify: the full cost of the cheapest plan</h3>
+                        <span class="stamp lead fail">1 failed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 80%"></span
+                        ><span class="failed" style="width: 20%"></span>
+                      </div>
+                      <p class="who">
+                        Comparison shopper on
+                        <a href="https://www.shopify.com/pricing" rel="nofollow noopener"
+                          >shopify.com/pricing</a
+                        >
+                      </p>
+                      <blockquote>
+                        “Every price I needed is on the page, though the fee for another payment
+                        provider is deep in the comparison table. It does not say whether a yearly
+                        payment is refunded if I cancel.”
+                      </blockquote>
+                      <ul>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>The page says how to cancel and whether you get a refund</b>It says
+                            “simply cancel your account”. The word refund does not appear on the
+                            pricing page, and yearly billing means paying 12 months up front.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The monthly price is shown for monthly and yearly billing</b>Basic
+                            shows “$29/mo” with “Pay yearly” on and “$39/mo” with it off.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The card rate is shown as a number</b>Cites “Card rates from 2.9% +
+                            30¢ USD”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The fee for another payment provider is a number</b>Far down the
+                            comparison table: “Third-party transaction fees”, 2% on Basic. The plan
+                            cards do not mention it.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says what you pay when the offer ends</b>Cites “$1 per month for
+                            the first 3 months, then switch to standard monthly pricing”.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-figma"
+                      aria-labelledby="run-figma-t"
+                    >
+                      <header>
+                        <h3 class="name">Figma: what will a team of five cost?</h3>
+                        <span class="stamp lead fail">1 failed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 75%"></span
+                        ><span class="failed" style="width: 25%"></span>
+                      </div>
+                      <p class="who">
+                        Comparison shopper on
+                        <a href="https://www.figma.com/pricing/" rel="nofollow noopener"
+                          >figma.com/pricing</a
+                        >
+                      </p>
+                      <blockquote>
+                        “Seat prices and the monthly and yearly difference are clear: $90 a month
+                        for my team, or $72 billed yearly. I could not find how many files the free
+                        plan allows.”
+                      </blockquote>
+                      <ul>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>The free plan’s limits are stated with numbers</b>Starter says “Free
+                            limited access to Figma products” and numbers only its AI credits.
+                            Professional offers “Unlimited files and projects”, but no file limit is
+                            given for the free plan, even with every row of the comparison table
+                            showing.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>Each paid seat has a price</b>Cites “Full seat $16/mo”, “Dev seat
+                            $12/mo” and “Collab seat $3/mo”, billed yearly.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>Monthly and yearly prices can both be seen</b>A switch on the
+                            Professional plan: the Full seat reads “$20/mo” monthly and “$16/mo”
+                            yearly.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says how to cancel or downgrade</b>In the questions at the foot
+                            of the page. Organization and Enterprise must “contact our Sales team”.
+                            Refunds are not mentioned.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-notion"
+                      aria-labelledby="run-notion-t"
+                    >
+                      <header>
+                        <h3 class="name">Notion: to the prices by keyboard</h3>
+                        <span class="stamp lead fail">1 failed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 75%"></span
+                        ><span class="failed" style="width: 25%"></span>
+                      </div>
+                      <p class="who">
+                        Keyboard-only user on
+                        <a href="https://www.notion.com/" rel="nofollow noopener">notion.com</a>
+                      </p>
+                      <blockquote>
+                        “Menus, the pricing link and the billing switch all work from the keyboard.
+                        There is no skip link, so every page starts with a trip through the whole
+                        header.”
+                      </blockquote>
+                      <ul>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>The first Tab reaches a skip link</b>The first Tab focused the logo
+                            in the middle of the header and the second “Product”. No skip link
+                            appeared, and none could be found on the page.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>A menu opens from the keyboard</b>Enter opened “Resources” and the
+                            next Tab focused its first link, with a clear outline.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The pricing page opens from the header</b>One Tab after closing the
+                            menu reached “Pricing”, and Enter opened it.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The billing switch works from the keyboard</b>The left arrow key
+                            changed it to “Pay monthly”: Plus went from “$10” to “$12 per seat /
+                            month”.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-stripe"
+                      aria-labelledby="run-stripe-t"
+                    >
+                      <header>
+                        <h3 class="name">Stripe: what will it cost me?</h3>
+                        <span class="stamp lead fail">1 failed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 75%"></span
+                        ><span class="failed" style="width: 25%"></span>
+                      </div>
+                      <p class="who">
+                        Comparison shopper on
+                        <a href="https://stripe.com/pricing" rel="nofollow noopener"
+                          >stripe.com/pricing</a
+                        >
+                      </p>
+                      <blockquote>
+                        “The headline card rate is on the first screen and the extra fees are one
+                        click away, with numbers. The page does not say what volume qualifies for
+                        custom pricing.”
+                      </blockquote>
+                      <ul>
+                        <li class="fail">
+                          <span class="stamp fail">Fail</span
+                          ><span
+                            ><b>It says who qualifies for custom pricing</b>Only “businesses with
+                            large payments volumes or unique business models”. No volume figure on
+                            either pricing page.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The standard card rate is on the first screen</b>Cites “2.9% +
+                            $0.30” under Payments.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>Extra fees are stated with numbers</b>One click deeper, on “See
+                            pricing details”: “+ 1.5% for international card transactions”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says whether there are setup fees or a contract</b>In a closed
+                            question at the foot of the page: “Stripe does not charge setup fees or
+                            any other hidden fees like closure fees.”</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-vercel"
+                      aria-labelledby="run-vercel-t"
+                    >
+                      <header>
+                        <h3 class="name">Vercel: what if we go over?</h3>
+                        <span class="stamp lead">4 of 4 passed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 100%"></span>
+                      </div>
+                      <p class="who">
+                        Busy manager on
+                        <a href="https://vercel.com/pricing" rel="nofollow noopener"
+                          >vercel.com/pricing</a
+                        >
+                      </p>
+                      <blockquote>
+                        “I got finance their answer without leaving the page: the plan price, what
+                        is included, what going over costs and that spending can be capped. The
+                        price per extra developer is only in the table lower down.”
+                      </blockquote>
+                      <ul>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The team plan’s price is on the first screen</b>Cites “Regular price
+                            $25”. The card does not say how many people that covers: the table lists
+                            “Developer seat” at “$20 / month”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>What the plan includes is stated with numbers</b>Cites “$20 of
+                            included usage credit”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The price of going over is stated</b>On the same page: Function
+                            Invocations at “$0.60 per 1M”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says whether you can cap spending</b>Cites “Set a limit, get
+                            alerts, and we’ll stop usage before you go over budget.”</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-linear"
+                      aria-labelledby="run-linear-t"
+                    >
+                      <header>
+                        <h3 class="name">Linear: first look</h3>
+                        <span class="stamp lead">4 of 4 passed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 100%"></span>
+                      </div>
+                      <p class="who">
+                        First-time visitor on
+                        <a href="https://linear.app/" rel="nofollow noopener">linear.app</a>
+                      </p>
+                      <blockquote>
+                        “A newcomer can tell who it is for, sees one next step and reaches every
+                        price and the free plan limits in one click.”
+                      </blockquote>
+                      <ul>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The first screen says what it is and who it is for</b>Cites the
+                            headline “Where your teams plan, build, and review software”, though no
+                            line names the kind of tool.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>There is one clear next step without scrolling</b>Cites “Get
+                            started” under the headline.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The price is within two clicks</b>One click on “Pricing”: “Basic $10
+                            per user/month”, “Billed yearly”.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>It says what you get free</b>Cites “Free $0”, with “Unlimited
+                            members”, “2 teams” and “250 issues”.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                    <article
+                      class="run-sheet"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="run-github"
+                      aria-labelledby="run-github-t"
+                    >
+                      <header>
+                        <h3 class="name">GitHub: home page by keyboard</h3>
+                        <span class="stamp lead">4 of 4 passed</span>
+                      </header>
+                      <div class="meter" aria-hidden="true">
+                        <span class="passed" style="width: 100%"></span>
+                      </div>
+                      <p class="who">
+                        Keyboard-only user on
+                        <a href="https://github.com/" rel="nofollow noopener">github.com</a>
+                      </p>
+                      <blockquote>
+                        “Everything I tried works without a mouse: a skip link on the first Tab,
+                        menus that open and close from the keyboard, and a sign-up button in the tab
+                        order.”
+                      </blockquote>
+                      <ul>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown
+                            at the top left.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>A menu opens from the keyboard</b>Enter opened “Products” and the
+                            next Tab focused its first link.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>Escape closes the menu</b>Focus went back to the “Products”
+                            button.</span
+                          >
+                        </li>
+                        <li class="pass">
+                          <span class="stamp">Pass</span
+                          ><span
+                            ><b>The sign-up button can be reached</b>Ten Tab presses from a fresh
+                            page landed on “Sign up”, with a visible outline.</span
+                          >
+                        </li>
+                      </ul>
+                    </article>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="studio-view"
+                role="tabpanel"
+                id="view-actors"
+                aria-labelledby="view-actors-t"
+              >
+                <p class="view-title">Actors: six personas to start from</p>
+                <div class="split" data-tabs>
+                  <div
+                    class="split-list"
+                    role="tablist"
+                    aria-label="Actors"
+                    aria-orientation="vertical"
+                  >
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-first-time-visitor-t"
+                      aria-controls="actor-first-time-visitor"
+                      aria-selected="true"
+                    >
+                      <span class="t"
+                        ><b>First-time visitor</b
+                        ><span>Finds unclear first screens and missing next steps.</span></span
+                      >
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-comparison-shopper-t"
+                      aria-controls="actor-comparison-shopper"
+                      aria-selected="false"
+                    >
+                      <span class="t"
+                        ><b>Comparison shopper</b
+                        ><span>Finds hidden costs and vague terms.</span></span
+                      >
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-returning-customer-t"
+                      aria-controls="actor-returning-customer"
+                      aria-selected="false"
+                    >
+                      <span class="t"
+                        ><b>Returning customer</b
+                        ><span>Finds familiar tasks that have moved or slowed down.</span></span
+                      >
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-busy-manager-t"
+                      aria-controls="actor-busy-manager"
+                      aria-selected="false"
+                    >
+                      <span class="t"
+                        ><b>Busy manager</b><span>Finds steps that waste time.</span></span
+                      >
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-cautious-beginner-t"
+                      aria-controls="actor-cautious-beginner"
+                      aria-selected="false"
+                    >
+                      <span class="t"
+                        ><b>Cautious beginner</b
+                        ><span>Finds jargon, unlabelled icons and missing help.</span></span
+                      >
+                    </button>
+                    <button
+                      role="tab"
+                      type="button"
+                      id="actor-keyboard-only-user-t"
+                      aria-controls="actor-keyboard-only-user"
+                      aria-selected="false"
+                    >
+                      <span class="t"
+                        ><b>Keyboard-only user</b
+                        ><span>Finds controls you cannot reach without a mouse.</span></span
+                      >
+                    </button>
+                  </div>
+                  <div class="split-detail">
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-first-time-visitor"
+                      aria-labelledby="actor-first-time-visitor-t"
+                    >
+                      <h3>First-time visitor</h3>
+                      <p class="finds">Finds unclear first screens and missing next steps.</p>
+                      <p>
+                        Has never used the product, arrives cold and decides within a minute whether
+                        it is worth their time. Comfortable online, but skims rather than reads.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Go only by what the page tells you. If it is not clear what to do next,
+                            say so rather than working it out.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/first-time-visitor.json</span>
 {
   "name": "First-time visitor",
   "description": "Has never used the product, arrives cold and decides within a minute whether it is worth their time. Comfortable online, but skims rather than reads.",
   "system_prompt": "Go only by what the page tells you. If it is not clear what to do next, say so rather than working it out."
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-comparison-shopper"
-                    aria-labelledby="actor-comparison-shopper-t"
-                  >
-                    <h3>Comparison shopper</h3>
-                    <p class="finds">Finds hidden costs and vague terms.</p>
-                    <p>
-                      Has two or three alternatives open in other tabs and wants the best value.
-                      Looks for the full price, what is included and how to cancel or return, and
-                      distrusts anything vague.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Look for the total cost and the terms before you commit to a step. Note
-                          any cost that appears late.
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>What they know</dt>
-                        <dd>
-                          <b>What they compare.</b> Total price including delivery, tax and fees;
-                          what each option includes; the cancellation or returns policy; reviews
-                          from other customers.
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/comparison-shopper.json</span>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-comparison-shopper"
+                      aria-labelledby="actor-comparison-shopper-t"
+                    >
+                      <h3>Comparison shopper</h3>
+                      <p class="finds">Finds hidden costs and vague terms.</p>
+                      <p>
+                        Has two or three alternatives open in other tabs and wants the best value.
+                        Looks for the full price, what is included and how to cancel or return, and
+                        distrusts anything vague.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Look for the total cost and the terms before you commit to a step. Note
+                            any cost that appears late.
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>What they know</dt>
+                          <dd>
+                            <b>What they compare.</b> Total price including delivery, tax and fees;
+                            what each option includes; the cancellation or returns policy; reviews
+                            from other customers.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/comparison-shopper.json</span>
 {
   "name": "Comparison shopper",
   "description": "Has two or three alternatives open in other tabs and wants the best value. Looks for the full price, what is included and how to cancel or return, and distrusts anything vague.",
@@ -2758,48 +2805,49 @@
     }
   ]
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-returning-customer"
-                    aria-labelledby="actor-returning-customer-t"
-                  >
-                    <h3>Returning customer</h3>
-                    <p class="finds">Finds familiar tasks that have moved or slowed down.</p>
-                    <p>
-                      Already has an account and has used the product a few times. Comes back to do
-                      one familiar task and expects it to be where it was last time.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Sign in with the test account you know about, and go straight to the task.
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>What they know</dt>
-                        <dd>
-                          <b>Test account.</b> Use a test account, such as an address like
-                          studio-test@example.com, and never real credentials or a real card. This
-                          file is committed.
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/returning-customer.json</span>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-returning-customer"
+                      aria-labelledby="actor-returning-customer-t"
+                    >
+                      <h3>Returning customer</h3>
+                      <p class="finds">Finds familiar tasks that have moved or slowed down.</p>
+                      <p>
+                        Already has an account and has used the product a few times. Comes back to
+                        do one familiar task and expects it to be where it was last time.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Sign in with the test account you know about, and go straight to the
+                            task.
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>What they know</dt>
+                          <dd>
+                            <b>Test account.</b> Use a test account, such as an address like
+                            studio-test@example.com, and never real credentials or a real card. This
+                            file is committed.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/returning-customer.json</span>
 {
   "name": "Returning customer",
   "description": "Already has an account and has used the product a few times. Comes back to do one familiar task and expects it to be where it was last time.",
@@ -2812,132 +2860,133 @@
     }
   ]
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-busy-manager"
-                    aria-labelledby="actor-busy-manager-t"
-                  >
-                    <h3>Busy manager</h3>
-                    <p class="finds">Finds steps that waste time.</p>
-                    <p>
-                      Fits this in between meetings and is easily interrupted. Wants the answer or
-                      the finished task in as few steps as possible, and leaves anything that looks
-                      like it will take a while.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Take the most obvious route and do not explore. Note every step that feels
-                          unnecessary.
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/busy-manager.json</span>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-busy-manager"
+                      aria-labelledby="actor-busy-manager-t"
+                    >
+                      <h3>Busy manager</h3>
+                      <p class="finds">Finds steps that waste time.</p>
+                      <p>
+                        Fits this in between meetings and is easily interrupted. Wants the answer or
+                        the finished task in as few steps as possible, and leaves anything that
+                        looks like it will take a while.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Take the most obvious route and do not explore. Note every step that
+                            feels unnecessary.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/busy-manager.json</span>
 {
   "name": "Busy manager",
   "description": "Fits this in between meetings and is easily interrupted. Wants the answer or the finished task in as few steps as possible, and leaves anything that looks like it will take a while.",
   "system_prompt": "Take the most obvious route and do not explore. Note every step that feels unnecessary."
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-cautious-beginner"
-                    aria-labelledby="actor-cautious-beginner-t"
-                  >
-                    <h3>Cautious beginner</h3>
-                    <p class="finds">Finds jargon, unlabelled icons and missing help.</p>
-                    <p>
-                      Not confident with technology and worried about doing something wrong. Reads
-                      everything before clicking, does not know jargon or unlabelled icons, and
-                      looks for help when unsure.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Do not use shortcuts or guess what an icon means. Note any word, icon or
-                          message this person would not understand.
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/cautious-beginner.json</span>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-cautious-beginner"
+                      aria-labelledby="actor-cautious-beginner-t"
+                    >
+                      <h3>Cautious beginner</h3>
+                      <p class="finds">Finds jargon, unlabelled icons and missing help.</p>
+                      <p>
+                        Not confident with technology and worried about doing something wrong. Reads
+                        everything before clicking, does not know jargon or unlabelled icons, and
+                        looks for help when unsure.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Do not use shortcuts or guess what an icon means. Note any word, icon or
+                            message this person would not understand.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/cautious-beginner.json</span>
 {
   "name": "Cautious beginner",
   "description": "Not confident with technology and worried about doing something wrong. Reads everything before clicking, does not know jargon or unlabelled icons, and looks for help when unsure.",
   "system_prompt": "Do not use shortcuts or guess what an icon means. Note any word, icon or message this person would not understand."
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
-                  <article
-                    class="actor"
-                    role="tabpanel"
-                    tabindex="0"
-                    id="actor-keyboard-only-user"
-                    aria-labelledby="actor-keyboard-only-user-t"
-                  >
-                    <h3>Keyboard-only user</h3>
-                    <p class="finds">Finds controls you cannot reach without a mouse.</p>
-                    <p>
-                      Cannot use a mouse and moves through every page with the keyboard. Experienced
-                      online, and quick to notice when focus is lost or a control cannot be reached.
-                    </p>
-                    <dl class="brief">
-                      <div>
-                        <dt>How they behave</dt>
-                        <dd>
-                          Use only the keyboard: never click. If you cannot reach or operate
-                          something that way, treat it as unavailable.
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>What they know</dt>
-                        <dd>
-                          <b>Getting around by keyboard.</b> Tab and Shift+Tab move between
-                          controls, Enter follows links and presses buttons, Space presses buttons
-                          and ticks checkboxes, the arrow keys move within menus and radio buttons,
-                          and Escape closes dialogs.
-                        </dd>
-                      </div>
-                    </dl>
-                    <details>
-                      <summary>See the actor file</summary>
-                      <div class="code">
-                        <pre><span class="c">// .aictors/actors/keyboard-only-user.json</span>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                    <article
+                      class="actor"
+                      role="tabpanel"
+                      tabindex="0"
+                      id="actor-keyboard-only-user"
+                      aria-labelledby="actor-keyboard-only-user-t"
+                    >
+                      <h3>Keyboard-only user</h3>
+                      <p class="finds">Finds controls you cannot reach without a mouse.</p>
+                      <p>
+                        Cannot use a mouse and moves through every page with the keyboard.
+                        Experienced online, and quick to notice when focus is lost or a control
+                        cannot be reached.
+                      </p>
+                      <dl class="brief">
+                        <div>
+                          <dt>How they behave</dt>
+                          <dd>
+                            Use only the keyboard: never click. If you cannot reach or operate
+                            something that way, treat it as unavailable.
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>What they know</dt>
+                          <dd>
+                            <b>Getting around by keyboard.</b> Tab and Shift+Tab move between
+                            controls, Enter follows links and presses buttons, Space presses buttons
+                            and ticks checkboxes, the arrow keys move within menus and radio
+                            buttons, and Escape closes dialogs.
+                          </dd>
+                        </div>
+                      </dl>
+                      <details>
+                        <summary>See the actor file</summary>
+                        <div class="code">
+                          <pre><span class="c">// .aictors/actors/keyboard-only-user.json</span>
 {
   "name": "Keyboard-only user",
   "description": "Cannot use a mouse and moves through every page with the keyboard. Experienced online, and quick to notice when focus is lost or a control cannot be reached.",
@@ -2950,38 +2999,121 @@
     }
   ]
 }</pre>
-                        <button class="copy" type="button">
-                          <svg viewBox="0 0 16 16" aria-hidden="true">
-                            <path d="M5.5 5.5h8v8h-8z" />
-                            <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                          ><span>Copy</span>
-                        </button>
-                      </div>
-                    </details>
-                  </article>
+                          <button class="copy" type="button">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <path d="M5.5 5.5h8v8h-8z" />
+                              <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                            ><span>Copy</span>
+                          </button>
+                        </div>
+                      </details>
+                    </article>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          <p class="install">
-            <span
-              >Runs made on 31 December 2026 with the starter personas, played by a coding agent, on
-              public pages only and without signing up. A fail means that persona could not find or
-              do something on that day: sites change, so a run today may differ. Aictors is not
-              affiliated with these companies, and their names belong to their owners. The actors
-              are the six personas Studio and <code>/aictors:setup</code> offer when you
-              start.</span
-            >
+          <p class="fine">
+            Runs made on 31 December 2026 with the six starter personas, played by a coding agent,
+            on public pages only and without signing up. A fail means that persona could not find or
+            do something on that day: sites change, so a run today may differ. Aictors is not
+            affiliated with these companies, and their names belong to their owners.
           </p>
         </section>
 
+        <section id="fix" aria-labelledby="fix-h">
+          <div class="prove">
+            <header class="head" data-reveal>
+              <p class="eyebrow">Then fix it</p>
+              <h2 id="fix-h">Fix it, then prove it</h2>
+              <p class="sub">
+                Change it yourself or hand the failure to your coding agent. Run the checklist again
+                and watch it pass.
+              </p>
+            </header>
+            <div class="vis" data-reveal style="--i: 1" aria-hidden="true">
+              <div class="mini-runs">
+                <p>
+                  <span>Run 4</span
+                  ><span class="meter"
+                    ><span class="passed" style="width: 67%"></span
+                    ><span class="failed" style="width: 33%"></span></span
+                  ><span class="stamp fail">1 failed</span>
+                </p>
+                <p>
+                  <span>Run 5</span
+                  ><span class="meter"><span class="passed" style="width: 100%"></span></span
+                  ><span class="stamp">Passed</span>
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="bs bs-panel" data-reveal>
+            <div class="bs-copy">
+              <a class="bs-home" href="https://backsaw.app"
+                ><svg
+                  class="bs-wordmark"
+                  viewBox="0 0 81.1 19.6"
+                  height="26"
+                  role="img"
+                  aria-label="Backsaw"
+                  fill="currentColor"
+                >
+                  <path
+                    d="M0.45 19Q0.1 19 0.11 18.75Q0.11 18.48 0.62 18.4L1.12 18.32Q1.67 18.25 1.87 18.06Q2.08 17.88 2.22 17.35L6 2.65Q6.14 2.15 6.02 1.96Q5.9 1.77 5.4 1.68L4.91 1.57Q4.58 1.5 4.59 1.3Q4.59 1 5.04 1L9.82 1Q11.49 1 12.52 1.93Q13.54 2.85 13.51 4.32Q13.47 5.72 12.44 6.97Q11.41 8.22 9.72 8.8Q9.59 8.82 9.59 8.91Q9.58 9 9.71 9.05Q10.99 9.53 11.65 10.57Q12.29 11.62 12.26 13.02Q12.21 14.68 11.3 16.04Q10.4 17.4 8.89 18.2Q7.37 19 5.55 19ZM7.57 8.72Q8.67 8.72 9.6 8.15Q10.53 7.57 11.1 6.59Q11.67 5.6 11.71 4.42Q11.74 3.1 11.1 2.36Q10.45 1.62 9.28 1.62Q7.98 1.62 7.73 2.62L6.53 7.35Q6.33 8.1 6.58 8.41Q6.82 8.72 7.57 8.72ZM5.64 18.38Q6.97 18.38 8.04 17.66Q9.1 16.95 9.75 15.7Q10.39 14.45 10.43 12.9Q10.48 11.2 9.72 10.28Q8.95 9.35 7.53 9.35Q5.98 9.35 5.67 10.67L4.14 16.65Q3.69 18.38 5.64 18.38ZM15.49 19.23Q14.59 19.23 14.11 18.45Q13.63 17.68 13.67 16.18Q13.71 14.75 14.15 13.31Q14.59 11.88 15.33 10.57Q16.06 9.27 16.97 8.27Q17.89 7.27 18.88 6.69Q19.89 6.1 20.86 6.1Q21.34 6.1 21.75 6.29Q22.18 6.47 22.44 6.88Q22.59 7.1 22.74 7.1Q22.89 7.1 23.04 6.88Q23.33 6.47 23.51 6.36Q23.68 6.25 23.83 6.25Q24.15 6.25 24.07 6.6L21.6 16.18Q21.18 17.8 22.06 17.8Q22.63 17.8 23.12 17.02Q23.6 16.25 24.12 14.62Q24.19 14.35 24.44 14.35Q24.62 14.35 24.67 14.5Q24.72 14.65 24.66 14.85Q24.12 17.2 23.3 18.21Q22.47 19.23 21.34 19.23Q20.37 19.23 19.98 18.4Q19.59 17.57 19.95 16.15L20.32 14.77Q20.36 14.6 20.26 14.57Q20.15 14.55 20.06 14.7Q18.62 17.23 17.53 18.23Q16.44 19.23 15.49 19.23ZM16.16 17.95Q16.76 17.95 17.5 17.23Q18.24 16.5 18.99 15.35Q19.73 14.2 20.36 12.88Q21 11.55 21.39 10.32Q21.78 9.1 21.81 8.25Q21.84 6.72 20.77 6.72Q20.12 6.72 19.38 7.31Q18.64 7.9 17.95 8.9Q17.26 9.9 16.69 11.16Q16.12 12.43 15.76 13.79Q15.4 15.15 15.37 16.45Q15.34 17.32 15.55 17.64Q15.76 17.95 16.16 17.95ZM28.97 19.23Q27.59 19.23 26.72 18.09Q25.85 16.95 25.9 15.18Q25.95 13.5 26.52 11.89Q27.1 10.28 28.05 8.96Q29 7.65 30.13 6.88Q31.26 6.1 32.39 6.1Q33.59 6.1 34.39 6.75Q34.52 6.85 34.54 6.91Q34.56 6.97 34.51 7.17L33.75 10.45Q33.66 10.8 33.41 10.8Q33.14 10.8 33.1 10.42L33.02 8.65Q32.97 7.5 32.72 7.15Q32.47 6.8 31.97 6.8Q31.27 6.8 30.53 7.49Q29.79 8.17 29.14 9.34Q28.5 10.5 28.1 11.91Q27.71 13.32 27.67 14.77Q27.58 17.93 29.63 17.93Q30.6 17.93 31.42 17.02Q32.23 16.12 32.96 14.22Q33.04 13.97 33.31 13.97Q33.46 13.97 33.48 14.09Q33.5 14.2 33.42 14.52Q33.13 15.9 32.45 16.95Q31.77 18 30.88 18.61Q29.97 19.23 28.97 19.23ZM42.44 19.23Q41.17 19.23 40.43 17.15L39.15 13.52Q38.91 12.93 38.54 12.93Q38.16 12.93 37.86 13.55Q37.6 14.1 37.29 15.04Q36.98 15.97 36.71 17.07L36.28 18.73Q36.2 19 35.92 19L34.95 19Q34.6 19 34.68 18.68L38.74 3Q38.86 2.57 38.76 2.39Q38.66 2.2 38.31 2.18L37.57 2.1Q37.19 2.05 37.25 1.77Q37.31 1.55 37.61 1.5Q38.69 1.32 39.35 1.1Q39.99 0.88 40.35 0.57Q40.55 0.43 40.7 0.43Q41.03 0.43 40.95 0.8L38.36 10.7Q38.34 10.88 38.44 10.9Q38.54 10.92 38.61 10.78L39.48 9.3Q41.36 6.1 43.61 6.1Q44.46 6.1 44.95 6.55Q45.44 7 45.42 7.77Q45.38 9 44.17 10.22Q42.95 11.45 41 12.22Q40.4 12.45 40.63 13.02L41.98 16.73Q42.22 17.35 42.46 17.61Q42.7 17.88 43.08 17.88Q43.65 17.88 43.97 17.16Q44.29 16.45 44.56 14.68Q44.62 14.35 44.87 14.35Q45.14 14.35 45.11 14.85Q44.92 16.95 44.24 18.09Q43.54 19.23 42.44 19.23ZM38.82 11.8Q38.71 12.02 38.79 12.14Q38.88 12.25 39.1 12.2Q41.19 11.68 42.5 10.47Q43.81 9.27 43.85 7.82Q43.87 6.88 43.14 6.88Q42.29 6.88 41.13 8.19Q39.97 9.5 38.82 11.8ZM48.87 19.23Q48.04 19.23 47.13 18.98Q46.23 18.73 45.77 18.35Q45.6 18.2 45.63 17.9L46.27 14.62Q46.33 14.3 46.58 14.3Q46.85 14.3 46.84 14.65L46.86 15.85Q46.87 17.27 47.49 17.94Q48.11 18.6 49.04 18.6Q49.84 18.6 50.42 18.09Q51.01 17.57 51.04 16.57Q51.06 16 50.9 15.51Q50.73 15.03 50.37 14.46Q50.01 13.9 49.38 13.1Q48.56 12 48.16 11.21Q47.78 10.42 47.79 9.57Q47.84 8 48.85 7.05Q49.86 6.1 51.39 6.1Q52.06 6.1 52.69 6.3Q53.32 6.5 53.74 6.9Q53.96 7.07 53.88 7.35L53.09 10.7Q53.01 11.02 52.79 11.02Q52.56 11.02 52.52 10.67L52.47 9.47Q52.41 7.97 52.14 7.32Q51.88 6.67 50.98 6.67Q50.18 6.67 49.66 7.22Q49.14 7.77 49.12 8.55Q49.1 9.38 49.54 10.06Q49.97 10.75 50.72 11.8Q51.71 13.15 52.05 13.95Q52.39 14.75 52.37 15.57Q52.34 16.62 51.85 17.45Q51.37 18.27 50.59 18.75Q49.79 19.23 48.87 19.23ZM56.04 19.23Q55.14 19.23 54.66 18.45Q54.18 17.68 54.22 16.18Q54.26 14.75 54.7 13.31Q55.14 11.88 55.88 10.57Q56.61 9.27 57.52 8.27Q58.44 7.27 59.43 6.69Q60.44 6.1 61.41 6.1Q61.89 6.1 62.3 6.29Q62.73 6.47 62.99 6.88Q63.14 7.1 63.29 7.1Q63.44 7.1 63.59 6.88Q63.88 6.47 64.06 6.36Q64.23 6.25 64.38 6.25Q64.7 6.25 64.62 6.6L62.15 16.18Q61.73 17.8 62.61 17.8Q63.18 17.8 63.67 17.02Q64.15 16.25 64.67 14.62Q64.74 14.35 64.99 14.35Q65.17 14.35 65.22 14.5Q65.27 14.65 65.21 14.85Q64.67 17.2 63.85 18.21Q63.02 19.23 61.89 19.23Q60.92 19.23 60.53 18.4Q60.14 17.57 60.5 16.15L60.87 14.77Q60.91 14.6 60.81 14.57Q60.7 14.55 60.61 14.7Q59.17 17.23 58.08 18.23Q56.99 19.23 56.04 19.23ZM56.71 17.95Q57.31 17.95 58.05 17.23Q58.79 16.5 59.54 15.35Q60.28 14.2 60.91 12.88Q61.55 11.55 61.94 10.32Q62.33 9.1 62.36 8.25Q62.39 6.72 61.32 6.72Q60.67 6.72 59.93 7.31Q59.19 7.9 58.5 8.9Q57.81 9.9 57.24 11.16Q56.67 12.43 56.31 13.79Q55.95 15.15 55.92 16.45Q55.89 17.32 56.1 17.64Q56.31 17.95 56.71 17.95ZM69.39 19.23Q68.37 19.23 67.84 18.43Q67.32 17.62 67.7 16.25L69.9 8.7Q70.25 7.52 69.52 7.52Q69 7.52 68.47 8.27Q67.94 9.02 67.29 10.72Q67.19 11.02 66.94 11.02Q66.81 11.02 66.74 10.91Q66.66 10.8 66.72 10.62Q68.29 6.1 70.46 6.1Q71.31 6.1 71.6 6.8Q71.87 7.5 71.52 8.72L69.21 16.7Q68.96 17.55 69.16 17.95Q69.34 18.35 69.74 18.35Q70.97 18.35 72.56 15.34Q74.15 12.32 75.45 6.52Q75.53 6.25 75.8 6.25L76.78 6.25Q77.13 6.25 77.05 6.57L74.79 16.7Q74.6 17.52 74.79 17.94Q74.99 18.35 75.47 18.35Q76.19 18.35 76.96 17.65Q77.72 16.95 78.38 15.82Q79.01 14.7 79.42 13.35Q79.83 12 79.86 10.7Q79.9 9.65 79.74 9.04Q79.61 8.42 79.44 8Q79.28 7.57 79.29 7.07Q79.31 6.1 80.16 6.1Q80.76 6.1 80.92 6.76Q81.08 7.42 81.04 8.75Q81 10.65 80.48 12.51Q79.97 14.38 79.14 15.89Q78.32 17.4 77.28 18.31Q76.24 19.23 75.12 19.23Q74.04 19.23 73.49 18.39Q72.94 17.55 73.3 15.95Q73.36 15.78 73.25 15.75Q73.13 15.72 73.06 15.88Q72.32 17.27 71.42 18.25Q70.52 19.23 69.39 19.23Z"
+                  /></svg
+              ></a>
+              <h3 class="bs-h">Or let Backsaw ship the fix.</h3>
+              <p>
+                Say what you need in plain words. Backsaw builds the change, runs your checklists
+                against it and brings back a pull request for you to approve.
+              </p>
+              <div class="bs-actions">
+                <a class="bs-btn" href="https://backsaw.app">Try your first task free</a>
+                <a class="bs-link" href="https://backsaw.app/how-it-works"
+                  >See how it works <span aria-hidden="true">→</span></a
+                >
+              </div>
+              <p class="bs-note">Free for up to 10 tasks a day, no card required</p>
+            </div>
+            <div
+              class="bs-win"
+              role="img"
+              aria-label="An example Backsaw task made from a failed Aictors check. The change is built, the Checkout checklist passes 3 of 3, and the pull request waits for you to merge."
+            >
+              <div class="bs-crumb"><span>shop</span><span>Tasks</span><span>ENG-142</span></div>
+              <div class="bs-body">
+                <p class="bs-title">Show the delivery cost before payment</p>
+                <p class="bs-quote">
+                  <span class="bs-chip">From Aictors</span>Fail: “Delivery £4.95” first appears on
+                  the payment step.
+                </p>
+                <ul>
+                  <li class="ok">
+                    <i></i><span>Change built</span><span>cart.tsx, summary.tsx</span>
+                  </li>
+                  <li class="ok">
+                    <i></i><span>Aictors: Checkout</span><span>3 of 3 passed</span>
+                  </li>
+                  <li class="you"><i></i><span>Pull request open</span><span>Needs you</span></li>
+                </ul>
+                <p class="bs-foot">
+                  <span class="bs-merge">Merge</span><span>fix/delivery-cost-early</span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section id="start" aria-labelledby="start-h">
-          <h2 id="start-h">Start where you already work</h2>
-          <p class="sub">
-            Your first run is one command away. Use Studio, your coding agent or both: they share
-            the same <code>.aictors/</code> folder, so a run your agent starts shows up in Studio.
-          </p>
-          <div class="tabs" data-tabs>
+          <header class="head" data-reveal>
+            <p class="eyebrow">Get started</p>
+            <h2 id="start-h">Start free in one command</h2>
+            <p class="sub">
+              It runs on your computer, with the coding agent or model you already have.
+            </p>
+          </header>
+          <div class="tabs" data-tabs data-reveal>
             <div role="tablist" aria-label="Where you want to run Aictors">
               <button
                 role="tab"
@@ -3021,18 +3153,13 @@
               <div>
                 <h3>In Aictors Studio</h3>
                 <p>
-                  A local app that opens in your browser. Studio finds your product, drafts your
-                  first actor and checklists, and lets you watch runs live and read the results.
-                  Bring your own Anthropic key or any OpenAI-compatible endpoint, including local
-                  models.
+                  A local app in your browser. It finds your product, drafts your first actor and
+                  checklists, and shows every run live.
                 </p>
               </div>
               <div class="code">
                 <pre><span class="c"># in your project folder</span>
-npx aictors studio
-
-<span class="c"># or run one checklist from the terminal</span>
-npx aictors run &lt;checklist&gt;</pre>
+npx aictors studio</pre>
                 <button class="copy" type="button">
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M5.5 5.5h8v8h-8z" />
@@ -3044,10 +3171,7 @@ npx aictors run &lt;checklist&gt;</pre>
             <div class="way" role="tabpanel" id="way-claude" aria-labelledby="way-claude-t">
               <div>
                 <h3>From Claude Code</h3>
-                <p>
-                  Design in code? Claude Code plays the actor itself, so there is nothing extra to
-                  connect. Ask for a run, read what failed and have it fixed in the same session.
-                </p>
+                <p>Claude Code plays the actor itself, so there is nothing extra to connect.</p>
               </div>
               <div class="code">
                 <pre>claude plugin marketplace add https://aictors.app/marketplace.json
@@ -3064,10 +3188,7 @@ claude plugin install aictors@aictors
             <div class="way" role="tabpanel" id="way-codex" aria-labelledby="way-codex-t">
               <div>
                 <h3>From Codex or the ChatGPT desktop app</h3>
-                <p>
-                  The same plugin works in Codex and the ChatGPT desktop app. Your agent plays the
-                  actor, on the plan you already have.
-                </p>
+                <p>The same plugin, with your agent playing the actor.</p>
               </div>
               <div class="code">
                 <pre>
@@ -3084,11 +3205,7 @@ codex plugin add aictors@aictors</pre>
             <div class="way" role="tabpanel" id="way-mcp" aria-labelledby="way-mcp-t">
               <div>
                 <h3>From any other MCP client</h3>
-                <p>
-                  Aictors reaches your agent as an MCP server, the standard way to give a coding
-                  agent new tools. Point your client at this command and it starts the server for
-                  you.
-                </p>
+                <p>Point your client at this command and it starts the Aictors server for you.</p>
               </div>
               <div class="code">
                 <pre>npx -y aictors mcp</pre>
@@ -3101,42 +3218,27 @@ codex plugin add aictors@aictors</pre>
               </div>
             </div>
           </div>
-          <p class="install">
-            <span>Free on npm as</span>
-            <a href="https://www.npmjs.com/package/aictors"><code>aictors</code></a>
-            <span>Node 22.18 or later and Google Chrome.</span>
-          </p>
-        </section>
-
-        <section id="plans" data-nav="plans" aria-labelledby="plans-h">
-          <h2 id="plans-h">Free on your computer, or hands-off in the cloud</h2>
-          <p class="sub">
-            Start free and stay free for as long as you like. When you would rather not run the
-            browser yourself, send the same checklists to the cloud. Either way, results land in the
-            same <code>.aictors/</code> folder.
-          </p>
-          <div class="plans">
-            <div class="plan">
+          <div class="plans" id="plans">
+            <div class="plan" data-reveal>
               <h3>Free</h3>
               <p class="for">Open source, on your computer. No account.</p>
               <ul>
-                <li>Test anything, including a prototype on localhost</li>
+                <li>Tests anything, including localhost</li>
                 <li>Your coding agent or your own model plays the actor</li>
-                <li>Studio, live view, interviews and every check type</li>
-                <li>Actors can sign in to your product</li>
-                <li>Nothing leaves your computer but what your model needs</li>
+                <li>Studio, live view and interviews</li>
               </ul>
               <div class="code">
                 <pre>npx aictors studio</pre>
                 <button class="copy" type="button">
                   <svg viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M5.5 5.5h8v8h-8z" />
-                    <path d="M10.5 5.5v-3h-8v8h3" /></svg
-                  ><span>Copy</span>
+                    <path d="M10.5 5.5v-3h-8v8h3" />
+                  </svg>
+                  <span>Copy</span>
                 </button>
               </div>
             </div>
-            <div class="plan bs">
+            <div class="plan bs" data-reveal style="--i: 1">
               <h3>Cloud</h3>
               <p class="for">
                 Hosted by
@@ -3155,11 +3257,9 @@ codex plugin add aictors@aictors</pre>
                 >, on your plan.
               </p>
               <ul>
-                <li>No Chrome to install and no model to connect</li>
-                <li>Runs use your plan's browser minutes and AI allowance</li>
+                <li>No Chrome to install, no model to connect</li>
                 <li>Made for preview deployments and live sites</li>
-                <li>Results kept in Backsaw and in your project</li>
-                <li>Public https addresses only, checklists only</li>
+                <li>Public https addresses, checklists only</li>
               </ul>
               <div class="code">
                 <pre>
@@ -3174,164 +3274,66 @@ npx aictors run checkout --cloud</pre>
               </div>
             </div>
           </div>
-          <p class="install">
-            <span
-              >Cloud runs arrive in the next release, for Backsaw projects with hosted checklists
-              turned on.</span
-            >
+          <p class="fine">
+            Needs Node 22.18 or later and Google Chrome. Cloud runs are for Backsaw projects with
+            hosted checklists turned on:
             <a href="https://github.com/turnout-labs/aictors/blob/main/docs/cloud.md"
-              >What a cloud run can and cannot do</a
-            >
+              >what a cloud run can and cannot do</a
+            >.
           </p>
         </section>
 
-        <section id="fix" data-nav="plans" aria-labelledby="fix-h">
-          <div class="bs bs-panel">
-            <div class="bs-copy">
-              <a class="bs-home" href="https://backsaw.app"
-                ><svg
-                  class="bs-wordmark"
-                  viewBox="0 0 81.1 19.6"
-                  height="26"
-                  role="img"
-                  aria-label="Backsaw"
-                  fill="currentColor"
-                >
-                  <path
-                    d="M0.45 19Q0.1 19 0.11 18.75Q0.11 18.48 0.62 18.4L1.12 18.32Q1.67 18.25 1.87 18.06Q2.08 17.88 2.22 17.35L6 2.65Q6.14 2.15 6.02 1.96Q5.9 1.77 5.4 1.68L4.91 1.57Q4.58 1.5 4.59 1.3Q4.59 1 5.04 1L9.82 1Q11.49 1 12.52 1.93Q13.54 2.85 13.51 4.32Q13.47 5.72 12.44 6.97Q11.41 8.22 9.72 8.8Q9.59 8.82 9.59 8.91Q9.58 9 9.71 9.05Q10.99 9.53 11.65 10.57Q12.29 11.62 12.26 13.02Q12.21 14.68 11.3 16.04Q10.4 17.4 8.89 18.2Q7.37 19 5.55 19ZM7.57 8.72Q8.67 8.72 9.6 8.15Q10.53 7.57 11.1 6.59Q11.67 5.6 11.71 4.42Q11.74 3.1 11.1 2.36Q10.45 1.62 9.28 1.62Q7.98 1.62 7.73 2.62L6.53 7.35Q6.33 8.1 6.58 8.41Q6.82 8.72 7.57 8.72ZM5.64 18.38Q6.97 18.38 8.04 17.66Q9.1 16.95 9.75 15.7Q10.39 14.45 10.43 12.9Q10.48 11.2 9.72 10.28Q8.95 9.35 7.53 9.35Q5.98 9.35 5.67 10.67L4.14 16.65Q3.69 18.38 5.64 18.38ZM15.49 19.23Q14.59 19.23 14.11 18.45Q13.63 17.68 13.67 16.18Q13.71 14.75 14.15 13.31Q14.59 11.88 15.33 10.57Q16.06 9.27 16.97 8.27Q17.89 7.27 18.88 6.69Q19.89 6.1 20.86 6.1Q21.34 6.1 21.75 6.29Q22.18 6.47 22.44 6.88Q22.59 7.1 22.74 7.1Q22.89 7.1 23.04 6.88Q23.33 6.47 23.51 6.36Q23.68 6.25 23.83 6.25Q24.15 6.25 24.07 6.6L21.6 16.18Q21.18 17.8 22.06 17.8Q22.63 17.8 23.12 17.02Q23.6 16.25 24.12 14.62Q24.19 14.35 24.44 14.35Q24.62 14.35 24.67 14.5Q24.72 14.65 24.66 14.85Q24.12 17.2 23.3 18.21Q22.47 19.23 21.34 19.23Q20.37 19.23 19.98 18.4Q19.59 17.57 19.95 16.15L20.32 14.77Q20.36 14.6 20.26 14.57Q20.15 14.55 20.06 14.7Q18.62 17.23 17.53 18.23Q16.44 19.23 15.49 19.23ZM16.16 17.95Q16.76 17.95 17.5 17.23Q18.24 16.5 18.99 15.35Q19.73 14.2 20.36 12.88Q21 11.55 21.39 10.32Q21.78 9.1 21.81 8.25Q21.84 6.72 20.77 6.72Q20.12 6.72 19.38 7.31Q18.64 7.9 17.95 8.9Q17.26 9.9 16.69 11.16Q16.12 12.43 15.76 13.79Q15.4 15.15 15.37 16.45Q15.34 17.32 15.55 17.64Q15.76 17.95 16.16 17.95ZM28.97 19.23Q27.59 19.23 26.72 18.09Q25.85 16.95 25.9 15.18Q25.95 13.5 26.52 11.89Q27.1 10.28 28.05 8.96Q29 7.65 30.13 6.88Q31.26 6.1 32.39 6.1Q33.59 6.1 34.39 6.75Q34.52 6.85 34.54 6.91Q34.56 6.97 34.51 7.17L33.75 10.45Q33.66 10.8 33.41 10.8Q33.14 10.8 33.1 10.42L33.02 8.65Q32.97 7.5 32.72 7.15Q32.47 6.8 31.97 6.8Q31.27 6.8 30.53 7.49Q29.79 8.17 29.14 9.34Q28.5 10.5 28.1 11.91Q27.71 13.32 27.67 14.77Q27.58 17.93 29.63 17.93Q30.6 17.93 31.42 17.02Q32.23 16.12 32.96 14.22Q33.04 13.97 33.31 13.97Q33.46 13.97 33.48 14.09Q33.5 14.2 33.42 14.52Q33.13 15.9 32.45 16.95Q31.77 18 30.88 18.61Q29.97 19.23 28.97 19.23ZM42.44 19.23Q41.17 19.23 40.43 17.15L39.15 13.52Q38.91 12.93 38.54 12.93Q38.16 12.93 37.86 13.55Q37.6 14.1 37.29 15.04Q36.98 15.97 36.71 17.07L36.28 18.73Q36.2 19 35.92 19L34.95 19Q34.6 19 34.68 18.68L38.74 3Q38.86 2.57 38.76 2.39Q38.66 2.2 38.31 2.18L37.57 2.1Q37.19 2.05 37.25 1.77Q37.31 1.55 37.61 1.5Q38.69 1.32 39.35 1.1Q39.99 0.88 40.35 0.57Q40.55 0.43 40.7 0.43Q41.03 0.43 40.95 0.8L38.36 10.7Q38.34 10.88 38.44 10.9Q38.54 10.92 38.61 10.78L39.48 9.3Q41.36 6.1 43.61 6.1Q44.46 6.1 44.95 6.55Q45.44 7 45.42 7.77Q45.38 9 44.17 10.22Q42.95 11.45 41 12.22Q40.4 12.45 40.63 13.02L41.98 16.73Q42.22 17.35 42.46 17.61Q42.7 17.88 43.08 17.88Q43.65 17.88 43.97 17.16Q44.29 16.45 44.56 14.68Q44.62 14.35 44.87 14.35Q45.14 14.35 45.11 14.85Q44.92 16.95 44.24 18.09Q43.54 19.23 42.44 19.23ZM38.82 11.8Q38.71 12.02 38.79 12.14Q38.88 12.25 39.1 12.2Q41.19 11.68 42.5 10.47Q43.81 9.27 43.85 7.82Q43.87 6.88 43.14 6.88Q42.29 6.88 41.13 8.19Q39.97 9.5 38.82 11.8ZM48.87 19.23Q48.04 19.23 47.13 18.98Q46.23 18.73 45.77 18.35Q45.6 18.2 45.63 17.9L46.27 14.62Q46.33 14.3 46.58 14.3Q46.85 14.3 46.84 14.65L46.86 15.85Q46.87 17.27 47.49 17.94Q48.11 18.6 49.04 18.6Q49.84 18.6 50.42 18.09Q51.01 17.57 51.04 16.57Q51.06 16 50.9 15.51Q50.73 15.03 50.37 14.46Q50.01 13.9 49.38 13.1Q48.56 12 48.16 11.21Q47.78 10.42 47.79 9.57Q47.84 8 48.85 7.05Q49.86 6.1 51.39 6.1Q52.06 6.1 52.69 6.3Q53.32 6.5 53.74 6.9Q53.96 7.07 53.88 7.35L53.09 10.7Q53.01 11.02 52.79 11.02Q52.56 11.02 52.52 10.67L52.47 9.47Q52.41 7.97 52.14 7.32Q51.88 6.67 50.98 6.67Q50.18 6.67 49.66 7.22Q49.14 7.77 49.12 8.55Q49.1 9.38 49.54 10.06Q49.97 10.75 50.72 11.8Q51.71 13.15 52.05 13.95Q52.39 14.75 52.37 15.57Q52.34 16.62 51.85 17.45Q51.37 18.27 50.59 18.75Q49.79 19.23 48.87 19.23ZM56.04 19.23Q55.14 19.23 54.66 18.45Q54.18 17.68 54.22 16.18Q54.26 14.75 54.7 13.31Q55.14 11.88 55.88 10.57Q56.61 9.27 57.52 8.27Q58.44 7.27 59.43 6.69Q60.44 6.1 61.41 6.1Q61.89 6.1 62.3 6.29Q62.73 6.47 62.99 6.88Q63.14 7.1 63.29 7.1Q63.44 7.1 63.59 6.88Q63.88 6.47 64.06 6.36Q64.23 6.25 64.38 6.25Q64.7 6.25 64.62 6.6L62.15 16.18Q61.73 17.8 62.61 17.8Q63.18 17.8 63.67 17.02Q64.15 16.25 64.67 14.62Q64.74 14.35 64.99 14.35Q65.17 14.35 65.22 14.5Q65.27 14.65 65.21 14.85Q64.67 17.2 63.85 18.21Q63.02 19.23 61.89 19.23Q60.92 19.23 60.53 18.4Q60.14 17.57 60.5 16.15L60.87 14.77Q60.91 14.6 60.81 14.57Q60.7 14.55 60.61 14.7Q59.17 17.23 58.08 18.23Q56.99 19.23 56.04 19.23ZM56.71 17.95Q57.31 17.95 58.05 17.23Q58.79 16.5 59.54 15.35Q60.28 14.2 60.91 12.88Q61.55 11.55 61.94 10.32Q62.33 9.1 62.36 8.25Q62.39 6.72 61.32 6.72Q60.67 6.72 59.93 7.31Q59.19 7.9 58.5 8.9Q57.81 9.9 57.24 11.16Q56.67 12.43 56.31 13.79Q55.95 15.15 55.92 16.45Q55.89 17.32 56.1 17.64Q56.31 17.95 56.71 17.95ZM69.39 19.23Q68.37 19.23 67.84 18.43Q67.32 17.62 67.7 16.25L69.9 8.7Q70.25 7.52 69.52 7.52Q69 7.52 68.47 8.27Q67.94 9.02 67.29 10.72Q67.19 11.02 66.94 11.02Q66.81 11.02 66.74 10.91Q66.66 10.8 66.72 10.62Q68.29 6.1 70.46 6.1Q71.31 6.1 71.6 6.8Q71.87 7.5 71.52 8.72L69.21 16.7Q68.96 17.55 69.16 17.95Q69.34 18.35 69.74 18.35Q70.97 18.35 72.56 15.34Q74.15 12.32 75.45 6.52Q75.53 6.25 75.8 6.25L76.78 6.25Q77.13 6.25 77.05 6.57L74.79 16.7Q74.6 17.52 74.79 17.94Q74.99 18.35 75.47 18.35Q76.19 18.35 76.96 17.65Q77.72 16.95 78.38 15.82Q79.01 14.7 79.42 13.35Q79.83 12 79.86 10.7Q79.9 9.65 79.74 9.04Q79.61 8.42 79.44 8Q79.28 7.57 79.29 7.07Q79.31 6.1 80.16 6.1Q80.76 6.1 80.92 6.76Q81.08 7.42 81.04 8.75Q81 10.65 80.48 12.51Q79.97 14.38 79.14 15.89Q78.32 17.4 77.28 18.31Q76.24 19.23 75.12 19.23Q74.04 19.23 73.49 18.39Q72.94 17.55 73.3 15.95Q73.36 15.78 73.25 15.75Q73.13 15.72 73.06 15.88Q72.32 17.27 71.42 18.25Q70.52 19.23 69.39 19.23Z"
-                  /></svg
-              ></a>
-              <h2 id="fix-h">Found the problem? Let Backsaw ship the fix.</h2>
-              <p>
-                A failed check tells you what to fix. Backsaw does the fixing. Say what you need in
-                plain words: it builds the change, runs your checklists against it and brings back a
-                pull request for you to approve.
-              </p>
-              <div class="bs-actions">
-                <a class="bs-btn" href="https://backsaw.app">Try your first task free</a>
-                <a class="bs-link" href="https://backsaw.app/how-it-works"
-                  >See how it works <span aria-hidden="true">→</span></a
-                >
-              </div>
-              <p class="bs-note">Free for up to 10 tasks a day, no card required</p>
-            </div>
-            <div
-              class="bs-win"
-              role="img"
-              aria-label="An example Backsaw task made from a failed Aictors check. The change is built, the Checkout checklist passes 3 of 3, and the pull request waits for you to merge."
-            >
-              <div class="bs-crumb"><span>shop</span><span>Tasks</span><span>ENG-142</span></div>
-              <div class="bs-body">
-                <p class="bs-title">Show the delivery cost before payment</p>
-                <p class="bs-quote">
-                  <span class="bs-chip">From Aictors</span>Fail: “Delivery £4.95” first appears on
-                  the payment step.
-                </p>
-                <ul>
-                  <li class="ok">
-                    <i></i><span>Change built</span><span>cart.tsx, summary.tsx</span>
-                  </li>
-                  <li class="ok">
-                    <i></i><span>Aictors: Checkout</span><span>3 of 3 passed</span>
-                  </li>
-                  <li class="you"><i></i><span>Pull request open</span><span>Needs you</span></li>
-                </ul>
-                <p class="bs-foot">
-                  <span class="bs-merge">Merge</span><span>fix/delivery-cost-early</span>
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="trust" data-nav="plans" aria-labelledby="trust-h">
-          <h2 id="trust-h">Built to be trusted with your product</h2>
-          <p class="sub">
-            Free and open source under Apache-2.0. On your computer there is no account to create
-            and nothing hosted. The cloud is there when you want it, and never switched on for you.
-          </p>
-          <dl class="points">
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 4h16v16H4z" />
-                  <path d="m8 12 3 3 5-6" /></svg
-                >Proof, not opinion
-              </dt>
-              <dd>
-                Every pass points to what is on the page and every failure comes with a screenshot,
-                so nobody has to take a result on trust.
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 7h10v10H7z" />
-                  <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" /></svg
-                >Your model, your choice
-              </dt>
-              <dd>
-                Aictors only ever uses a model you picked: your coding agent, the connection you set
-                up in Studio or, in a cloud run, your Backsaw plan.
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 5h18v14H3z" />
-                  <path d="M3 9h18" /></svg
-                >Your browser stays yours
-              </dt>
-              <dd>
-                Each run gets a new Chrome profile, deleted afterwards. Your own history and
-                sign-ins are never touched.
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z" /></svg
-                >Nothing bought by accident
-              </dt>
-              <dd>
-                On any site other than yours, the actor refuses to pay, subscribe, sign up or type a
-                password or card number.
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4 5h16v11H9l-5 4z" /></svg
-                >Hear it in their words
-              </dt>
-              <dd>
-                Run an interview and the actor answers your discussion guide in character, then
-                rates your product on the UMUX usability questionnaire.
-              </dd>
-            </div>
-            <div>
-              <dt>
-                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M6 3h8l4 4v14H6z" />
-                  <path d="M14 3v4h4" /></svg
-                >Yours to keep
-              </dt>
-              <dd>
-                Actors, checklists and runs are plain files in your project. Commit them, review
-                them and take them with you.
-              </dd>
-            </div>
-          </dl>
+        <section id="trust" aria-labelledby="trust-h">
+          <header class="head" data-reveal>
+            <p class="eyebrow">Built to be trusted</p>
+            <h2 id="trust-h">Safe to point at your product</h2>
+            <p class="sub">
+              Free and open source under Apache-2.0. Your actors, checklists and runs are plain
+              files in your project.
+            </p>
+          </header>
+          <ul class="trust">
+            <li data-reveal style="--i: 0">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4z" />
+                <path d="m8 12 3 3 5-6" />
+              </svg>
+              <h3>Proof for every verdict</h3>
+              <p>A pass points to what is on the page. A fail comes with a screenshot.</p>
+            </li>
+            <li data-reveal style="--i: 1">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 7h10v10H7z" />
+                <path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4" />
+              </svg>
+              <h3>Only the model you chose</h3>
+              <p>Your coding agent, your own key or your Backsaw plan. Never anything else.</p>
+            </li>
+            <li data-reveal style="--i: 2">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 5h18v14H3z" />
+                <path d="M3 9h18" />
+              </svg>
+              <h3>A fresh browser every run</h3>
+              <p>A new Chrome profile each time, deleted afterwards. Yours is never touched.</p>
+            </li>
+            <li data-reveal style="--i: 3">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z" />
+              </svg>
+              <h3>Nothing bought by accident</h3>
+              <p>On any other site, the actor refuses to pay, sign up or type a password.</p>
+            </li>
+          </ul>
         </section>
 
         <section id="faq" aria-labelledby="faq-h">
-          <h2 id="faq-h">Questions, answered</h2>
-          <p class="sub">
-            The short version of what people ask first. The
-            <a href="https://github.com/turnout-labs/aictors#readme">README</a> has the rest.
-          </p>
-          <div class="faq">
-            <details open>
+          <header class="head" data-reveal>
+            <p class="eyebrow">Questions</p>
+            <h2 id="faq-h">Questions, answered</h2>
+          </header>
+          <div class="faq" data-reveal>
+            <details>
               <summary><h3>What is Aictors?</h3></summary>
               <p>
                 Aictors is user testing with AI personas. An actor, an AI persona with a goal and a
@@ -3383,6 +3385,13 @@ npx aictors run checkout --cloud</pre>
               </p>
             </details>
             <details>
+              <summary><h3>Can it run interviews as well as checklists?</h3></summary>
+              <p>
+                Yes. An actor answers your discussion guide in character, then rates your product on
+                the UMUX usability questionnaire.
+              </p>
+            </details>
+            <details>
               <summary><h3>Where do my results go?</h3></summary>
               <p>
                 Into the <code>.aictors/</code> folder in your project, as files you can commit and
@@ -3407,9 +3416,25 @@ npx aictors run checkout --cloud</pre>
               </p>
             </details>
           </div>
-          <div class="ctas" style="margin-top: 48px">
-            <a class="btn primary" href="#start">Get started free</a>
-            <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
+        </section>
+
+        <section id="go" class="closer" aria-labelledby="go-h">
+          <div data-reveal>
+            <h2 id="go-h">Find the first thing to fix today.</h2>
+            <div class="install">
+              <div class="cmd" data-copy="npx aictors studio">
+                <svg class="npm" viewBox="0 0 16 16" role="img" aria-label="npm">
+                  <path d="M0 0v16h16V0H0zm13 13h-2V5H8v8H3V3h10v10z" /></svg
+                ><code>npx aictors studio</code
+                ><button class="copy" type="button">
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M5.5 5.5h8v8h-8z" />
+                    <path d="M10.5 5.5v-3h-8v8h3" /></svg
+                  ><span>Copy</span>
+                </button>
+              </div>
+              <a class="btn" href="https://github.com/turnout-labs/aictors">View on GitHub</a>
+            </div>
           </div>
         </section>
       </main>
