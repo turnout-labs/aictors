@@ -6,7 +6,7 @@
 
 import assert from 'node:assert/strict';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
+import { createServer, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { after, before, describe, test, type TestContext } from 'node:test';
@@ -45,17 +45,17 @@ const PAGES: Record<string, string> = {
     `addEventListener('keydown', () => root.insertAdjacentHTML('beforeend', '<input><input>'));`
   ),
   '/buy': page('<h1>Buy</h1>', `fetch('/hang/offers');`),
-  // Late news moves the buttons down by one.
+  // Late news moves the buttons down by one, once the test lets it (`clickBefore`).
   '/shift': page(
     `<style>* { margin: 0; padding: 0 } button, p { display: block; height: 80px; width: 300px }</style>
      <div id="news"></div>
      <button onclick="fetch('/hit/keep')">Keep shopping</button>
      <button onclick="fetch('/hit/order')">Place order</button>`,
-    `fetch('/wait/1500').then(() => { news.innerHTML = '<p>News</p>'; });`
+    `fetch('/held/news').then(() => { news.innerHTML = '<p>News</p>'; });`
   ),
   '/redrawn': page(
     `<button onclick="fetch('/hit/redrawn')">Pay</button>`,
-    `const was = root.innerHTML; fetch('/wait/1500').then(() => { root.innerHTML = was; });`
+    `const was = root.innerHTML; fetch('/held/redraw').then(() => { root.innerHTML = was; });`
   ),
   '/toast': page(
     '<p id="toast">Saving your order</p>',
@@ -83,6 +83,9 @@ let base = '';
 const hits: string[] = [];
 const dirs: string[] = [];
 
+/** Requests under /held/, unanswered until a test answers them. */
+const held = new Map<string, ServerResponse>();
+
 /** Milliseconds that `/wait/<ms>` can take to answer. */
 const WAITS = [0, 50, 300, 800, 1500];
 
@@ -99,6 +102,7 @@ before(async () => {
         : [200, page(CONTENT)];
       return res.writeHead(status, { 'Content-Type': 'text/html' }).end(html);
     }
+    if (path.startsWith('/held/')) return held.set(path, res);
     const wait = WAITS.find((ms) => path === `/wait/${ms}`);
     if (wait !== undefined) return setTimeout(() => res.end('ok'), wait);
     if (path === '/once' && !asked.has(path)) return asked.add(path) && res.end('ok');
@@ -170,16 +174,23 @@ describe('a page still loading', { concurrency: 4 }, () => {
   test('a click is never held back, so late content cannot move its target', async (t) => {
     const run = await open(t, '/shift');
     if (!run) return;
-    await think(300);
-    const at = performance.now();
-    await run.session.browserTool('click', { x: 100, y: 120 });
+    // The content is late by the click, not by the page, so a slow machine still clicks first.
+    const clickBefore = async (path: string, target: Record<string, unknown>) => {
+      while (!held.has(path)) await think(20);
+      await think(300);
+      const at = performance.now();
+      const late = setTimeout(() => held.get(path)!.end('ok'), 1_500);
+      t.after(() => clearTimeout(late));
+      const { isError } = await run.session.browserTool('click', target);
+      return { isError, ms: performance.now() - at };
+    };
+    const { ms } = await clickBefore('/held/news', { x: 100, y: 120 });
     // The step's own pause and picture, and no wait for the news.
-    assert.ok(performance.now() - at < 1_100, `${performance.now() - at} ms`);
+    assert.ok(ms < 1_100, `${ms} ms`);
     await run.session.browserTool('navigate', { url: `${base}/redrawn` });
     const { text } = await run.session.browserTool('read_page', { filter: 'all' });
     const ref = text.match(/button "Pay"[^\n]*?\b(ref_\d+)/)![1]!;
-    await think(300);
-    assert.equal((await run.session.browserTool('click', { ref })).isError, false);
+    assert.equal((await clickBefore('/held/redraw', { ref })).isError, false);
     assert.deepEqual(
       hits.filter((p) => p.startsWith('/hit/')),
       ['/hit/order', '/hit/redrawn']
