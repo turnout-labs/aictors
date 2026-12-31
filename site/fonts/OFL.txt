@@ -1,6 +1,14 @@
-Funnel Display and Funnel Sans
+Funnel Display and Funnel Sans (funnel-display.woff2, funnel-sans.woff2)
 
 Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel)
+
+Instrument Serif (instrument-serif.woff2), used where the page presents Backsaw
+
+Copyright 2022 The Instrument Serif Project Authors (https://github.com/Instrument/instrument-serif)
+
+DM Sans (dm-sans.woff2), used where the page presents Backsaw
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
