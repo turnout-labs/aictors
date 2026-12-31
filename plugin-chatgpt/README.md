@@ -1,6 +1,6 @@
 # Aictors for ChatGPT and Codex
 
-User testing with AI personas. Find where your product loses people, before it loses you customers.
+User testing with AI personas. Find out where people get stuck, before your customers do.
 
 An actor is an AI persona with a goal and a point of view. It works through your product in a real Chrome browser on your computer, following a checklist you wrote, and brings back evidence for every check: the verdict, what it saw and a screenshot of the moment. ChatGPT plays the actor itself, so there is no Aictors account and no model connection to set up. Every run is kept as files in your project, ready to commit.
 
