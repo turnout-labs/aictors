@@ -726,7 +726,8 @@
         white-space: nowrap;
       }
       section[id],
-      span[id] {
+      span[id],
+      #plans {
         scroll-margin-top: 72px;
       }
       @media (prefers-reduced-motion: no-preference) {
@@ -1836,18 +1837,24 @@
         align-items: center;
         gap: var(--space-2);
       }
-      .runs-note {
-        flex-basis: 100%;
-        max-width: 62em;
-        margin: 0 0 var(--space-4);
-        scroll-margin-top: 96px;
+      ul.notes {
+        list-style: none;
+        margin: 0;
+        padding: 0;
       }
-      .runs-note b {
-        font-weight: 500;
-        color: var(--foreground);
+      ul.notes li {
+        padding: var(--space-3) 0;
+        border-top: 1px solid var(--border);
+        color: var(--muted-foreground);
       }
-      .runs-note:target {
-        color: var(--foreground);
+      html:not(.js) #about-runs {
+        display: block;
+        position: static;
+        width: auto;
+        margin: var(--space-6) 0 0;
+      }
+      html:not(.js) #about-runs [data-close] {
+        display: none;
       }
     </style>
   </head>
@@ -1887,8 +1894,9 @@
             </p>
 
             <div class="ctas">
+              <a class="btn primary" href="https://backsaw.app">Run it in the cloud with Backsaw</a>
               <a
-                class="btn primary prompt"
+                class="btn prompt"
                 href="#start"
                 data-prompt="Set up Aictors (https://aictors.app) in this project so we can test it with AI personas. If you are Claude Code, run `claude plugin marketplace add https://aictors.app/marketplace.json` and `claude plugin install aictors@aictors`, then `/aictors:setup`. If you are Codex, run `codex plugin marketplace add turnout-labs/aictors` and `codex plugin add aictors@aictors`. Otherwise add the MCP server `npx -y aictors mcp`. Then write a first actor and two or three checklists for this product in `.aictors/`, run one, and show me what failed with the evidence. Setup details: https://aictors.app/llms.txt"
               >
@@ -1900,8 +1908,8 @@
               </a>
             </div>
             <p class="hint">
-              Paste it into Claude Code, Codex or any MCP client.<br />No agent?
-              <a href="#start">Start with Studio</a>
+              Nothing to install in the cloud. Or paste the prompt into Claude Code, Codex or any
+              MCP client.<br />Prefer a local AI model? <a href="#start">Start with Studio</a>
             </p>
           </div>
           <div class="record" role="group" aria-label="Example: part of a run">
@@ -3107,7 +3115,31 @@
             </div>
           </div>
 
-          <p class="fine"><a href="#about-runs">About these runs</a></p>
+          <p class="fine"><a href="#about-runs" data-dialog="about-runs">About these runs</a></p>
+          <dialog id="about-runs" aria-labelledby="about-runs-h">
+            <div class="dialog-head">
+              <h3 id="about-runs-h">About these runs</h3>
+              <button class="copy" type="button" data-close><span>Close</span></button>
+            </div>
+            <ul class="notes">
+              <li>
+                We ran these on 31 December 2026 with the six starter personas, played by a coding
+                agent, on public pages and without signing up.
+              </li>
+              <li>
+                A fix means that persona couldn’t find or do something that day. Sites change, so a
+                run today may differ.
+              </li>
+              <li>
+                We’re not affiliated with these companies, and their names belong to their owners.
+              </li>
+              <li>
+                Each UMUX score comes from a short interview with the same persona on the same task,
+                the same day: it is that persona’s own rating of those pages, not a measure of the
+                whole product.
+              </li>
+            </ul>
+          </dialog>
         </section>
 
         <section id="fix" aria-labelledby="fix-h">
@@ -3611,14 +3643,6 @@ npx aictors run checkout --cloud</pre>
 
     <footer>
       <div class="wrap">
-        <p class="runs-note" id="about-runs">
-          <b>About the runs.</b> We ran these on 31 December 2026 with the six starter personas,
-          played by a coding agent, on public pages and without signing up. A fix means that persona
-          couldn’t find or do something that day. Sites change, so a run today may differ. We’re not
-          affiliated with these companies, and their names belong to their owners. Each UMUX score
-          comes from a short interview with the same persona on the same task, the same day: it is
-          that persona’s own rating of those pages, not a measure of the whole product.
-        </p>
         <span
           >Aictors is a trademark of <a href="https://turnoutlabs.ai">Turnout Labs Ltd</a>.</span
         >
