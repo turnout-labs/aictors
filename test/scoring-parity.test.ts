@@ -3,7 +3,8 @@
  * The fixtures are the cloud's own scoring cases (the monorepo's
  * `packages/platform/src/checklists/scoring.test.ts`), written as local
  * checklist files, so this pins both the vendored scoring and the mapping from
- * `.aictors/checklists/*.json` and run results onto it.
+ * `.aictors/checklists/*.json` and run results onto it. One rule is our own: a
+ * run with a scored check nobody judged cannot pass (the `inconclusive` cases).
  */
 
 import assert from 'node:assert/strict';
@@ -138,7 +139,8 @@ test('observations and blocked checks stay out of the score', () => {
   assert.equal(run.score, 100);
   assert.equal(run.inconclusiveCount, 2);
   assert.equal(run.informationalCount, 1);
-  assert.equal(run.outcome, 'passed');
+  // The cloud's own code says passed here.
+  assert.equal(run.outcome, 'inconclusive');
 });
 
 test('a weighted checklist that reached none of its weighted checks is inconclusive', () => {
@@ -256,5 +258,90 @@ test('a points checklist with no threshold must earn every point', () => {
     ])
   );
   assert.equal(run.passThreshold, 50);
+  assert.equal(run.outcome, 'passed');
+});
+
+test('with no failure, any scored check left unjudged makes the run inconclusive', () => {
+  const ten = Array.from({ length: 10 }, (_, i) => ({ key: `c${i}` }));
+  const run = (passed: number, blocked: number) =>
+    scoreLocalRun(
+      checklist(ten.slice(0, passed + blocked)),
+      results(
+        ten.slice(0, passed + blocked).map((c, i) => [c.key, i < passed ? 'passed' : 'error'])
+      )
+    );
+  assert.equal(run(1, 9).outcome, 'inconclusive');
+  assert.equal(run(5, 3).outcome, 'inconclusive');
+  assert.equal(run(0, 2).outcome, 'inconclusive');
+  assert.equal(run(10, 0).outcome, 'passed');
+  // No result at all is unjudged too.
+  assert.equal(
+    scoreLocalRun(checklist([{ key: 'a' }, { key: 'b' }]), results([['a', 'passed']])).outcome,
+    'inconclusive'
+  );
+});
+
+test('a failure that decides the run still fails it, whatever was blocked', () => {
+  const failed = scoreLocalRun(
+    checklist([{ key: 'a' }, { key: 'b' }, { key: 'c' }]),
+    results([
+      ['a', 'passed'],
+      ['b', 'failed'],
+      ['c', 'error'],
+    ])
+  );
+  assert.equal(failed.outcome, 'failed');
+
+  const weights = [
+    { key: 'a', type: 'weighted', weight: 3 },
+    { key: 'b', type: 'weighted', weight: 1 },
+    { key: 'c', type: 'weighted', weight: 1 },
+  ];
+  const verdicts = results([
+    ['a', 'passed'],
+    ['b', 'failed'],
+    ['c', 'error'],
+  ]);
+  assert.equal(
+    scoreLocalRun(checklist(weights, { pass_threshold: 80 }), verdicts).outcome,
+    'failed'
+  );
+  // A weighted failure the threshold allows would have passed, so the blocked check decides.
+  assert.equal(
+    scoreLocalRun(checklist(weights, { pass_threshold: 70 }), verdicts).outcome,
+    'inconclusive'
+  );
+});
+
+test('points missing only because checks were blocked are not a failure', () => {
+  const list = checklist(
+    [
+      { key: 'a', type: 'weighted', weight: 40 },
+      { key: 'b', type: 'weighted', weight: 40 },
+    ],
+    { score_type: 'points', pass_threshold: 60 }
+  );
+  const run = (b: Result['status']) =>
+    scoreLocalRun(
+      list,
+      results([
+        ['a', 'passed'],
+        ['b', b],
+      ])
+    );
+  assert.equal(run('error').score, 40);
+  assert.equal(run('error').outcome, 'inconclusive');
+  assert.equal(run('failed').outcome, 'failed');
+});
+
+test('skipped checks and blocked observations do not make a run inconclusive', () => {
+  const run = scoreLocalRun(
+    checklist([{ key: 'a' }, { key: 'b' }, { key: 'price', type: 'informational' }]),
+    results([
+      ['a', 'passed'],
+      ['b', 'skipped'],
+      ['price', 'error'],
+    ])
+  );
   assert.equal(run.outcome, 'passed');
 });

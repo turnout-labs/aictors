@@ -78,7 +78,15 @@ A check is one of three types:
 
 A checklist with no weighted checks has no score: it passes only when every pass/fail check passes, and its `pass_threshold`, which applies to weighted checks only, is not used. `start_run` and `finish_run` say so, and the viewer shows the count with the same sentence.
 
-The scoring code is in `src/vendor/scoring/`, vendored from the Turnout Labs platform.
+A run ends with one of three outcomes:
+
+- **`failed`.** A pass/fail check failed, a check set to stop the run failed, or a weighted check failed and the score is below the threshold. Checks that were not judged do not change this.
+- **`passed`.** Every scored check that applied was judged, and nothing above failed the run.
+- **`inconclusive`.** Nothing failed the run, but at least one scored check was blocked or never judged (`error` in `run.json`), for example because a bot check replaced the page. The score, if there is one, covers only the checks that were judged.
+
+A check skipped by its run condition did not apply, so it does not make a run inconclusive, and neither does an observation nobody could record. `aictors run` exits with 0 only when the outcome is `passed`.
+
+The scoring code is in `src/vendor/scoring/`, vendored from the Turnout Labs platform. The rule that a run with unjudged checks cannot pass is added for runs on your computer, in `scoreLocalRun` (`src/run.ts`). A cloud run keeps the outcome Backsaw gives it. Runs recorded before this rule keep the outcome in their `run.json`.
 
 ## A remote browser
 
