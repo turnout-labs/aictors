@@ -2,7 +2,7 @@
   "mcpServers": {
     "aictors": {
       "command": "npx",
-      "args": ["-y", "aictors@0.4.0", "mcp"],
+      "args": ["-y", "aictors@0.5.0", "mcp"],
       "env_vars": [
         "AICTORS_PROJECT_DIR",
         "AICTORS_HOME",

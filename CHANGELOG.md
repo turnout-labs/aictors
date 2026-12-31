@@ -1,5 +1,15 @@
 # aictors
 
+## 0.5.0
+
+### Minor Changes
+
+- [#34](https://github.com/turnout-labs/aictors/pull/34) [`6accff1`](https://github.com/turnout-labs/aictors/commit/6accff19bbf030b5bf56b70d5fa06d9f4e050510) Thanks [@mrprkr](https://github.com/mrprkr)! - Sign in with Backsaw from Studio's Settings as well as with `aictors login`, and see which projects this computer is connected to there or with `aictors whoami`. It is for cloud runs: runs on your computer still need no account.
+
+- [#26](https://github.com/turnout-labs/aictors/pull/26) [`4d2d94b`](https://github.com/turnout-labs/aictors/commit/4d2d94b71150b8678b6b1d00116474b838c4a949) Thanks [@mrprkr](https://github.com/mrprkr)! - Run a checklist in a browser hosted by Backsaw: `aictors login`, then `aictors run <checklist> --cloud`. The run uses your Backsaw plan's browser minutes and AI allowance, needs no model connection, and its results are written to `.aictors/runs/` like any other. `--url` points it at another public address, such as a preview deployment, `--project` picks the Backsaw project, and `aictors logout` signs out. It is for Backsaw projects with hosted checklists turned on. See docs/cloud.md.
+
+- [#34](https://github.com/turnout-labs/aictors/pull/34) [`51693c0`](https://github.com/turnout-labs/aictors/commit/51693c02efd10761ff5f31b7bec6ae193e05770a) Thanks [@mrprkr](https://github.com/mrprkr)! - Runs are measured and compared. The browser records load speed, layout shift, form fields and accessibility problems on each page of your product, and Studio's new Compare and Measured tabs, the downloadable report and `finish_run` show what was fixed, what broke and which numbers moved outside their usual range.
+
 ## 0.4.0
 
 ### Minor Changes
