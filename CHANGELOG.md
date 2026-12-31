@@ -1,5 +1,11 @@
 # aictors
 
+## 0.3.0
+
+### Minor Changes
+
+- [#23](https://github.com/turnout-labs/aictors/pull/23) [`2f9b03d`](https://github.com/turnout-labs/aictors/commit/2f9b03df9f1d00646c125f98de25286fd430ca9d) Thanks [@mrprkr](https://github.com/mrprkr)! - Run in a hosted browser: set `AICTORS_BROWSER_URL` to the DevTools address of a Chrome that is already running, such as a Browserbase or Cloudflare Browser Run session (with `AICTORS_BROWSER_TOKEN` for a service that wants its key in a header), and Studio, `aictors run` and your coding agent use it instead of starting Chrome. See docs/files-and-safety.md.
+
 ## 0.2.0
 
 ### Minor Changes
