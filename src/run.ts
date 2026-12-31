@@ -584,7 +584,11 @@ export class LocalSession {
     if (await this.stopRequested(active)) return { text: STOPPED, isError: true };
     // Before the step is timed, so measuring is no part of it.
     if (!READ_TOOLS.has(name)) {
-      await this.leavePage(active, { mayWait: name === 'navigate' });
+      // Where back and forward lead depends on the page's history, and a page that
+      // is still loading can add to it by redirecting: they go at once.
+      const byAddress =
+        name === 'navigate' && !['back', 'forward'].includes(String(input.url).trim());
+      await this.leavePage(active, { mayWait: byAddress });
       // Another call may have finished the run during the wait, or Stop ended it.
       if (this.active !== active) return { text: this.alreadyFinished(), isError: true };
       if (await this.stopRequested(active)) return { text: STOPPED, isError: true };

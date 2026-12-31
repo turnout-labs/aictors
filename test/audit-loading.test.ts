@@ -301,6 +301,15 @@ describe('a page still loading', { concurrency: 4 }, () => {
     }
   });
 
+  test('back leaves at once, before a loading page can send the actor somewhere else', async (t) => {
+    const run = await open(t, '/home');
+    if (!run) return;
+    await run.session.browserTool('navigate', { url: `${base}/go` });
+    const back = await run.session.browserTool('navigate', { url: 'back' });
+    // Waiting for /go would let it redirect to /dash, and back would then be /go.
+    assert.match(back.text, new RegExp(`${base}/home`));
+  });
+
   test('nowhere is gone to once the run is stopped during the wait', async (t) => {
     const run = await open(t, '/buy');
     if (!run) return;
