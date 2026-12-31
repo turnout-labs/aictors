@@ -106,6 +106,9 @@
     }
     .agent-block .label { font-size: 0.8125rem; color: var(--muted-foreground); }
     .handoff { display: grid; gap: 0.5rem; margin-top: 0.25rem; }
+    .account-state { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; }
+    .account-state strong { font-weight: 500; }
+    .account-projects { display: grid; gap: 0.25rem; margin: 0; padding: 0; font-size: 0.875rem; overflow-wrap: anywhere; }
     .result-text { font-size: 0.8125rem; }
     .result-text.ok { color: var(--success-ink); }
     .result-text.bad { color: var(--destructive); }
@@ -1567,6 +1570,191 @@
     );
   }
 
+  // ── Account ───────────────────────────────────────────────────────────────
+  // Optional, and the same account as Backsaw. The page hears whether the person
+  // is signed in and the names of their projects, never a token or the address
+  // of the sign-in page: that goes from the server to the tab it opens in.
+  const ACCOUNT = '/api/studio/account';
+
+  function accountSection() {
+    const card = h('div', { class: 'card settings-card' });
+    let shown = '';
+    let turn = 0;
+    /** A write is being answered: a poll now would show what it is changing. */
+    let writing = false;
+
+    function draw(s) {
+      const state = s.signed_in ? 'Signed in' : s.pending ? 'Waiting for you' : 'Not signed in';
+      const next = JSON.stringify(s);
+      if (next === shown) return;
+      const first = !shown;
+      shown = next;
+      const focused = card.contains(document.activeElement);
+      const body = s.pending ? waiting() : s.signed_in ? signedIn(s) : signedOut();
+      card.replaceChildren(
+        h(
+          'div',
+          { class: 'account-state' },
+          h('strong', {}, 'Backsaw'),
+          h('span', { class: 'badge ' + (s.signed_in ? 'success' : 'quiet') }, state)
+        ),
+        ...(s.message
+          ? [h('div', { class: 'notice warning' }, icon('alert-triangle'), h('p', {}, s.message))]
+          : []),
+        ...body
+      );
+      // The control that was used is gone: keep the keyboard in the same place.
+      if (focused) card.querySelector('a, button')?.focus({ preventScroll: true });
+      if (!first) announce(state + (s.message ? '. ' + s.message : ''));
+    }
+
+    const signedOut = () => {
+      const attempt = crypto.randomUUID();
+      const note = h(
+        'p',
+        { class: 'section-note', id: 'account-grant' },
+        'The connection acts as you: it can do whatever your role on each project allows, including making changes. You can remove it at any time in your Backsaw settings.'
+      );
+      // A real link, so no popup blocker stops the tab. The click starts the
+      // sign-in, and the tab waits on the server for it.
+      const begin = (event) => {
+        if (event.type === 'auxclick' && event.button !== 1) return;
+        void change('/sign-in', { attempt });
+        // After the click, which still needs its link.
+        setTimeout(() => {
+          if (writing) draw({ signed_in: false, pending: true, projects: [], message: null });
+        });
+      };
+      return [
+        note,
+        h(
+          'div',
+          { class: 'form-actions' },
+          h(
+            'a',
+            {
+              class: 'btn outline',
+              href: ACCOUNT + '/open?attempt=' + attempt,
+              target: '_blank',
+              rel: 'noopener',
+              'aria-describedby': 'account-grant',
+              onclick: begin,
+              onauxclick: begin,
+            },
+            icon('external-link'),
+            h('span', {}, 'Sign in with Backsaw', h('span', { class: 'sr-only' }, ' (new tab)'))
+          )
+        ),
+      ];
+    };
+
+    const waiting = () => [
+      h(
+        'p',
+        { class: 'section-note' },
+        'Sign in and approve Aictors in the tab that opened, then come back here. If Backsaw says you need a project, create one there or ask to join one, then sign in again.'
+      ),
+      h(
+        'div',
+        { class: 'form-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn outline',
+            onclick: (e) => {
+              pending(e.currentTarget, 'Cancelling');
+              void change('/cancel');
+            },
+          },
+          h('span', {}, 'Cancel')
+        ),
+        h(
+          'a',
+          { class: 'btn ghost', href: ACCOUNT + '/open', target: '_blank', rel: 'noopener' },
+          icon('external-link'),
+          h('span', {}, 'Open the tab again')
+        )
+      ),
+    ];
+
+    const signedIn = (s) => [
+      ...(s.projects.length
+        ? [
+            h(
+              'div',
+              { class: 'agent-block' },
+              h('span', { class: 'label', id: 'account-projects' }, 'This computer can reach:'),
+              h(
+                'ul',
+                { class: 'account-projects', role: 'list', 'aria-labelledby': 'account-projects' },
+                s.projects.map((name) => h('li', {}, name))
+              )
+            ),
+          ]
+        : []),
+      h(
+        'div',
+        { class: 'form-actions' },
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn outline',
+            onclick: (e) => {
+              pending(e.currentTarget, 'Signing out');
+              void change('/sign-out');
+            },
+          },
+          h('span', {}, 'Sign out')
+        )
+      ),
+    ];
+
+    /** Only the newest answer is shown: a slow one may be out of date. */
+    async function show(request) {
+      const mine = ++turn;
+      const s = await request;
+      if (mine === turn) draw(s);
+    }
+    const load = () => show(getJson(ACCOUNT));
+    async function change(path, body) {
+      writing = true;
+      const res = await send('POST', ACCOUNT + path, body);
+      writing = false;
+      // A refusal changed nothing here, so look at how things are, and say why.
+      await show(
+        res.ok
+          ? res.data
+          : getJson(ACCOUNT).then(
+              (s) => ({ ...s, message: s.message || res.data.error }),
+              () => ({ signed_in: false, pending: false, projects: [], message: res.data.error })
+            )
+      );
+    }
+
+    card.append(h('p', { class: 'section-note' }, 'Checking your sign-in.'));
+    load().catch((err) =>
+      draw({ signed_in: false, pending: false, projects: [], message: err.message })
+    );
+    // The answer arrives in another tab, so look for it, only while waiting for one.
+    const timer = setInterval(() => {
+      if (!card.isConnected) return clearInterval(timer);
+      if (shown && JSON.parse(shown).pending && !writing) load().catch(() => {});
+    }, 1500);
+    return h(
+      'section',
+      { class: 'section' },
+      h('h2', { class: 'section-title' }, 'Account'),
+      h(
+        'p',
+        { class: 'section-note' },
+        'Optional. Runs on this computer do not need an account; signing in connects this computer to your Backsaw projects.'
+      ),
+      card
+    );
+  }
+
   async function renderSettings() {
     await refresh();
     const c = status.connection;
@@ -1745,6 +1933,7 @@
           ),
           form
         ),
+        accountSection(),
         agentsSection()
       ),
     ];

@@ -81,7 +81,14 @@ after(async () => {
 });
 
 test('every Studio route needs the right Host and the key, and sends no CORS header', async () => {
-  for (const path of ['/api/studio', '/studio.js', '/checklists', '/settings']) {
+  for (const path of [
+    '/api/studio',
+    '/api/studio/account',
+    '/api/studio/account/open',
+    '/studio.js',
+    '/checklists',
+    '/settings',
+  ]) {
     assert.equal((await call(path)).status, 403, `${path} without the key`);
     assert.equal(
       (await call(path, { headers: { Cookie: cookie, Host: 'evil.example' } })).status,
@@ -125,6 +132,16 @@ test('writes need this server’s Origin and a JSON body', async () => {
   });
   assert.equal(noKey.status, 403);
   assert.equal(await stat(join(dir, '.aictors')).catch(() => null), null, 'nothing was written');
+});
+
+test('the account changes only on a guarded POST', async () => {
+  for (const action of ['sign-in', 'cancel', 'sign-out']) {
+    const path = `/api/studio/account/${action}`;
+    assert.equal((await call(path, { headers: { Cookie: cookie } })).status, 404, `GET ${action}`);
+    assert.equal((await write(path, {}, 'POST', { Origin: 'https://evil.example' })).status, 403);
+    assert.equal((await write(path, {}, 'POST', { 'Content-Type': 'text/plain' })).status, 415);
+    assert.equal((await write(path, {}, 'POST', { Cookie: '' })).status, 403);
+  }
 });
 
 test('onboarding writes the starter files once', async () => {

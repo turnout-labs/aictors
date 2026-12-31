@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // aictors studio [dir] | run <checklist> | mcp | view [dir] | doctor
+//         login | logout | whoami
 //
 // `mcp` is what Claude Code starts: the person's session is the model and the
 // tools make no model calls. Everything else here is the standalone Studio,
-// which runs on a connection the person configures, never a Claude plan.
+// which runs on a connection the person configures, never a Claude plan. An
+// account is optional: only `login`, `logout` and `whoami` here use one.
 
 import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -19,8 +21,12 @@ const USAGE = `Usage: aictors [command]
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
   doctor                Check Node, Chrome, the viewer port and how local runs are billed
+  login                 Sign in with Backsaw, if you want this computer to reach your projects there
+  logout                Sign out, here and at Backsaw
+  whoami                Say whether you are signed in, and which projects that reaches
 
-Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.`;
+Studio runs use your own Anthropic API key or OpenAI-compatible endpoint, never a Claude plan.
+They do not need an account.`;
 
 async function view(dir: string | undefined): Promise<void> {
   const { startUi } = await import('./ui-server.ts');
@@ -93,6 +99,49 @@ async function run(
   process.exitCode = entry && 'run' in entry && entry.run.score?.outcome === 'passed' ? 0 : 1;
 }
 
+/** The projects a sign-in reaches, for the terminal. */
+function reaches(status: { projects: string[]; message: string | null }): string {
+  if (status.message) return status.message;
+  if (!status.projects.length) return 'It reaches no projects yet.';
+  return `This computer can reach:\n\n${status.projects.map((p) => `  ${p}`).join('\n')}`;
+}
+
+async function login(flags: { open: boolean }): Promise<void> {
+  const account = (await import('./account.ts')).createAccount();
+  const now = await account.status();
+  if (now.signed_in) {
+    console.log(`You are already signed in with Backsaw. ${reaches(now)}`);
+    console.log('\nTo use another account, run `aictors logout` first.');
+    return;
+  }
+  const signIn = await account.signIn();
+  process.on('SIGINT', () => {
+    signIn.cancel();
+    process.exit(130);
+  });
+  console.log(
+    `Sign in with Backsaw in your browser. If it does not open, go to this address on this computer:\n\n  ${signIn.url}\n\nThe connection acts as you: it can do whatever your role on each project allows.\nWaiting for you to approve it. Ctrl+C to cancel.`
+  );
+  if (flags.open) (await import('./open-browser.ts')).openBrowser(signIn.url);
+  const result = await signIn.done;
+  if (!result.ok) throw new Error(result.message);
+  console.log(`\nYou are signed in with Backsaw. ${reaches(await account.status())}`);
+}
+
+async function logout(): Promise<void> {
+  const { was, message } = await (await import('./account.ts')).createAccount().signOut();
+  console.log(message ?? (was ? 'You are signed out.' : 'You were not signed in.'));
+}
+
+async function whoami(): Promise<void> {
+  const status = await (await import('./account.ts')).createAccount().status();
+  if (status.signed_in) return console.log(`You are signed in with Backsaw. ${reaches(status)}`);
+  console.log(
+    `${status.message ?? 'You are not signed in.'}\nRuns on this computer do not need an account. To sign in, run \`aictors login\`.`
+  );
+  process.exitCode = 1;
+}
+
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   strict: false,
@@ -124,6 +173,12 @@ try {
     await studio(arg, { port: values.port as string | undefined, open: !values['no-open'] });
   } else if (command === 'run') {
     await run(arg, values as { resume: boolean; 'max-steps'?: string });
+  } else if (command === 'login') {
+    await login({ open: !values['no-open'] });
+  } else if (command === 'logout') {
+    await logout();
+  } else if (command === 'whoami') {
+    await whoami();
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
     const { ok, lines } = await doctor();
