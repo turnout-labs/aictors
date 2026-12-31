@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// aictors studio [dir] | run <checklist> | login | logout | mcp | view [dir] | doctor
+// aictors studio [dir] | run <checklist> | login | logout | whoami |
+//         mcp | view [dir] | doctor
 //
 // `mcp` is what Claude Code starts: the person's session is the model and the
 // tools make no model calls. Everything else here is the standalone Studio,
@@ -10,6 +11,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 
+import type { Account } from './account.ts';
 import { MIN_NODE, nodeSupported } from './doctor.ts';
 import { projectDir } from './files.ts';
 
@@ -20,6 +22,7 @@ const USAGE = `Usage: aictors [command]
   run <checklist> --cloud
                         Run it in a browser hosted by Backsaw instead (--url, --project, --max-steps)
   login, logout         Sign in to Backsaw for cloud runs, or out again
+  whoami                Say whether you are signed in, and which Backsaw projects that reaches
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
   doctor                Check Node, Chrome, the viewer port, how local runs are billed and your sign-in
@@ -98,12 +101,40 @@ async function run(
   process.exitCode = entry && 'run' in entry && entry.run.score?.outcome === 'passed' ? 0 : 1;
 }
 
-async function login(open: boolean): Promise<void> {
-  const { Backsaw } = await import('./backsaw.ts');
+/** The projects a sign-in reaches, for the terminal. */
+function reaches(status: { projects: string[]; message: string | null }): string {
+  if (status.message) return status.message;
+  if (!status.projects.length) return 'It reaches no projects yet.';
+  return `This computer can reach:\n\n${status.projects.map((p) => `  ${p}`).join('\n')}`;
+}
+
+/** Sign in through the browser, or throw in words to show. Ctrl+C leaves. */
+async function signIn(account: Account, open: boolean): Promise<void> {
   const { openBrowser } = await import('./open-browser.ts');
-  const backsaw = new Backsaw();
-  await backsaw.signIn({ open: open ? openBrowser : () => {}, say: (line) => console.error(line) });
-  console.error(`Signed in to Backsaw (${backsaw.host}).`);
+  await account.login({ open: open ? openBrowser : () => {}, say: (line) => console.error(line) });
+  console.error(`\nSigned in to Backsaw (${new URL(account.origin).host}).`);
+}
+
+async function login(open: boolean): Promise<void> {
+  const account = (await import('./account.ts')).createAccount();
+  const now = await account.status();
+  // One that no longer answers is signed in again rather than kept.
+  if (now.signed_in && !now.message) {
+    console.error(`You are already signed in to Backsaw. ${reaches(now)}`);
+    console.error('\nTo use another account, run `aictors logout` first.');
+    return;
+  }
+  await signIn(account, open);
+  console.error(reaches(await account.status()));
+}
+
+async function whoami(): Promise<void> {
+  const status = await (await import('./account.ts')).createAccount().status();
+  if (status.signed_in) return console.log(`You are signed in to Backsaw. ${reaches(status)}`);
+  console.log(
+    `${status.message ?? 'You are not signed in to Backsaw.'}\nRuns on this computer do not need it, only \`aictors run --cloud\`. To sign in, run \`aictors login\`.`
+  );
+  process.exitCode = 1;
 }
 
 async function runInCloud(
@@ -120,6 +151,7 @@ async function runInCloud(
     if (typeof given !== 'string' || !given) throw new Error(`--${name} needs a value.`);
     return given;
   };
+  const { createAccount } = await import('./account.ts');
   const { Backsaw } = await import('./backsaw.ts');
   const { buildRequest, runCloud } = await import('./cloud.ts');
   const project = resolve(projectDir());
@@ -131,6 +163,7 @@ async function runInCloud(
     backsawProject: value('project'),
     maxSteps: maxSteps === undefined ? undefined : Number(maxSteps),
   });
+  const account = createAccount();
   const stop = new AbortController();
   let page: string | undefined;
   let stoppedAt = 0;
@@ -151,7 +184,7 @@ async function runInCloud(
   const { passed, report } = await runCloud({
     project,
     request,
-    backsaw: new Backsaw(),
+    backsaw: new Backsaw(account),
     say: (line) => console.error(line),
     stop: stop.signal,
     onStart: (at) => (page = at),
@@ -160,7 +193,7 @@ async function runInCloud(
         ? async () => {
             // Nothing has started, so here Ctrl+C just leaves.
             process.off('SIGINT', interrupt);
-            await login(!flags['no-open']);
+            await signIn(account, !flags['no-open']);
             process.on('SIGINT', interrupt);
           }
         : undefined,
@@ -213,11 +246,13 @@ try {
   } else if (command === 'login') {
     await login(!values['no-open']);
   } else if (command === 'logout') {
-    const { Backsaw } = await import('./backsaw.ts');
-    console.error(await Backsaw.signOut());
+    const { createAccount } = await import('./account.ts');
+    console.error(await createAccount().signOut());
+  } else if (command === 'whoami') {
+    await whoami();
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
-    const { signInLine } = await import('./backsaw.ts');
+    const { signInLine } = await import('./account.ts');
     const { ok, lines } = await doctor({ account: await signInLine() });
     console.log(lines.join('\n'));
     process.exitCode = ok ? 0 : 1;

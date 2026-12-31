@@ -46,7 +46,9 @@ Run a checklist, read what failed, fix it, run it again.
 
 1. **Run it.** Watch the actor work through your product live, and stop it whenever you like.
 2. **Read what failed.** Every verdict comes with its evidence: a pass has to point to text or an element that is on the page, and a failure says what the actor did and what it saw, with a screenshot.
-3. **Fix it and run again.** Change the design yourself or hand the failure to your coding agent, then run the checklist again. The runs list keeps every result, so you can see what changed.
+3. **Fix it and run again.** Change the design yourself or hand the failure to your coding agent, then run the checklist again. Each run is compared with the ones before it: which checks were fixed or broke, and which numbers moved further than they usually do.
+
+While the actor works, the browser takes its own measurements: steps, times it went back, load speed, layout shift, form fields and accessibility problems on each page. They are measured, not judged by the model.
 
 Interviews work the same way: the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire.
 
@@ -79,7 +81,7 @@ It is for Backsaw projects with hosted checklists turned on, which is not everyo
 npx aictors studio [dir]           # open Studio for a project (the default in a terminal; --port, --no-open)
 npx aictors run <checklist>        # run a checklist on your model connection (--resume, --max-steps)
 npx aictors run <checklist> --cloud # run it in a browser hosted by Backsaw (--url, --project, --max-steps)
-npx aictors login                  # sign in to Backsaw, for cloud runs (--no-open); `logout` signs out
+npx aictors login                  # sign in to Backsaw, for cloud runs (--no-open); also `logout` and `whoami`
 npx aictors mcp                    # the MCP server; your coding agent starts this for you
 npx aictors view [dir]             # a read-only viewer for a project's runs
 npx aictors doctor                 # checks Node, Chrome, the viewer port, the project, how runs are billed and your Backsaw sign-in
@@ -94,7 +96,7 @@ The tools your coding agent gets are listed in [docs/coding-agents.md](docs/codi
   aictors.json              your product's local address, and the browser, screenshot and safety settings
   actors/<slug>.json        who the actor is
   checklists/<slug>.json    where the actor starts, what it does and the checks
-  runs/<stamp>-<checklist>/ run.json, activity.jsonl, shots/<check>.png, steps/<n>.jpg
+  runs/<stamp>-<checklist>/ run.json, activity.jsonl, audits.json, shots/<check>.png, steps/<n>.jpg
   interviews/<slug>.json    a discussion guide, with a UMUX questionnaire at the end
   interview-runs/<stamp>-<interview>/ each session's transcript and ratings
   .live/                    what the viewer needs while it is open (not committed)
@@ -120,6 +122,10 @@ On your computer, Aictors only ever uses a model you chose.
 - **In a cloud run** (`--cloud`), Backsaw runs the actor on your Backsaw project's AI allowance. Your own model connection is not used or sent.
 
 Nothing in this package uses a Claude subscription: no claude.ai sign-in, no Claude Code credentials, no `claude` process. `test/no-model.test.ts` fails the build if any of that changes.
+
+### Account
+
+Only cloud runs need one: your Backsaw account, signed in from Studio's Settings or with `npx aictors login`. Everything else works without signing in. What signing in allows, and where it is kept: [docs/studio.md](docs/studio.md#backsaw-account).
 
 ### Requirements
 

@@ -17,6 +17,7 @@ import type { AddressInfo } from 'node:net';
 import { basename, extname, join, resolve, sep } from 'node:path';
 
 import { iconSvg, lockupSvg, steelSvg } from './brand.ts';
+import { earlierRuns } from './compare.ts';
 import {
   ActorSchema,
   ChecklistSchema,
@@ -32,7 +33,8 @@ import {
   type Run,
 } from './files.ts';
 import { scoreInterview } from './interview.ts';
-import { buildReport, runFileReader, type ActivityLine } from './report.ts';
+import { compareWith, measuredRun, readActivity } from './measured.ts';
+import { buildReport, runFileReader } from './report.ts';
 import { projectId } from './studio-link.ts';
 
 export const FIRST_PORT = 4747;
@@ -88,14 +90,6 @@ export function send(
   res.end(body);
 }
 
-function parseLine(line: string): ActivityLine | null {
-  try {
-    return JSON.parse(line) as ActivityLine;
-  } catch {
-    return null;
-  }
-}
-
 const json = (res: ServerResponse, data: unknown) =>
   send(res, 200, JSON.stringify(data), 'application/json');
 
@@ -147,6 +141,12 @@ async function actorNames(root: string): Promise<Map<string, string>> {
   const actors = await definitions(root, 'actors');
   return new Map(actors.flatMap((a) => ('data' in a && a.data ? [[a.slug, a.data.name]] : [])));
 }
+
+/**
+ * A run under its folder's name. The `id` inside run.json is only text, and
+ * measuring a run reads files by id, so a hand-edited one must not pick the folder.
+ */
+const ownRun = (entry: { id: string; run: Run }): Run => ({ ...entry.run, id: entry.id });
 
 /** What the runs list shows of a run: not its snapshot or its results. */
 function runSummary(root: string, run: Run, names: Map<string, string>) {
@@ -278,14 +278,21 @@ export async function startUi(options: {
     if (reportMatch) {
       const entry = await readRun(root, decodeURIComponent(reportMatch[1]!));
       if (!entry || !('run' in entry)) return send(res, 404, 'No such run');
-      const activity = await readFile(join(root, 'runs', entry.id, 'activity.jsonl'), 'utf8')
-        .then((text) => text.split('\n').filter(Boolean).map(parseLine))
-        .catch(() => [] as Array<ActivityLine | null>);
-      const names = await actorNames(root);
+      const run = ownRun(entry);
+      // What could not be measured or compared is left out; the findings still download.
+      const [activity, names, measured, comparison] = await Promise.all([
+        readActivity(root, entry.id),
+        actorNames(root),
+        measuredRun(root, run).catch(() => null),
+        compareWith(root, run).catch(() => null),
+      ]);
       const html = await buildReport({
         run: entry.run,
-        activity: activity.filter((l): l is ActivityLine => l !== null),
+        activity,
         actorName: names.get(entry.run.actor) ?? null,
+        metrics: measured?.metrics,
+        audits: measured?.audits,
+        comparison,
         readImage: runFileReader(root, entry.id),
       });
       // A download with its own policy: the page's pictures are inline, and nothing else loads.
@@ -295,19 +302,39 @@ export async function startUi(options: {
           "default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'none'",
       });
     }
+    const measuredMatch = path.match(/^\/api\/runs\/([^/]+)\/(metrics|compare)$/);
+    if (measuredMatch) {
+      const entry = await readRun(root, decodeURIComponent(measuredMatch[1]!));
+      if (!entry || !('run' in entry)) return send(res, 404, 'No such run');
+      const run = ownRun(entry);
+      if (measuredMatch[2] === 'metrics') {
+        const { metrics, audits } = await measuredRun(root, run);
+        return json(res, { metrics, audits });
+      }
+      const base = url.searchParams.get('base');
+      // readRun turns away a name that is not one folder under runs/, and an
+      // empty one, which compareWith would take for no base at all.
+      const known = base === null || (await readRun(root, base)) !== null;
+      const comparison = known ? await compareWith(root, run, base ?? undefined) : null;
+      if (base !== null && !comparison) {
+        return send(res, 404, 'No such run of this checklist to compare with');
+      }
+      const all = (await readRuns(root)).flatMap((e) => ('run' in e ? [ownRun(e)] : []));
+      return json(res, {
+        comparison,
+        bases: earlierRuns(run, all).map((r) => ({
+          id: r.id,
+          started_at: r.started_at,
+          outcome: r.score?.outcome ?? null,
+        })),
+      });
+    }
     const runMatch = path.match(/^\/api\/runs\/([^/]+)$/);
     if (runMatch) {
       const id = decodeURIComponent(runMatch[1]!);
       const entry = await readRun(root, id);
       if (!entry) return send(res, 404, 'No such run');
-      const activity = await readFile(join(root, 'runs', entry.id, 'activity.jsonl'), 'utf8')
-        .then((text) =>
-          text
-            .split('\n')
-            .filter(Boolean)
-            .map((line) => JSON.parse(line))
-        )
-        .catch(() => []);
+      const activity = await readActivity(root, entry.id);
       const stop = await readFile(join(root, '.live', 'stop'), 'utf8').catch(() => '');
       const names = 'run' in entry ? await actorNames(root) : new Map<string, string>();
       return json(res, {

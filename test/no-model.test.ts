@@ -5,11 +5,13 @@
  * nothing more: the person's own session does every bit of reasoning, so the
  * MCP server and everything it imports make no model calls, never read a
  * model key and never start a process. Nor do they reach the person's Backsaw
- * sign-in or start a cloud run: `aictors run --cloud` (cloud.ts, backsaw.ts) is
- * the command line's alone, and never calls a model or reads its key. The
- * standalone Studio may call a model, but only on a connection the person
- * configures (their own Anthropic API key or an OpenAI-compatible endpoint),
- * through one module, model.ts, which only the standalone runner imports. Nothing anywhere uses a Claude subscription: no model SDK, no
+ * sign-in (account.ts), which is the Studio's and the command line's, or start a
+ * cloud run: `aictors run --cloud` (cloud.ts, backsaw.ts) is the command line's
+ * alone, and never calls a model or reads its key. The standalone Studio may
+ * call a model, but only on a connection the person configures (their own
+ * Anthropic API key or an OpenAI-compatible endpoint), through one module,
+ * model.ts, which only the standalone runner imports. Nothing anywhere uses a
+ * Claude subscription: no model SDK, no
  * claude.ai login, no `claude` process, no reading `~/.claude` or Claude
  * Code's credentials. These scans fail the build if any of that changes.
  */
@@ -71,6 +73,7 @@ const STANDALONE = [
   'model.ts',
   'runner.ts',
   'credentials.ts',
+  'account.ts',
   'studio.ts',
   'setup-draft.ts',
   'setup-routes.ts',
@@ -101,16 +104,22 @@ test("cloud runs are the command line's alone, and never reach a model or its ke
   for (const { file, text } of await sources()) {
     const imports = localImports(text, file);
     if (imports.includes('cloud.ts')) assert.equal(file, 'cli.ts', file);
-    if (imports.includes('backsaw.ts')) assert.ok(['cli.ts', 'cloud.ts'].includes(file), file);
+    if (imports.includes('backsaw.ts')) {
+      assert.ok(['cli.ts', 'cloud.ts', 'account.ts'].includes(file), file);
+    }
     // The sign-in has one reader.
-    if (file !== 'backsaw.ts') assert.doesNotMatch(text, /access_token|refresh_token/, file);
+    if (file !== 'account.ts') assert.doesNotMatch(text, /access_token|refresh_token/, file);
   }
-  const graph = await graphOf('cloud.ts');
-  assert.ok(graph.has('backsaw.ts') && graph.has('credentials-file.ts'), 'the graph is followed');
+  // The sign-in is handed to cloud.ts, which cannot reach the file it is kept in.
+  const cloud = await graphOf('cloud.ts');
+  assert.ok(cloud.has('backsaw.ts') && cloud.has('files.ts'), 'the graph is followed');
+  assert.ok(!cloud.has('credentials-file.ts') && !cloud.has('account.ts'));
+  const graph = new Map([...cloud, ...(await graphOf('account.ts'))]);
+  assert.ok(graph.has('credentials-file.ts'), 'the graph is followed');
   for (const file of ['model.ts', 'runner.ts', 'credentials.ts', 'setup-draft.ts', 'studio.ts']) {
     assert.ok(!graph.has(file), `cloud.ts reaches ${file}`);
   }
-  for (const file of ['cloud.ts', 'backsaw.ts']) {
+  for (const file of ['cloud.ts', 'backsaw.ts', 'account.ts']) {
     assert.doesNotMatch(
       graph.get(file)!,
       /api_key|API_KEY|\.connection\b|chat\/completions|\/v1\/messages/,
@@ -130,6 +139,16 @@ test('only the standalone runner and the setup drafter import the model client',
     if (imports.includes('setup-routes.ts')) assert.equal(file, 'studio.ts', file);
     // And the runner is reached only from the Studio and the CLI's `run`.
     if (imports.includes('runner.ts')) assert.ok(['studio.ts', 'cli.ts'].includes(file), file);
+  }
+});
+
+test('only the Studio and the CLI import the account, and only it names Backsaw', async () => {
+  const importers = (await sources())
+    .filter(({ file, text }) => localImports(text, file).includes('account.ts'))
+    .map(({ file }) => file);
+  assert.deepEqual(importers.sort(), ['cli.ts', 'studio.ts']);
+  for (const { file, text } of await sources()) {
+    if (file !== 'account.ts') assert.doesNotMatch(text, /backsaw\.app|AICTORS_BACKSAW/, file);
   }
 });
 

@@ -12,7 +12,7 @@ Everything lives in the `.aictors/` folder in your project, and everything but `
                              "model_screenshots": "on_request", "safety": "third_party"}
   actors/<slug>.json        name, description, system_prompt, knowledge, persist_login
   checklists/<slug>.json    name, actor, url, instructions, checks (each with a stable key), pass_threshold, ...
-  runs/<stamp>-<checklist>/ run.json, activity.jsonl, shots/<check>.png, steps/<n>.jpg
+  runs/<stamp>-<checklist>/ run.json, activity.jsonl, audits.json, shots/<check>.png, steps/<n>.jpg
   interviews/<slug>.json    name, actor, url, research_brief, usability_scale, sections of questions and tasks
   interview-runs/<stamp>-<interview>/ interview.json, activity.jsonl, steps/<n>.jpg
   .live/                    the viewer's address and key, Studio's address and key (studio.json), the latest frame, the stop flag
@@ -24,7 +24,7 @@ A run on your computer swaps the site in a checklist's URL for `local_base_url`,
 
 A Studio run's `run.json` says which model it ran on: `runner` gains `model` (`{"provider": "anthropic", "id": "claude-opus-5-5"}`) and, once it finishes, `usage` (`steps`, `input_tokens`, `output_tokens`, `cache_read_tokens`, `cost_usd`). Both are optional, so older files read as before.
 
-A [cloud run](cloud.md) has `runner.kind` `cloud`, with `run_id` and `url`, its page in Backsaw. It keeps no step pictures, so it has no `steps/` folder and its activity lines name no `shot`.
+A [cloud run](cloud.md) has `runner.kind` `cloud`, with `run_id` and `url`, its page in Backsaw. It keeps no step pictures, so it has no `steps/` folder and its activity lines name no `shot`. It has no `audits.json` either, so its pages have no load or accessibility numbers.
 
 `activity.jsonl` has a line per tool call (`at`, `tool`, `input`, `text`). Since `run.json` revision 2, a browser step's line also has:
 
@@ -102,6 +102,35 @@ It works for Studio, `aictors run` and your coding agent alike: set the variable
 - **The browser is used as it is.** The run works in the browser's default context and its first tab, with whatever that session is signed in to. No profile is kept here, so `persist_login` changes nothing: keep the sign-in with the service. The viewport and touch come from the checklist; the locale, the proxy and `headless` are up to the remote browser. Use one set aside for testing, never the Chrome you browse with.
 - **The same safety rules apply**, to every tab, pop-up and redirect.
 - **When the run ends, Aictors disconnects.** It does not close the browser or its tabs, so when the session ends is up to the service: Cloudflare's stays open, and counts as browser time, until its `keep_alive` runs out. Its recording is ready only then. End the session with the service if you want it over sooner.
+
+## Measurements and comparing runs
+
+While a checklist run goes, the browser measures each page of your product, with no model involved, while the actor is thinking. The numbers kept are from before the actor first acts on the page, so they do not depend on what it did there. It writes `audits.json` (`"format": "aictors.audits/1"`). Each entry in `pages` has:
+
+- `url`, without its query or fragment, and `at`.
+- `load`: time to first byte, the largest content shown (`lcp_ms`) and layout shift (`cls`). It is `null` for a page reached without a document load, such as a client-side route.
+- `fields`: visible form fields, and how many are required.
+- `issues`: the WCAG A and AA rules the page breaks, found by [axe-core](https://github.com/dequelabs/axe-core): the rule, its impact, axe-core's own description and how many elements break it. No text or markup from your page is kept. It is `null` when the check could not run.
+
+Only the product under test is measured (its address, with or without `www.`), never another site, and up to 50 pages a run. What is inside a frame, such as an embedded card form, is not counted. Neither is content shown later at the same address, such as the second step of a one-page checkout. On a very large page the accessibility check may not finish. Automated accessibility checks find only some of the problems people meet, so none found does not mean there are none.
+
+Steps, pages visited, times the actor went back, fields filled in and time spent waiting are counted from `activity.jsonl`, so runs made since the log began recording each step's page have them too.
+
+A page still loading its content when the actor goes on is recorded with `"settled": false` and no numbers, since half a page would look fast and free of problems. It happens when content is slow, when the actor acts within a moment of arriving, when a page holds a request open from the start (a long poll), and when an analytics service Aictors does not know never answers. An app that only asks for its content a couple of seconds after going quiet can still be measured too early. A page that answers with an HTTP error is not recorded.
+
+Measuring never makes an action wait for content, so it does not change what the actor clicks. It normally adds nothing to an action; one that comes while a large page is being checked can wait up to about 1.5 seconds. Leaving a page by its address, or finishing on it, can wait about 3 seconds for its content, and longer on a very large page. When a stopped run is resumed, each page is measured again as the actor reaches it.
+
+A run is compared with the finished run of the same checklist before it, or one you pick. The actor is an AI model, so two runs of a product that has not changed still differ a little. Aictors would rather say it does not know than call that a change:
+
+- A number's **usual range** comes from up to ten earlier runs like this one, besides the one it is compared with: the same actor, address, model, screen, instructions, browser and checks, with the same results. It takes at least five of them, and the range is wider than those runs alone, to allow for chance.
+- A number is **better** or **worse** only when the run it is compared with was inside that range, this one is outside it, and the two are well apart.
+- **Within the usual range** does not prove nothing changed: with only a few earlier runs, or a product whose speed varies a lot, even a page twice as slow can fall inside it. A big change you made yourself among those earlier runs widens it too. More runs since then make it sharper.
+- Otherwise it is **unclear**: too few runs like this one, or the two did not cover the same ground. An actor that gave up early took fewer steps, and that is not an improvement.
+- An accessibility problem found by only one of the two runs is **new** or **resolved**, or, when earlier runs show it on and off, **comes and goes**. How many elements it affects is recorded, but not judged.
+- A check whose wording changed is marked as reworded, not as fixed or broken.
+- A run that was stopped and resumed holds more than one attempt, so its steps are not compared.
+
+Two things the comparison cannot see: an edit to the actor's own description, and a change of model inside your coding agent, which tells Aictors its name but not its model. Runs on a model connection do record the model.
 
 ## Safety
 

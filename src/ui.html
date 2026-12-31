@@ -400,7 +400,9 @@
       }
       .header-main {
         min-width: 0;
+        max-width: 100%;
         display: grid;
+        grid-template-columns: minmax(0, 1fr);
         gap: 0.5rem;
       }
       .title-row {
@@ -1325,6 +1327,186 @@
         font-size: 0.8125rem;
       }
 
+      /* Compare and Measured: what changed, and the numbers behind it. */
+      .summary-compare {
+        margin-top: 1rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+        overflow-wrap: anywhere;
+      }
+      .base-picker {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+      }
+      .base-picker label {
+        font-size: 0.8125rem;
+        font-weight: 500;
+      }
+      .base-picker select {
+        max-width: 100%;
+        height: var(--control-md);
+        padding: var(--space-1) var(--space-3);
+        border: 1px solid var(--input);
+        border-radius: var(--radius-md);
+        background: var(--background);
+        color: var(--foreground);
+        font: 400 1rem/1.4 var(--font-sans);
+      }
+      @media (min-width: 48rem) {
+        .base-picker select {
+          font-size: 0.875rem;
+        }
+      }
+      .compare-headline {
+        max-width: 42rem;
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: 1.375rem;
+        letter-spacing: var(--tracking-heading);
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      .caveats {
+        display: grid;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+      .change .check-desc,
+      .change .check-meta {
+        overflow-wrap: anywhere;
+      }
+      .change .check-meta > * {
+        min-width: 0;
+      }
+      .change-note {
+        margin-top: 0.25rem;
+        overflow-wrap: anywhere;
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+      }
+      .unchanged {
+        font-size: 0.875rem;
+        color: var(--muted-foreground);
+      }
+      .unchanged summary {
+        width: fit-content;
+        max-width: 100%;
+        cursor: pointer;
+      }
+      .unchanged .group {
+        margin-top: 0.75rem;
+      }
+      .numbers {
+        container-type: inline-size;
+        border: 1px solid var(--border);
+        background: var(--card);
+      }
+      .numbers table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-variant-numeric: tabular-nums;
+      }
+      .numbers :is(th, td) {
+        padding: 0.625rem 1rem;
+        font-weight: 400;
+        vertical-align: top;
+      }
+      .numbers thead th {
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
+      }
+      .numbers tbody tr {
+        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+      }
+      .numbers tbody th {
+        font-weight: 500;
+      }
+      .numbers small {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--muted-foreground);
+      }
+      .numbers .quietly {
+        color: var(--muted-foreground);
+      }
+      /* Too narrow for five columns: a block per number, each value under its own label. */
+      @container (width < 40rem) {
+        .numbers table,
+        .numbers tbody {
+          display: block;
+        }
+        .numbers thead {
+          display: none;
+        }
+        .numbers tbody tr {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 0.75rem 1rem;
+          padding: 0.875rem 1rem;
+        }
+        .numbers tbody tr:first-child {
+          border-top: 0;
+        }
+        .numbers :is(th, td) {
+          padding: 0;
+        }
+        .numbers tbody th {
+          grid-column: 1 / -1;
+        }
+        .numbers td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 0.75rem;
+          color: var(--muted-foreground);
+        }
+      }
+      .measures > div {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.125rem 1rem;
+        padding: 0.75rem 1rem;
+      }
+      .measures > div + div {
+        border-top: 1px solid color-mix(in oklch, var(--border) 60%, transparent);
+      }
+      .measures dt {
+        font-weight: 500;
+      }
+      .measures dd {
+        margin: 0;
+      }
+      .measures .value {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      .measures .hint {
+        grid-column: 1 / -1;
+        max-width: 42rem;
+        font-size: 0.8125rem;
+        color: var(--muted-foreground);
+      }
+      .page-name {
+        font-size: 0.875rem;
+        overflow-wrap: anywhere;
+      }
+      .measured-page + .measured-page {
+        margin-top: 2rem;
+      }
+      @media (min-width: 40rem) {
+        .journey-stats.page-stats {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .page-stats dd {
+        margin: 0;
+      }
+
       /* Definitions. */
       .def {
         display: grid;
@@ -2177,7 +2359,7 @@
         return row;
       }
 
-      function summaryCard(run, fresh) {
+      function summaryCard(run, fresh, comparison) {
         const score = run.score;
         const state = runState(run);
         if (!score || !state.outcome) return null;
@@ -2260,7 +2442,33 @@
                   )
                 )
               )
-          )
+          ),
+          comparison &&
+            h(
+              'p',
+              { class: 'summary-compare' },
+              'Compared with ',
+              time(comparison.base.started_at) || 'run ' + comparison.base.id,
+              ': ',
+              h(
+                'button',
+                {
+                  type: 'button',
+                  class: 'linkish',
+                  'data-focus-key': 'open-compare',
+                  onclick: () => {
+                    runTabs.set(run.id, 'compare');
+                    render(false).then(() => {
+                      const tab = document.getElementById('tab-compare');
+                      tab?.scrollIntoView({ block: 'start' });
+                      tab?.focus({ preventScroll: true });
+                    });
+                  },
+                },
+                h('span', { class: 'sr-only' }, 'Open the comparison: '),
+                comparison.headline
+              )
+            )
         );
       }
 
@@ -2509,6 +2717,17 @@
         );
       }
 
+      /** Goes to a check's evidence in the results, from another part of the page. */
+      function openCheck(run, key) {
+        runTabs.set(run.id, 'results');
+        toggled.set(run.id + ':' + key, true);
+        render(false).then(() => {
+          const row = document.getElementById('check-' + key);
+          row?.scrollIntoView({ block: 'start' });
+          row?.querySelector('.check-head')?.focus({ preventScroll: true });
+        });
+      }
+
       // What somebody opens a report to find, before any detail: the actor's
       // own summary, what went wrong, what it noticed and where the product
       // kept it waiting. Each line goes to its evidence.
@@ -2521,15 +2740,6 @@
         const attention = pick(['failed', 'error']);
         const observed = pick(['informational']);
         const items = [];
-        const toCheck = (check) => () => {
-          runTabs.set(run.id, 'results');
-          toggled.set(run.id + ':' + check.key, true);
-          render(false).then(() => {
-            const row = document.getElementById('check-' + check.key);
-            row?.scrollIntoView({ block: 'start' });
-            row?.querySelector('.check-head')?.focus({ preventScroll: true });
-          });
-        };
         const checkItem = (check) => {
           const result = results.get(check.key);
           const [, , mark] = RESULT[result.status];
@@ -2539,7 +2749,7 @@
             icon(mark, 'tone-' + result.status),
             h(
               'button',
-              { type: 'button', class: 'linkish', onclick: toCheck(check) },
+              { type: 'button', class: 'linkish', onclick: () => openCheck(run, check.key) },
               check.description
             ),
             h('span'),
@@ -2669,6 +2879,637 @@
             tab.render()
           )
         );
+      }
+
+      // ── Compare and Measured ──────────────────────────────────────────────
+      // What the browser measured, and this run beside an earlier one, from
+      // their own requests: the page never waits long for them, or fails with them.
+
+      // The run each run is compared with, once the reader picks one, for this page view.
+      const chosenBase = new Map();
+      // The last answer for each run, kept while a newer one is fetched.
+      const insights = new Map();
+      // Moves on when files these answers are worked out from change.
+      let insightsVersion = 0;
+      /** How long a drawing waits for a first answer, so a quick one does not shift the page. */
+      const INSIGHT_WAIT_MS = 200;
+      const INSIGHT_TIMEOUT_MS = 30_000;
+
+      const runPath = (id) => '/api/runs/' + encodeURIComponent(id);
+      const shownRun = () =>
+        location.pathname.startsWith('/runs/')
+          ? decodeURIComponent(location.pathname.slice('/runs/'.length))
+          : null;
+
+      /** Another run's progress is no news here until its run.json or audits.json changes. */
+      function changesInsights(path) {
+        if (path.startsWith('.live/') || path.startsWith('interview-runs/')) return false;
+        const other = path.match(/^runs\/([^/]+)\/(?:activity\.jsonl|shots|steps)/);
+        return !other || other[1] === shownRun();
+      }
+
+      /**
+       * The answer at `url`, asked for again when it is out of date. One request
+       * at a time, and a new address drops the last one's, so an old answer never
+       * lands on a newer one.
+       */
+      function insight(run, name, url) {
+        const key = run.id + ' ' + name;
+        let slot = insights.get(key);
+        if (!slot) insights.set(key, (slot = { bases: [] }));
+        if (slot.url !== url) {
+          slot.request?.abort();
+          Object.assign(slot, { url, request: null, pending: null, version: null });
+          Object.assign(slot, { text: null, data: null, error: null });
+        }
+        if (slot.pending || slot.version === insightsVersion) return slot;
+        slot.version = insightsVersion;
+        const request = (slot.request = new AbortController());
+        const timer = setTimeout(() => request.abort(), INSIGHT_TIMEOUT_MS);
+        const settle = (text, data, error) => {
+          clearTimeout(timer);
+          if (slot.request !== request) return;
+          const changed =
+            text != null ? text !== slot.text || slot.error : slot.error?.status !== error.status;
+          slot.pending = null;
+          slot.error = error;
+          if (text != null) {
+            slot.text = text;
+            slot.data = data;
+            if (data.bases) slot.bases = data.bases;
+          }
+          const stale = slot.version !== insightsVersion;
+          if ((changed || stale) && !slot.awaited && shownRun() === run.id) render(false);
+        };
+        slot.pending = fetch(url, { signal: request.signal })
+          .then(async (res) => {
+            if (!res.ok) throw Object.assign(new Error(res.statusText), { status: res.status });
+            const text = await res.text();
+            settle(text, JSON.parse(text), null);
+          })
+          .catch((err) => settle(null, null, { status: err.status || 0 }));
+        return slot;
+      }
+
+      async function insightsFor(run) {
+        const ask = () => {
+          const base = chosenBase.get(run.id);
+          return [
+            insight(run, 'metrics', runPath(run.id) + '/metrics'),
+            insight(
+              run,
+              'compare',
+              runPath(run.id) + '/compare' + (base ? '?base=' + encodeURIComponent(base) : '')
+            ),
+          ];
+        };
+        let slots = ask();
+        const first = slots.filter((s) => s.pending && !s.data && !s.error);
+        if (first.length) {
+          for (const slot of first) slot.awaited = true;
+          await Promise.race([
+            Promise.all(first.map((s) => s.pending)),
+            new Promise((ok) => setTimeout(ok, INSIGHT_WAIT_MS)),
+          ]);
+          for (const slot of first) slot.awaited = false;
+        }
+        // The run picked has since been deleted: back to the run before.
+        if (slots[1].error?.status === 404 && chosenBase.delete(run.id)) slots = ask();
+        const [measured, compared] = slots;
+        if (compared.announce && (compared.data || compared.error)) {
+          compared.announce = false;
+          const comparison = compared.data && compared.data.comparison;
+          announce(comparison ? comparison.headline : 'The runs could not be compared.');
+        }
+        return { measured, compared };
+      }
+
+      const askAgain = (slot) =>
+        h(
+          'div',
+          { class: 'notice warning' },
+          icon('alert-triangle'),
+          h(
+            'p',
+            {},
+            slot.data
+              ? 'This could not be brought up to date. '
+              : 'This could not be loaded. The rest of the run is not affected. ',
+            h(
+              'button',
+              {
+                type: 'button',
+                class: 'linkish',
+                'data-focus-key': 'ask-again',
+                onclick: () => {
+                  slot.version = null;
+                  slot.error = null;
+                  render(false);
+                },
+              },
+              'Try again'
+            )
+          )
+        );
+
+      const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many || one + 's');
+      const sentence = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
+
+      /** As formatMetric in metrics.ts writes it. */
+      function measure(unit, value) {
+        if (value == null) return '-';
+        if (unit === 'ms') return (value / 1000).toFixed(1) + ' s';
+        if (unit === 'score') return value.toFixed(2);
+        return String(value);
+      }
+
+      // The order they are read in: what broke, then what was fixed, then the rest.
+      const CHANGES = {
+        broke: ['Broke', 'destructive', 'x-circle', 'tone-failed'],
+        fixed: ['Fixed', 'success', 'check-circle', 'tone-passed'],
+        changed: ['Changed', 'secondary', 'alert-triangle', 'tone-error'],
+        reworded: ['Reworded', 'outline', 'info', 'tone-skipped'],
+        new: ['New check', 'outline', 'info', 'tone-skipped'],
+        removed: ['Removed', 'quiet', 'minus-circle', 'tone-skipped'],
+      };
+      const verdictWord = (status) =>
+        status ? (RESULT[status] ? RESULT[status][0] : status) : 'Not reached';
+
+      function changeNote(c) {
+        const now = verdictWord(c.after).toLowerCase() + ' now.';
+        const words =
+          c.change === 'new'
+            ? 'Not in the checklist before, ' + now
+            : c.change === 'removed'
+              ? 'No longer in the checklist. ' + verdictWord(c.before) + ' before.'
+              : verdictWord(c.before) +
+                ' before, ' +
+                now +
+                (c.change === 'reworded'
+                  ? ' Its wording changed, so the two verdicts are not about the same thing.'
+                  : '');
+        return c.history && c.history.judged > 0
+          ? words +
+              ' Passed in ' +
+              c.history.passed +
+              ' of ' +
+              plural(c.history.judged, 'earlier run') +
+              '.'
+          : words;
+      }
+
+      /** One line of a list of changes: what it is, the detail, and a badge that says which way. */
+      const changeRow = (mark, tone, title, detail, badge) =>
+        h(
+          'li',
+          { class: 'check change' },
+          h(
+            'div',
+            { class: 'check-head' },
+            mark && icon(mark, tone),
+            h('div', { class: 'check-body' }, h('div', { class: 'check-desc' }, title), detail),
+            h('span', { class: 'check-side' }, badge)
+          )
+        );
+
+      function checkChanges(run, comparison) {
+        const order = Object.keys(CHANGES);
+        const changed = comparison.checks
+          .filter((c) => c.change !== 'same')
+          .sort((a, b) => order.indexOf(a.change) - order.indexOf(b.change));
+        const same = comparison.checks.filter((c) => c.change === 'same');
+        const judged = new Set(run.results.map((r) => r.check));
+        const key = run.id + ':unchanged';
+        const counts = new Map();
+        for (const c of same) counts.set(c.after, (counts.get(c.after) || 0) + 1);
+        return h(
+          'section',
+          { class: 'section' },
+          h(
+            'h2',
+            { class: 'section-title' },
+            'Checks that changed',
+            changed.length > 0 && h('span', { class: 'count' }, pad(changed.length))
+          ),
+          changed.length > 0 &&
+            h(
+              'ul',
+              { class: 'group' },
+              changed.map((c) => {
+                const [label, tone, mark, ink] = CHANGES[c.change] || CHANGES.changed;
+                return changeRow(
+                  mark,
+                  ink,
+                  judged.has(c.key)
+                    ? h(
+                        'button',
+                        {
+                          type: 'button',
+                          class: 'linkish',
+                          title: 'See the evidence in this run',
+                          'data-focus-key': 'change:' + c.key,
+                          onclick: () => openCheck(run, c.key),
+                        },
+                        c.description
+                      )
+                    : c.description,
+                  h('p', { class: 'change-note' }, changeNote(c)),
+                  h('span', { class: 'badge sm ' + tone }, label)
+                );
+              })
+            ),
+          same.length > 0 &&
+            h(
+              'details',
+              {
+                class: 'unchanged',
+                open: toggled.get(key) === true,
+                ontoggle: (event) => toggled.set(key, event.currentTarget.open),
+              },
+              h(
+                'summary',
+                { 'data-focus-key': 'unchanged' },
+                plural(same.length, 'check') +
+                  ' did not change: ' +
+                  [...counts]
+                    .map(([status, n]) => n + ' ' + verdictWord(status).toLowerCase())
+                    .join(', ')
+              ),
+              h(
+                'ul',
+                { class: 'group' },
+                same.map((c) =>
+                  changeRow(
+                    null,
+                    null,
+                    c.description,
+                    null,
+                    h('span', { class: 'badge sm quiet' }, verdictWord(c.after))
+                  )
+                )
+              )
+            )
+        );
+      }
+
+      // Red is kept for failures, so a worse number carries an icon and its word instead.
+      function numberVerdict(m) {
+        if (m.before == null || m.after == null) return 'Not recorded in both runs';
+        if (m.verdict === 'better')
+          return h('span', { class: 'badge sm success' }, icon('check-circle'), 'Better');
+        if (m.verdict === 'worse')
+          return h('span', { class: 'badge sm secondary' }, icon('alert-triangle'), 'Worse');
+        if (m.verdict === 'unclear')
+          return m.range ? 'Unclear, this may be down to chance' : 'Too early to say';
+        return (
+          {
+            same: 'No change',
+            usual: 'Within the usual range',
+          }[m.verdict] || 'Neither better nor worse'
+        );
+      }
+
+      function numberChanges(comparison) {
+        const rows = comparison.metrics.filter((m) => m.before != null || m.after != null);
+        const heads = ['Number', 'Before', 'After', 'Usual range', 'Verdict'];
+        // The roles keep it a table to a screen reader when it is stacked on a phone.
+        const cell = (i, ...content) =>
+          h('td', { role: 'cell', 'data-label': heads[i] }, h('div', {}, ...content));
+        return h(
+          'section',
+          { class: 'section' },
+          h('h2', { class: 'section-title', id: 'numbers-title' }, 'Numbers'),
+          rows.length === 0
+            ? h('p', { class: 'section-note' }, 'Neither run recorded any numbers.')
+            : [
+                rows.some((m) => !m.range) &&
+                  h(
+                    'p',
+                    { class: 'section-note' },
+                    'A usual range needs at least 5 earlier runs like this one, with the same results, besides the run it is compared with.'
+                  ),
+                h(
+                  'div',
+                  { class: 'numbers' },
+                  h(
+                    'table',
+                    { role: 'table', 'aria-labelledby': 'numbers-title' },
+                    h(
+                      'thead',
+                      { role: 'rowgroup' },
+                      h(
+                        'tr',
+                        { role: 'row' },
+                        heads.map((t) => h('th', { scope: 'col', role: 'columnheader' }, t))
+                      )
+                    ),
+                    h(
+                      'tbody',
+                      { role: 'rowgroup' },
+                      rows.map((m) =>
+                        h(
+                          'tr',
+                          { role: 'row' },
+                          h('th', { scope: 'row', role: 'rowheader' }, m.label),
+                          cell(1, measure(m.unit, m.before)),
+                          cell(2, measure(m.unit, m.after)),
+                          m.range
+                            ? cell(
+                                3,
+                                measure(m.unit, m.range.min) +
+                                  (m.range.max === m.range.min
+                                    ? ''
+                                    : ' to ' + measure(m.unit, m.range.max)),
+                                h('small', {}, 'over ' + plural(m.range.runs, 'run'))
+                              )
+                            : cell(3, h('span', { class: 'quietly' }, 'Not known yet')),
+                          cell(4, numberVerdict(m))
+                        )
+                      )
+                    )
+                  )
+                ),
+              ]
+        );
+      }
+
+      const IMPACT_ORDER = ['critical', 'serious', 'moderate', 'minor'];
+      const byImpact = (a, b) => IMPACT_ORDER.indexOf(a.impact) - IMPACT_ORDER.indexOf(b.impact);
+      const issueMeta = (issue, ...rest) =>
+        h(
+          'span',
+          { class: 'check-meta' },
+          h('code', {}, issue.rule),
+          h('span', { class: 'muted' }, plural(issue.count, 'element')),
+          rest
+        );
+
+      function issueChanges(comparison) {
+        const audited = comparison.metrics.some(
+          (m) => m.key === 'accessibility' && m.before != null && m.after != null
+        );
+        // The API lists what is new before what was resolved.
+        return h(
+          'section',
+          { class: 'section' },
+          h(
+            'h2',
+            { class: 'section-title' },
+            'Accessibility problems',
+            comparison.issues.length > 0 &&
+              h('span', { class: 'count' }, pad(comparison.issues.length))
+          ),
+          comparison.issues.length > 0
+            ? h(
+                'ul',
+                { class: 'group' },
+                comparison.issues.map((i) =>
+                  changeRow(
+                    i.change === 'resolved' ? 'check-circle' : 'alert-triangle',
+                    { new: 'tone-error', resolved: 'tone-passed', varies: '' }[i.change],
+                    i.help,
+                    [
+                      h('p', { class: 'change-note' }, 'On ' + i.page),
+                      issueMeta(
+                        i,
+                        h('span', { class: 'badge outline sm' }, sentence(i.impact) + ' impact')
+                      ),
+                    ],
+                    h(
+                      'span',
+                      { class: 'badge sm ' + (i.change === 'resolved' ? 'success' : 'secondary') },
+                      { new: 'New', resolved: 'Resolved', varies: 'Comes and goes' }[i.change]
+                    )
+                  )
+                )
+              )
+            : h(
+                'p',
+                { class: 'section-note' },
+                audited
+                  ? 'No problem came or went on the pages both runs measured.'
+                  : 'The two runs were not both checked for accessibility.'
+              )
+        );
+      }
+
+      function basePicker(run, slot) {
+        const names = new Map();
+        const options = slot.bases.map((b) => {
+          const date = new Date(b.started_at);
+          const when =
+            b.started_at && !Number.isNaN(date.getTime()) ? dateTime.format(date) : 'Not dated';
+          const name = when + ', ' + (b.outcome ? sentence(verdictWord(b.outcome)) : 'No result');
+          names.set(name, (names.get(name) || 0) + 1);
+          return { id: b.id, name };
+        });
+        const picked =
+          chosenBase.get(run.id) || (slot.data?.comparison && slot.data.comparison.base.id);
+        const select = h(
+          'select',
+          {
+            id: 'compare-base',
+            'data-focus-key': 'compare-base',
+            onchange: (event) => {
+              chosenBase.set(run.id, event.currentTarget.value);
+              slot.announce = true;
+              render(false);
+            },
+          },
+          // Two runs in the same minute are told apart by their id.
+          options.map((o) =>
+            h(
+              'option',
+              { value: o.id },
+              names.get(o.name) > 1 ? o.name + ' (' + o.id + ')' : o.name
+            )
+          )
+        );
+        select.value = picked || '';
+        return h(
+          'div',
+          { class: 'base-picker' },
+          h('label', { for: 'compare-base' }, 'Compare with'),
+          select
+        );
+      }
+
+      function compareView(run, slot) {
+        const { data, error, bases } = slot;
+        const comparison = data && data.comparison;
+        if (data && !comparison && bases.length === 0) {
+          return [
+            error && askAgain(slot),
+            emptyState(
+              'scale',
+              'Nothing to compare with yet',
+              'Make a change to your product, then run this checklist again. The new run shows what changed since this one.'
+            ),
+          ].filter(Boolean);
+        }
+        return [
+          bases.length > 0 && basePicker(run, slot),
+          error && askAgain(slot),
+          !data && !error && h('p', { class: 'section-note' }, 'Comparing the runs...'),
+          data &&
+            !comparison &&
+            h('p', { class: 'section-note' }, 'These runs cannot be compared. Pick another one.'),
+          comparison && [
+            h('h2', { class: 'compare-headline' }, comparison.headline),
+            comparison.caveats.length > 0 &&
+              h(
+                'div',
+                { class: 'notice warning' },
+                icon('info'),
+                h(
+                  'div',
+                  { class: 'caveats' },
+                  h('strong', {}, 'Keep in mind'),
+                  comparison.caveats.map((text) => h('p', {}, text))
+                )
+              ),
+            checkChanges(run, comparison),
+            numberChanges(comparison),
+            issueChanges(comparison),
+          ],
+        ]
+          .flat()
+          .filter(Boolean);
+      }
+
+      function measuredPage(page) {
+        const load = page.load || {};
+        const issues = page.issues && [...page.issues].sort(byImpact);
+        const { total, required } = page.fields || { total: null, required: 0 };
+        return h(
+          'section',
+          { class: 'section measured-page' },
+          h('h3', { class: 'page-name' }, page.url),
+          h(
+            'dl',
+            { class: 'journey-stats page-stats' },
+            [
+              ['Main content', measure('ms', load.lcp_ms)],
+              ['First response', measure('ms', load.ttfb_ms)],
+              ['Layout shift', measure('score', load.cls)],
+              [
+                'Form fields',
+                total == null ? '-' : total + (total ? ', ' + required + ' required' : ''),
+              ],
+            ].map(([label, value]) =>
+              h('div', {}, h('dt', { class: 'overline' }, label), h('dd', {}, value))
+            )
+          ),
+          !page.load &&
+            h(
+              'p',
+              { class: 'section-note' },
+              'The actor reached this page without a full page load, so it has no load times.'
+            ),
+          page.settled === false
+            ? h(
+                'p',
+                { class: 'section-note' },
+                'This page was still loading when the actor went on, so its numbers are left out.'
+              )
+            : !issues
+              ? h(
+                  'p',
+                  { class: 'section-note' },
+                  'The accessibility check could not run on this page.'
+                )
+              : issues.length === 0
+                ? h(
+                    'p',
+                    { class: 'section-note' },
+                    'The automated check found no accessibility problems.'
+                  )
+                : h(
+                    'ul',
+                    { class: 'group', 'aria-label': 'Accessibility problems on ' + page.url },
+                    issues.map((i) =>
+                      changeRow(
+                        null,
+                        null,
+                        i.help,
+                        issueMeta(i),
+                        h('span', { class: 'badge outline sm' }, sentence(i.impact) + ' impact')
+                      )
+                    )
+                  )
+        );
+      }
+
+      function measuredView(slot) {
+        const { data, error } = slot;
+        if (!data) {
+          return error
+            ? askAgain(slot)
+            : h('p', { class: 'section-note' }, 'Loading the numbers...');
+        }
+        const recorded = data.metrics.some((m) => m.value != null);
+        const pages = data.audits || [];
+        if (!recorded && pages.length === 0) {
+          return [
+            error && askAgain(slot),
+            emptyState(
+              'timer',
+              'Nothing was measured on this run',
+              'Runs made before Aictors measured pages have no numbers. Run the checklist again to get them.'
+            ),
+          ].filter(Boolean);
+        }
+        return [
+          error && askAgain(slot),
+          h(
+            'p',
+            { class: 'section-note' },
+            'The browser measured these numbers, the actor did not judge them, and automated accessibility checks find only some of the problems people meet.'
+          ),
+          h(
+            'section',
+            { class: 'section' },
+            h('h2', { class: 'section-title' }, 'Across the run'),
+            h(
+              'dl',
+              { class: 'group card measures' },
+              data.metrics.map((m) =>
+                h(
+                  'div',
+                  {},
+                  h('dt', {}, m.label),
+                  h(
+                    'dd',
+                    { class: 'value' },
+                    m.value == null
+                      ? h('span', { class: 'muted' }, 'Not recorded')
+                      : measure(m.unit, m.value)
+                  ),
+                  h('dd', { class: 'hint' }, m.hint)
+                )
+              )
+            )
+          ),
+          h(
+            'section',
+            { class: 'section' },
+            h(
+              'h2',
+              { class: 'section-title' },
+              'Page by page',
+              pages.length > 0 && h('span', { class: 'count' }, pad(pages.length))
+            ),
+            pages.length > 0
+              ? pages.map(measuredPage)
+              : h(
+                  'p',
+                  { class: 'section-note' },
+                  data.audits
+                    ? 'No page was measured on this run.'
+                    : 'This run has no page measurements. Run the checklist again to get them.'
+                )
+          ),
+        ].filter(Boolean);
       }
 
       async function renderRun(id) {
@@ -2907,6 +3748,8 @@
           .filter((g) => g.checks.length > 0);
 
         const journey = journeyOf(run, data.activity);
+        const { measured, compared } = running ? {} : await insightsFor(run);
+        const comparison = (compared && compared.data && compared.data.comparison) || null;
         const resultsView = () =>
           groups.map((group) =>
             h(
@@ -2971,7 +3814,7 @@
             { class: 'stack' },
             live,
             studio.runExtras && studio.runExtras(run),
-            summaryCard(run, fresh),
+            summaryCard(run, fresh, comparison),
             !running && highlightsCard(run, journey),
             tabbed(run, [
               {
@@ -2982,12 +3825,26 @@
                 render: resultsView,
               },
               {
+                id: 'compare',
+                label: 'Compare',
+                icon: 'scale',
+                disabled: running,
+                render: () => compareView(run, compared),
+              },
+              {
                 id: 'journey',
                 label: 'Journey',
                 icon: 'route',
                 count: journey.moments.length || null,
                 disabled: journey.moments.length === 0,
                 render: () => journeyView(run, journey, duration),
+              },
+              {
+                id: 'measured',
+                label: 'Measured',
+                icon: 'timer',
+                disabled: running,
+                render: () => measuredView(measured),
               },
               {
                 id: 'screenshots',
@@ -3145,6 +4002,20 @@
         render: (enter) => render(enter),
       });
 
+      // On a phone the tabs scroll sideways: a redraw keeps their place, with
+      // the open one in sight and its neighbour showing. Never scrolls the page.
+      function keepTabInView(left) {
+        const bar = app.querySelector('.tabs');
+        const tab = bar && bar.querySelector('[aria-selected="true"]');
+        if (!tab) return;
+        if (left) bar.scrollLeft = left;
+        const box = bar.getBoundingClientRect();
+        const at = tab.getBoundingClientRect();
+        const peek = 40;
+        if (at.left - peek < box.left) bar.scrollLeft -= box.left - at.left + peek;
+        else if (at.right + peek > box.right) bar.scrollLeft += at.right - box.right + peek;
+      }
+
       let rendering = Promise.resolve();
       // `live`: a redraw for a file change. A view holding a form the reader
       // is filling in (`keep`) is left alone.
@@ -3180,7 +4051,9 @@
           // A live redraw replaces the view: keep keyboard focus where it was.
           const focused = document.activeElement?.closest?.('[data-focus-key]');
           const focusKey = focused && app.contains(focused) && focused.dataset.focusKey;
+          const tabsAt = app.querySelector('.tabs')?.scrollLeft;
           app.replaceChildren(...[view].flat(2).filter(Boolean));
+          keepTabInView(tabsAt);
           if (focusKey) {
             app
               .querySelector('[data-focus-key="' + CSS.escape(focusKey) + '"]')
@@ -3218,6 +4091,7 @@
           const frame = document.getElementById('frame');
           if (frame) frame.src = fileUrl('.live/latest.png') + '?v=' + frameVersion;
         }
+        if (paths.some(changesInsights)) insightsVersion++;
         if (paths.every((p) => p.startsWith('.live/')) || queued) return;
         queued = true;
         setTimeout(() => {

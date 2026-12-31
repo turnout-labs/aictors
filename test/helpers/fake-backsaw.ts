@@ -115,7 +115,8 @@ export async function fakeBacksaw() {
         q.get('response_type') !== 'code' ||
         q.get('code_challenge_method') !== 'S256' ||
         !/^[\w-]{43}$/.test(q.get('code_challenge') ?? '') ||
-        q.has('resource') ||
+        // Optional, but never another one's.
+        (q.has('resource') && q.get('resource') !== `${origin}/mcp`) ||
         redirect.hostname !== '127.0.0.1' ||
         redirect.pathname !== '/callback'
       ) {
@@ -164,6 +165,9 @@ export async function fakeBacksaw() {
 
     if (!access.has((req.headers.authorization ?? '').replace('Bearer ', ''))) {
       return json(401, { error: 'Sign in again.' });
+    }
+    if (on === 'GET /api/v1/projects') {
+      return json(200, { projects: [{ slug: 'shop', name: 'Mug Shop' }] });
     }
     if (on === 'POST /api/v1/checklist-runs') return json(200, run());
     // A run is found only in its own project.

@@ -5,8 +5,10 @@
 // Policy line: a Studio run uses only a connection the person configures (an
 // Anthropic API key or an OpenAI-compatible endpoint), never a Claude
 // subscription. Keys stay in ~/.aictors/credentials.json (credentials.ts):
-// the page is told only whether one is set and where from. The MCP server
-// never imports this module, so inside Claude Code nothing here runs.
+// the page is told only whether one is set and where from. The person's account
+// (account.ts) is optional, and the page is told only which projects it
+// reaches. The MCP server never imports this module, so inside Claude Code
+// nothing here runs.
 //
 // The security model is the viewer's (ui-server.ts): loopback only, the
 // per-start key cookie, the Host check on every request, no CORS, and every
@@ -17,6 +19,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { z } from 'zod';
 
+import { createAccount, sendAccountPage } from './account.ts';
 import { listAgents } from './agents.ts';
 import {
   connectionStatus,
@@ -140,6 +143,7 @@ const RunInput = z.object({
   where: z.literal('local').default('local'),
   resume: z.boolean().optional(),
 });
+const SignInInput = z.object({ attempt: z.uuid() });
 const ConnectionInput = z.object({
   provider: z.enum(PROVIDERS),
   model: z.string().trim().min(1, 'Name the model').max(200),
@@ -158,6 +162,7 @@ export async function startStudio(options: {
   const root = sdDir(project);
   let job: Job | null = null;
   let session: LocalSession | null = null;
+  const account = createAccount({ fetch: options.fetch });
 
   const setup = setupRoutes({
     project,
@@ -287,6 +292,37 @@ export async function startStudio(options: {
     }
   }
 
+  /**
+   * Where the sign-in tab goes first, so the address with the client id and
+   * state in it goes to that tab and never to the Studio page.
+   */
+  async function openSignIn(res: ServerResponse, attempt: string | null): Promise<void> {
+    const address = await account.address(attempt);
+    if (address) return send(res, 302, '', undefined, { Location: address });
+    return sendAccountPage(
+      res,
+      409,
+      'This sign-in is not open',
+      'Go back to Aictors Studio, then Settings, to see why or to sign in again.'
+    );
+  }
+
+  /** The account's writes. False for a path that is not one. */
+  async function changeAccount(res: ServerResponse, path: string, body: unknown): Promise<boolean> {
+    if (path === '/api/studio/account/sign-in') {
+      const input = SignInInput.safeParse(body);
+      if (!input.success) {
+        problem(res, 400, 'Start the sign-in from Settings.');
+        return true;
+      }
+      await account.signIn(input.data.attempt);
+    } else if (path === '/api/studio/account/cancel') account.cancel();
+    else if (path === '/api/studio/account/sign-out') await account.signOut();
+    else return false;
+    json(res, 200, await account.status());
+    return true;
+  }
+
   async function handle(req: IncomingMessage, res: ServerResponse, url: URL): Promise<boolean> {
     const path = url.pathname;
     if (path === '/studio.js' && req.method === 'GET') {
@@ -301,7 +337,10 @@ export async function startStudio(options: {
     if (req.method === 'GET') {
       if (path === '/api/studio') json(res, 200, await status());
       else if (path === '/api/studio/agents') json(res, 200, { agents: await listAgents(root) });
-      else if (!(await setup.get(path, res))) {
+      else if (path === '/api/studio/account') json(res, 200, await account.status());
+      else if (path === '/api/studio/account/open') {
+        await openSignIn(res, url.searchParams.get('attempt'));
+      } else if (!(await setup.get(path, res))) {
         problem(res, 404, 'Not found');
       }
       return true;
@@ -316,6 +355,7 @@ export async function startStudio(options: {
     const definition = path.match(/^\/api\/studio\/(actors|checklists)\/([^/]+)$/);
     try {
       if (req.method === 'POST' && (await setup.post(path, body, res))) return true;
+      if (req.method === 'POST' && (await changeAccount(res, path, body))) return true;
       if (definition && req.method === 'PUT') {
         await saveDefinition(
           res,
@@ -381,6 +421,7 @@ export async function startStudio(options: {
     ui,
     link: (path) => ui.link(path),
     close: async () => {
+      account.cancel();
       // Leave no record behind, unless a newer Studio has since written its own.
       const record = studioRecord(root);
       const mine = await readFile(record, 'utf8')

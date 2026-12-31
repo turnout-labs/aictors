@@ -14,11 +14,13 @@ import { join } from 'node:path';
 import { after, before, beforeEach, test } from 'node:test';
 import { inspect } from 'node:util';
 
-import { Backsaw, backsawOrigin, signInLine } from '../src/backsaw.ts';
+import { backsawOrigin, createAccount, signInLine } from '../src/account.ts';
+import { Backsaw, BacksawError } from '../src/backsaw.ts';
 import { buildRequest, runCloud } from '../src/cloud.ts';
 import { readCredentials, updateCredentials, writeCredentials } from '../src/credentials-file.ts';
 import { doctor } from '../src/doctor.ts';
 import { readRun, readRuns } from '../src/files.ts';
+import { startStudio } from '../src/studio.ts';
 import { startUi } from '../src/ui-server.ts';
 import { fakeBacksaw } from './helpers/fake-backsaw.ts';
 import { makeProject } from './helpers/project.ts';
@@ -61,18 +63,18 @@ const makeDir = async (contents: Record<string, string>) => {
   return dir;
 };
 
-const backsaw = () =>
-  new Backsaw({
-    origin: service.origin,
-    fetch: (input, init) => {
-      asked.push(String(input));
-      return realFetch(input, init);
-    },
-  });
+const noting: typeof fetch = (input, init) => {
+  asked.push(String(input));
+  return realFetch(input, init);
+};
+const account = (options: Parameters<typeof createAccount>[0] = {}) =>
+  createAccount({ origin: service.origin, fetch: noting, ...options });
+const backsaw = () => new Backsaw(account(), { fetch: noting });
+const signOut = () => createAccount().signOut();
 
 /** The person's browser: opens the address, allows it and follows the way back. */
 const allow = (url: string) => void realFetch(url).then((r) => r.text());
-const signIn = () => backsaw().signIn({ open: allow, say: () => {} });
+const signIn = () => account().login({ open: allow, say: () => {} });
 type Stored = { access_token: string; refresh_token: string; expires_at: number };
 const stored = async () => (await readCredentials()).backsaw as Stored;
 const expire = () =>
@@ -168,7 +170,7 @@ test('the address is https, or this computer', () => {
 
 test('signing in registers, proves itself with PKCE and keeps the tokens beside the model key', async () => {
   const said: string[] = [];
-  await backsaw().signIn({ open: allow, say: (l) => said.push(l) });
+  await account().login({ open: allow, say: (l) => said.push(l) });
   assert.deepEqual(await readCredentials(), {
     connection: CONNECTION,
     backsaw: {
@@ -197,7 +199,7 @@ test('signing in registers, proves itself with PKCE and keeps the tokens beside 
 
 test('an answer with another state is refused, and does not end the wait', async () => {
   const statuses: number[] = [];
-  await backsaw().signIn({
+  await account().login({
     say: () => {},
     open: async (url) => {
       const redirect = new URL(new URL(url).searchParams.get('redirect_uri')!);
@@ -223,15 +225,15 @@ test('a sign-in that is cancelled, answered by another server or left alone save
   };
   const say = () => {};
   await assert.rejects(
-    backsaw().signIn({ say, open: answer({ error: 'access_denied', iss: service.origin }) }),
+    account().login({ say, open: answer({ error: 'access_denied', iss: service.origin }) }),
     /cancelled/
   );
   await assert.rejects(
-    backsaw().signIn({ say, open: answer({ code: 'x', iss: 'https://other.test' }) }),
+    account().login({ say, open: answer({ code: 'x', iss: 'https://other.test' }) }),
     /did not finish/
   );
-  await assert.rejects(backsaw().signIn({ say, open: answer({ code: 'x' }) }), /did not finish/);
-  await assert.rejects(backsaw().signIn({ say, open: () => {}, timeoutMs: 20 }), /in time/);
+  await assert.rejects(account().login({ say, open: answer({ code: 'x' }) }), /did not finish/);
+  await assert.rejects(account({ signInMs: 20 }).login({ say, open: () => {} }), /in time/);
   assert.ok(!service.paths().includes('POST /oauth/token'));
   assert.equal(await stored(), undefined);
 });
@@ -277,23 +279,38 @@ test('a sign-in that has ended says what to run, and signing out during a refres
 
   await signIn();
   await expire();
-  const client = new Backsaw({
-    origin: service.origin,
-    fetch: async (input, init) => {
-      const res = await realFetch(input, init);
-      if (String(input).endsWith('/token'))
-        await updateCredentials(({ backsaw: _, ...rest }) => rest);
-      return res;
-    },
-  });
+  const client = new Backsaw(
+    account({
+      fetch: async (input, init) => {
+        const res = await realFetch(input, init);
+        if (String(input).endsWith('/token'))
+          await updateCredentials(({ backsaw: _, ...rest }) => rest);
+        return res;
+      },
+    })
+  );
   await assert.rejects(client.api('checklist-runs/run_1'), /aictors login/);
   assert.equal(await stored(), undefined);
+});
+
+test('a renewal that something else turns down is worth another try, and keeps the sign-in', async () => {
+  await signIn();
+  await expire();
+  const client = backsaw();
+  for (const status of [403, 503, 'drop'] as const) {
+    service.faults.push({ on: 'POST /oauth/token', status });
+    await assert.rejects(
+      client.api('checklist-runs/run_1?project=shop'),
+      (err) => err instanceof BacksawError && err.passing && /could not renew/.test(err.message)
+    );
+  }
+  assert.ok((await client.api('checklist-runs/run_1?project=shop')).ok);
 });
 
 test('tokens go only to the server that issued them, and through no redirect', async () => {
   await signIn();
   await assert.rejects(
-    new Backsaw({ origin: 'http://127.0.0.1:9' }).api('checklist-runs/run_1'),
+    new Backsaw(account({ origin: 'http://127.0.0.1:9' })).api('checklist-runs/run_1'),
     /not signed in/
   );
   let reached = 0;
@@ -313,16 +330,16 @@ test('tokens go only to the server that issued them, and through no redirect', a
 test('signing out revokes and forgets, and keeps the model connection', async () => {
   await signIn();
   const { refresh_token } = await stored();
-  assert.equal(await Backsaw.signOut(), 'Signed out of Backsaw.');
+  assert.equal(await signOut(), 'Signed out of Backsaw.');
   const revoke = new URLSearchParams(service.seen.find((s) => s.path === '/oauth/revoke')!.body);
   assert.equal(revoke.get('token'), refresh_token);
   assert.equal(revoke.get('client_id'), 'client-1');
   assert.deepEqual(await readCredentials(), { connection: CONNECTION });
-  assert.match(await Backsaw.signOut(), /not signed in/);
+  assert.match(await signOut(), /not signed in/);
 
   await signIn();
   service.faults.push({ on: 'POST /oauth/revoke', status: 503 });
-  assert.match(await Backsaw.signOut(), /could not be told/);
+  assert.match(await signOut(), /could not be told/);
   assert.equal(await stored(), undefined);
 });
 
@@ -656,5 +673,42 @@ test('the command line: sign in, run, stop, sign out, and no token anywhere it s
   );
   for (const token of service.issued) {
     for (const text of [...said, ...written]) assert.ok(!text.includes(token));
+  }
+});
+
+test('one sign-in: made in Studio, used by run --cloud, and ended for both by logout', async () => {
+  process.env.AICTORS_BACKSAW_URL = service.origin;
+  const studio = await startStudio({ project, port: 4890 });
+  try {
+    const base = `http://127.0.0.1:${studio.ui.port}`;
+    const first = await realFetch(studio.link(), { redirect: 'manual' });
+    const cookie = first.headers.get('set-cookie')!.split(';')[0]!;
+    const page = async (path: string, body?: object) => {
+      const res = await realFetch(`${base}/api/studio/account${path}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { cookie, origin: base, 'content-type': 'application/json' },
+        body: body && JSON.stringify(body),
+      });
+      return (await res.json()) as { signed_in: boolean; projects: string[] };
+    };
+    const attempt = '7f0c9f0e-3c1b-4d0a-9d55-0d6f7c1a2b3c';
+    await page('/sign-in', { attempt });
+    // The tab Studio opens is sent on to Backsaw, and back to this computer.
+    await realFetch(`${base}/api/studio/account/open?attempt=${attempt}`, { headers: { cookie } });
+    assert.deepEqual((await page('')).projects, ['Mug Shop']);
+
+    giveResults();
+    const run = await cli(['run', 'home', '--cloud']);
+    assert.equal(run.code, 0, run.output);
+    const who = await cli(['whoami']);
+    assert.match(who.output, /signed in to Backsaw[^]+Mug Shop/);
+    assert.match((await cli(['doctor'])).output, /ok {3}Signed in to Backsaw/);
+    assert.match((await cli(['login', '--no-open'])).output, /already signed in to Backsaw/);
+
+    assert.equal((await cli(['logout'])).output, 'Signed out of Backsaw.\n');
+    assert.equal((await page('')).signed_in, false);
+  } finally {
+    await studio.close();
+    delete process.env.AICTORS_BACKSAW_URL;
   }
 });

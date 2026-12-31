@@ -39,6 +39,22 @@ Your key is kept in `~/.aictors/credentials.json`, readable by you only. It is n
 
 Studio never uses a Claude subscription: see [which AI model it uses](../README.md#which-ai-model-it-uses).
 
+## Backsaw account
+
+Optional. Runs on this computer do not need an account: signing in is for [cloud runs](cloud.md), started with `aictors run <checklist> --cloud`. Aictors contacts Backsaw only when you sign in, or when you are signed in and open Settings or use the commands below.
+
+**Sign in with Backsaw** in Settings opens Backsaw in your browser, where you sign in as you usually do and approve the connection. From a terminal:
+
+```sh
+npx aictors login      # sign in (--no-open prints the address without opening it)
+npx aictors whoami     # the projects this computer is connected to
+npx aictors logout     # sign out
+```
+
+- You need to be an owner or operator of at least one Backsaw project.
+- The connection acts as you: it can do whatever your role on each project allows, including making changes. Aictors uses it to read the names of your projects and to start, follow and stop your cloud runs.
+- The sign-in is kept in `~/.aictors/credentials.json`, readable by you only. It is never saved in a project, and never sent to the page, the actor or a model.
+
 ## A Studio run
 
 A Studio run works the same way as a run from your coding agent, with the model on your connection playing the actor: the same brief, the same browser, the same checks and the same files.
@@ -48,7 +64,9 @@ What you see:
 - **Live progress.** The run page follows the actor as it goes, with each verdict as it is recorded.
 - **Usage.** Model calls, tokens and the cost so far, where the provider reports it or the price is known.
 - **Stop.** Ends the run at the next step, without another model call.
-- **Download report.** On a finished run: the findings by severity with their evidence and screenshots, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
+- **Compare.** On a finished run: what was fixed, what broke and which numbers moved since the run before, or any earlier run you pick.
+- **Measured.** What the browser measured along the way, for the whole run and for each page.
+- **Download report.** On a finished run: the findings by severity with their evidence and screenshots, the comparison and measurements, and the journey drawn as a map of the pages visited, in one HTML file that opens offline and is easy to share.
 
 Limits and costs:
 

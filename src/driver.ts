@@ -28,7 +28,9 @@ import {
   type Request,
 } from 'playwright-core';
 
+import { auditPage, ContentWatch, type AuditOptions } from './audit.ts';
 import { launchError } from './launch-error.ts';
+import type { PageAudit } from './metrics.ts';
 import { connectError, type RemoteBrowser } from './remote-browser.ts';
 
 /**
@@ -63,6 +65,32 @@ class WaitLog {
 const THUMBNAIL_WIDTH = 480;
 const THUMBNAIL_QUALITY = 60;
 const cdpSessions = new WeakMap<Page, Promise<CDPSession>>();
+
+/** What each tab is still loading (audit.ts). */
+const watches = new WeakMap<Page, ContentWatch>();
+
+function watchOf(page: Page): ContentWatch {
+  let watch = watches.get(page);
+  if (!watch) {
+    const made = new ContentWatch();
+    watch = made;
+    watches.set(page, made);
+    page.on('framenavigated', (frame) => {
+      if (!frame.parentFrame()) made.navigated();
+    });
+  }
+  return watch;
+}
+
+/** The watch on the tab a request is for, or null for a frame's, a worker's or a tab not yet open. */
+function watchFor(request: Request): ContentWatch | null {
+  try {
+    const frame = request.frame();
+    return frame.parentFrame() ? null : watchOf(frame.page());
+  } catch {
+    return null;
+  }
+}
 
 /** Playwright's `Page` objects are stable, so a WeakMap gives each tab a lasting id. */
 const pageIds = new WeakMap<Page, string>();
@@ -244,6 +272,10 @@ export type LocalDriver = BrowserDriver & {
   takeWaits?(): PageWait[];
   /** A small JPEG of the active tab's viewport, or null when there is none. */
   thumbnail?(): Promise<Uint8Array | null>;
+  /** The active tab's page, measured (audit.ts), `error` when it is an error page, or null when there is nothing to measure. */
+  audit?(options: AuditOptions): Promise<PageAudit | 'error' | null>;
+  /** Whether the active tab still waits for its content. Asks the page nothing, so it takes no time. */
+  loading?(): boolean;
 };
 
 export class PlaywrightDriver implements LocalDriver {
@@ -256,6 +288,12 @@ export class PlaywrightDriver implements LocalDriver {
     this.browserContext = context;
     this.end = end;
     this.context = new PlaywrightContext(context);
+    for (const page of context.pages()) watchOf(page);
+    context.on('page', (page) => void watchOf(page));
+    context.on('request', (request) => watchFor(request)?.began(request));
+    context.on('response', (response) => watchFor(response.request())?.responded(response));
+    context.on('requestfinished', (request) => watchFor(request)?.ended(request));
+    context.on('requestfailed', (request) => watchFor(request)?.ended(request, true));
   }
 
   /**
@@ -375,14 +413,7 @@ export class PlaywrightDriver implements LocalDriver {
   async thumbnail(): Promise<Uint8Array | null> {
     const page = this.context.activePage()?.raw;
     if (!page) return null;
-    let session = cdpSessions.get(page);
-    if (!session) {
-      session = this.browserContext.newCDPSession(page);
-      cdpSessions.set(page, session);
-      // A session that failed to open is tried again next time, not kept.
-      session.catch(() => cdpSessions.delete(page));
-    }
-    const cdp = await session;
+    const cdp = await this.cdpSession(page);
     // The visible area in document coordinates, so a scrolled page shows where it is scrolled to.
     const { cssVisualViewport: view } = await cdp.send('Page.getLayoutMetrics');
     if (!view.clientWidth || !view.clientHeight) return null;
@@ -398,6 +429,28 @@ export class PlaywrightDriver implements LocalDriver {
       },
     });
     return Buffer.from(data, 'base64');
+  }
+
+  loading(): boolean {
+    const page = this.context.activePage()?.raw;
+    return page ? watchOf(page).waiting() : false;
+  }
+
+  async audit(options: AuditOptions): Promise<PageAudit | 'error' | null> {
+    const page = this.context.activePage()?.raw;
+    return page ? auditPage(await this.cdpSession(page), watchOf(page), options) : null;
+  }
+
+  /** One DevTools session per tab, opened on first use. */
+  private cdpSession(page: Page): Promise<CDPSession> {
+    let session = cdpSessions.get(page);
+    if (!session) {
+      session = this.browserContext.newCDPSession(page);
+      cdpSessions.set(page, session);
+      // A session that failed to open is tried again next time, not kept.
+      session.catch(() => cdpSessions.delete(page));
+    }
+    return session;
   }
 
   /** Instruction-style actions need a model of their own. Nothing here calls them. */

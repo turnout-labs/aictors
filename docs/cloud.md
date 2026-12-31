@@ -8,7 +8,7 @@ Cloud runs are for Backsaw projects with hosted checklists turned on. That is no
 
 ```sh
 npx aictors login     # opens Backsaw in your browser (--no-open to print the address only)
-npx aictors logout    # ends the sign-in, on Backsaw and here
+npx aictors logout    # ends the sign-in, here and on Backsaw
 ```
 
 If you use Backsaw with an email address rather than GitHub, sign in at [backsaw.app](https://backsaw.app) in that browser first. The browser has to be on the same computer as the command, because Backsaw sends it back to an address that only this computer answers.
