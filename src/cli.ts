@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// aictors studio [dir] | run <checklist> | login | logout | whoami |
-//         mcp | view [dir] | doctor
+// aictors studio [dir] | run <checklist> | interview <interview> | login |
+//         logout | whoami | mcp | view [dir] | doctor
 //
 // `mcp` is what Claude Code starts: the person's session is the model and the
 // tools make no model calls. Everything else here is the standalone Studio,
@@ -13,7 +13,9 @@ import { parseArgs } from 'node:util';
 
 import type { Account } from './account.ts';
 import { MIN_NODE, nodeSupported } from './doctor.ts';
+import type { InterviewRun } from './files.ts';
 import { projectDir } from './files.ts';
+import type { Progress } from './runner.ts';
 
 const USAGE = `Usage: aictors [command]
 
@@ -21,6 +23,7 @@ const USAGE = `Usage: aictors [command]
   run <checklist>       Run a checklist on your own model connection
   run <checklist> --cloud
                         Run it in a browser hosted by Backsaw instead (--url, --project, --max-steps)
+  interview <interview> Run an interview on your own model connection
   login, logout         Sign in to Backsaw for cloud runs, or out again
   whoami                Say whether you are signed in, and which Backsaw projects that reaches
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
@@ -52,13 +55,21 @@ async function studio(dir: string | undefined, flags: { port?: string; open: boo
   process.on('SIGTERM', shutdown);
 }
 
+/** A checklist or an interview on the person's own model connection. */
 async function run(
-  checklist: string | undefined,
+  kind: 'run' | 'interview',
+  name: string | undefined,
   flags: { resume: boolean; 'max-steps'?: string }
 ): Promise<void> {
-  if (!checklist) throw new Error('Name a checklist: aictors run <checklist>.');
+  if (!name) {
+    throw new Error(
+      kind === 'run'
+        ? 'Name a checklist: aictors run <checklist>.'
+        : 'Name an interview: aictors interview <interview>.'
+    );
+  }
   const project = resolve(projectDir());
-  const { readRun, sdDir } = await import('./files.ts');
+  const { readInterviewRun, readRun, sdDir } = await import('./files.ts');
   const { resolveConnection } = await import('./credentials.ts');
   const connection = await resolveConnection();
   if (!connection || (!connection.apiKey && connection.provider === 'anthropic')) {
@@ -67,22 +78,27 @@ async function run(
     );
   }
   const { LocalSession } = await import('./run.ts');
-  const { startStandaloneRun } = await import('./runner.ts');
+  const { startStandaloneInterview, startStandaloneRun } = await import('./runner.ts');
   const session = new LocalSession({
     project,
     runner: { model: { provider: connection.provider, id: connection.model } },
   });
   process.on('SIGINT', () => void session.close().finally(() => process.exit(130)));
-  const started = await startStandaloneRun({
+  const options = {
     session,
     connection,
-    checklist,
     resume: flags.resume,
     limits: flags['max-steps'] ? { maxSteps: Number(flags['max-steps']) } : undefined,
-    onProgress: (p) => console.error(`  ${p.last.split('\n')[0]!.slice(0, 120)}`),
-  });
+    onProgress: (p: Progress) => console.error(`  ${p.last.split('\n')[0]!.slice(0, 120)}`),
+  };
+  const started =
+    kind === 'run'
+      ? await startStandaloneRun({ ...options, checklist: name })
+      : await startStandaloneInterview({ ...options, interview: name });
   console.error(
-    `Run ${started.runId} started on ${connection.model}. Watch it or stop it at ${await session.openUi(`/runs/${started.runId}`)}`
+    kind === 'run'
+      ? `Run ${started.runId} started on ${connection.model}. Watch it or stop it at ${await session.openUi(`/runs/${started.runId}`)}`
+      : `Interview ${started.runId} started on ${connection.model}. Ctrl+C stops it.`
   );
   const runId = started.runId;
   const done = await started.done;
@@ -97,9 +113,19 @@ async function run(
     `.aictors/runs/${runId}/ (open it with \`npx aictors studio\`)`
   );
   console.log(report);
+  if (kind === 'interview') {
+    // An interview has no verdict: it worked when the guide was finished.
+    const entry = await readInterviewRun(sdDir(project), runId);
+    const finished = entry && 'run' in entry && entry.run.status === 'completed';
+    process.exitCode = finished && allAnswered(entry.run) ? 0 : 1;
+    return;
+  }
   const entry = await readRun(sdDir(project), runId);
   process.exitCode = entry && 'run' in entry && entry.run.score?.outcome === 'passed' ? 0 : 1;
 }
+
+const allAnswered = (run: InterviewRun): boolean =>
+  run.transcript.length === run.interview_snapshot.sections.reduce((n, s) => n + s.items.length, 0);
 
 /** The projects a sign-in reaches, for the terminal. */
 function reaches(status: { projects: string[]; message: string | null }): string {
@@ -241,8 +267,15 @@ try {
       if (values.url !== undefined || values.project !== undefined) {
         throw new Error('--url and --project are for a cloud run: add --cloud.');
       }
-      await run(arg, values as { resume: boolean; 'max-steps'?: string });
+      await run('run', arg, values as { resume: boolean; 'max-steps'?: string });
     }
+  } else if (command === 'interview') {
+    if (values.cloud || values.url !== undefined || values.project !== undefined) {
+      throw new Error(
+        'An interview runs on this computer: leave out --cloud, --url and --project.'
+      );
+    }
+    await run('interview', arg, values as { resume: boolean; 'max-steps'?: string });
   } else if (command === 'login') {
     await login(!values['no-open']);
   } else if (command === 'logout') {
