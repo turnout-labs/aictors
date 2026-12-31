@@ -1,0 +1,24 @@
+{
+  "mcpServers": {
+    "aictors": {
+      "command": "npx",
+      "args": ["-y", "aictors@0.3.0", "mcp"],
+      "env_vars": [
+        "AICTORS_PROJECT_DIR",
+        "AICTORS_HOME",
+        "AICTORS_BROWSER_URL",
+        "AICTORS_BROWSER_TOKEN",
+        "DISPLAY",
+        "WAYLAND_DISPLAY",
+        "XAUTHORITY",
+        "XDG_RUNTIME_DIR",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "NODE_EXTRA_CA_CERTS",
+        "npm_config_cache"
+      ],
+      "startup_timeout_sec": 60
+    }
+  }
+}
