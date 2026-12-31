@@ -20,18 +20,18 @@ It doesn't replace testing with real people. It catches the obvious friction fir
 
 Eight real runs on public pages of well-known sites, made on 31 December 2026 with the starter personas, a coding agent playing the actor, without signing up. Five of the eight found something to fix: six failed checks out of 34. Explore each run, with its evidence, at [aictors.app/#demo](https://aictors.app/#demo).
 
-| Site    | Persona            | Result | What failed                                                            |
-| ------- | ------------------ | ------ | ---------------------------------------------------------------------- |
-| Slack   | Cautious beginner  | 3 of 5 | Unexplained terms on every plan card; nothing on cancelling or refunds |
-| Shopify | Comparison shopper | 4 of 5 | Says you can cancel, not whether you get a refund                      |
-| Figma   | Comparison shopper | 3 of 4 | No number for how many files the free plan allows                      |
-| Notion  | Keyboard-only user | 3 of 4 | No skip link                                                           |
-| Stripe  | Comparison shopper | 3 of 4 | No volume figure for who qualifies for custom pricing                  |
-| Vercel  | Busy manager       | 4 of 4 |                                                                        |
-| Linear  | First-time visitor | 4 of 4 |                                                                        |
-| GitHub  | Keyboard-only user | 4 of 4 |                                                                        |
+| Site    | Persona            | Result | UMUX | What failed                                                            |
+| ------- | ------------------ | ------ | ---- | ---------------------------------------------------------------------- |
+| Slack   | Cautious beginner  | 3 of 5 | 45.8 | Unexplained terms on every plan card; nothing on cancelling or refunds |
+| Shopify | Comparison shopper | 4 of 5 | 75.0 | Says you can cancel, not whether you get a refund                      |
+| Figma   | Comparison shopper | 3 of 4 | 70.8 | No number for how many files the free plan allows                      |
+| Notion  | Keyboard-only user | 3 of 4 | 75.0 | No skip link                                                           |
+| Stripe  | Comparison shopper | 3 of 4 | 75.0 | No volume figure for who qualifies for custom pricing                  |
+| Vercel  | Busy manager       | 4 of 4 | 83.3 |                                                                        |
+| Linear  | First-time visitor | 4 of 4 | 95.8 |                                                                        |
+| GitHub  | Keyboard-only user | 4 of 4 | 100  |                                                                        |
 
-A fail means that persona could not find or do something on that day. Sites change, so a run today may differ. Aictors is not affiliated with these companies, and their names belong to their owners.
+UMUX is a usability score out of 100, here from a short interview with the same persona on the same task: its own rating of those pages, not a measure of the whole product. A fail means that persona could not find or do something on that day. Sites change, so a run today may differ. Aictors is not affiliated with these companies, and their names belong to their owners.
 
 ## Try it in one command
 

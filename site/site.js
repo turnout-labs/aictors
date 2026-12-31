@@ -82,6 +82,20 @@
     select(tabs.find((tab) => tab.getAttribute('aria-selected') === 'true') ?? tabs[0]);
   }
 
+  // A link marked data-dialog opens that dialog over the page. Without this script it is a plain link.
+  for (const opener of document.querySelectorAll('[data-dialog]')) {
+    const dialog = document.getElementById(opener.dataset.dialog);
+    if (!dialog || !dialog.showModal) continue;
+    opener.addEventListener('click', (event) => {
+      event.preventDefault();
+      dialog.showModal();
+    });
+    dialog.addEventListener('click', (event) => {
+      // A click on the backdrop lands on the dialog itself; one on Close has data-close.
+      if (event.target === dialog || event.target.closest('[data-close]')) dialog.close();
+    });
+  }
+
   // Sections rise into view once, as the reader reaches them.
   const rising = document.querySelectorAll('[data-reveal]');
   if ('IntersectionObserver' in window) {
