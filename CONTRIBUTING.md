@@ -59,14 +59,10 @@ The plugin follows the package's version: `pnpm version-packages` runs `scripts/
 
 The browser tools come from [`@stuntkit/browser-toolset`](https://github.com/stunt-double/stuntkit/tree/main/packages/browser-toolset) in StuntKit, on npm. It is pinned to an exact version in `devDependencies` and bundled into `dist/` by tsup's `noExternal`, so `aictors` has no runtime dependency on it. To take a new version, bump the pin, run `pnpm install` and add a changeset.
 
-## The cloud service
-
-`cloud/` is the service behind `aictors run --cloud` ([docs/cloud.md](docs/cloud.md)): a Worker (`cloud/src/`), the runner in its container (`cloud/container/`) and its D1 migrations. It is not in the npm package, and it is deployed by whoever runs one, never by a release. It imports the runner and the schemas from `src/`, and `src/cloud-protocol.ts` is what the CLI, the Worker and the container agree on. `test/cloud.test.ts` runs the Worker in workerd with the container's runner in the test's own process, so neither Docker nor a Cloudflare account is needed.
-
 ## The website
 
 `site/` is the landing page at [aictors.app](https://aictors.app): one static HTML file and its favicon, with no build step and no network requests. It is not in the npm package. A Cloudflare Worker with static assets serves it (`aictors-site`, set up by `wrangler.jsonc` at the root, on the `aictors.app` custom domain); `site/_headers` sets the security headers. Deploy with `pnpm dlx wrangler deploy` after a change. Keep its install commands in step with the README, and its look in step with [docs/brand.md](docs/brand.md), the brand guide every surface follows.
 
 ## Where this came from
 
-Aictors is a trademark of Turnout Labs Ltd. This package began as Stunt Double Studio (`stuntdouble` on npm), lifted into this repository and rebranded, without its hosted cloud runs. Actors and checklists made by Stunt Double Studio work here as they are: move them into `.aictors/`, and write a fresh `aictors.json` (its `format` is `aictors/1`). Earlier runs are not carried over.
+Aictors is a trademark of Turnout Labs Ltd. This package began as Stunt Double Studio (`stuntdouble` on npm), lifted into this repository and rebranded, without the hosted cloud runs. Actors and checklists made by Stunt Double Studio work here as they are: move them into `.aictors/`, and write a fresh `aictors.json` (its `format` is `aictors/1`). Earlier runs are not carried over.

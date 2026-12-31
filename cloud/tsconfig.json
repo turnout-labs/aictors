@@ -1,9 +1,0 @@
-{
-  "extends": "../tsconfig.json",
-  "compilerOptions": {
-    "lib": ["ES2024"],
-    "types": ["@cloudflare/workers-types", "node"]
-  },
-  "include": ["src/**/*.ts", "../test/helpers/cloud-worker.ts"],
-  "exclude": []
-}

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 
 import { ConfigSchema, projectDir, readJson, sdDir } from './files.ts';
 import { launchError } from './launch-error.ts';
+import { BROWSER_URL_ENV, remoteBrowser } from './remote-browser.ts';
 import { FIRST_PORT } from './ui-server.ts';
 
 /** The oldest Node that runs this package: `URL.parse` and type stripping. */
@@ -26,6 +27,23 @@ function portFree(port: number): Promise<boolean> {
   });
 }
 
+/** Whether Chrome starts on this computer, and which one, or what to do about it. */
+async function localBrowser(): Promise<[boolean, string]> {
+  const { chromium } = await import('playwright-core');
+  const failures: unknown[] = [];
+  for (const channel of ['chrome', undefined]) {
+    try {
+      const b = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+      const name = `${channel ? 'Google Chrome' : "Playwright's Chromium"} ${b.version()}`;
+      await b.close();
+      return [true, name];
+    } catch (error) {
+      failures.push(error);
+    }
+  }
+  return [false, launchError(...failures)];
+}
+
 /**
  * Every check, as `ok  `, `FAIL`, `note` or `--  ` lines. `viewerPort` is the
  * viewer this process already runs, if any: probing its port would say taken.
@@ -33,7 +51,6 @@ function portFree(port: number): Promise<boolean> {
 export async function doctor(
   options: { project?: string; viewerPort?: number | null } = {}
 ): Promise<{ ok: boolean; lines: string[] }> {
-  const { chromium } = await import('playwright-core');
   const lines: string[] = [];
   let ok = true;
   const say = (pass: boolean, text: string) => {
@@ -43,19 +60,21 @@ export async function doctor(
 
   say(nodeSupported(), `Node ${process.versions.node} (needs ${MIN_NODE.join('.')} or later)`);
 
-  let browser = '';
-  const failures: unknown[] = [];
-  for (const channel of ['chrome', undefined]) {
-    try {
-      const b = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
-      browser = `${channel ? 'Google Chrome' : "Playwright's Chromium"} ${b.version()}`;
-      await b.close();
-      break;
-    } catch (error) {
-      failures.push(error);
+  // A remote browser is named by its host only, and not connected to: that can
+  // use up a session, or be billed.
+  try {
+    const remote = remoteBrowser();
+    if (remote) {
+      say(
+        true,
+        `Remote browser at ${remote.host} (${BROWSER_URL_ENV}): runs do not start Chrome here`
+      );
+    } else {
+      say(...(await localBrowser()));
     }
+  } catch (err) {
+    say(false, (err as Error).message);
   }
-  say(Boolean(browser), browser || launchError(...failures));
 
   if (options.viewerPort) {
     lines.push(`ok   Viewer running on port ${options.viewerPort}`);

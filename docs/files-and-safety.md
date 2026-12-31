@@ -78,9 +78,32 @@ A checklist with no weighted checks has no score: it passes only when every pass
 
 The scoring code is in `src/vendor/scoring/`, vendored from the Turnout Labs platform.
 
+## A remote browser
+
+A run can use a Chrome that is already running instead of starting one here: a hosted browser from Browserbase, Cloudflare Browser Run or any service that gives you a DevTools address, with whatever saved sign-in, proxy location and recording that service offers.
+
+```sh
+# Browserbase: the connect address of a session you created, with its key in it
+AICTORS_BROWSER_URL='wss://connect.browserbase.com/?signingKey=...' npx aictors run checkout
+
+# Cloudflare Browser Run: the key goes in a header, so it has a variable of its own
+AICTORS_BROWSER_URL='wss://api.cloudflare.com/client/v4/accounts/<id>/browser-run/devtools/browser?keep_alive=600000' \
+AICTORS_BROWSER_TOKEN='...' npx aictors run checkout
+```
+
+`AICTORS_BROWSER_TOKEN` is sent as `Authorization: Bearer <token>` when connecting. Set it only when the service asks for one; without `AICTORS_BROWSER_URL` it is refused.
+
+It works for Studio, `aictors run` and your coding agent alike: set the variables where that command starts (for an agent, in the environment of its MCP server). An address for one session needs setting afresh for the next; Cloudflare's, above, opens a new browser for each run, with no sign-in. Allow for pauses while the model thinks: a service may end a session that is idle for longer than its limit (`keep_alive`, in Cloudflare's).
+
+- **The address and the token are secrets.** The address usually carries a key, so both come from the environment only: Aictors never saves them, shows them or sends them to a model. Error messages and `aictors doctor` name the browser's host and nothing more. The address has to be `wss://`, except for a browser on this computer.
+- **Your product needs a public address.** A hosted browser cannot reach `localhost`, so a run whose address is local or private stops before it starts. Point `local_base_url` at a preview deployment, or leave it out to use the checklist's own URL.
+- **The browser is used as it is.** The run works in the browser's default context and its first tab, with whatever that session is signed in to. No profile is kept here, so `persist_login` changes nothing: keep the sign-in with the service. The viewport and touch come from the checklist; the locale, the proxy and `headless` are up to the remote browser. Use one set aside for testing, never the Chrome you browse with.
+- **The same safety rules apply**, to every tab, pop-up and redirect.
+- **When the run ends, Aictors disconnects.** It does not close the browser or its tabs, so when the session ends is up to the service: Cloudflare's stays open, and counts as browser time, until its `keep_alive` runs out. Its recording is ready only then. End the session with the service if you want it over sooner.
+
 ## Safety
 
-- Every run gets a fresh Chrome profile, deleted afterwards. An actor with `persist_login` keeps its own profile in `~/.aictors/profiles/<project>/<actor>` (the project as a short hash of its path, so two projects with the same actor name never share cookies), never yours.
+- Every run gets a fresh Chrome profile, deleted afterwards (unless it uses [a remote browser](#a-remote-browser)). An actor with `persist_login` keeps its own profile in `~/.aictors/profiles/<project>/<actor>` (the project as a short hash of its path, so two projects with the same actor name never share cookies), never yours.
 - The browser reaches local and private addresses only for the product you are testing: the exact origins (scheme, host and port) of the checklist's URL and `local_base_url`. The rule holds however the browser gets there, by a link, a script, a popup, a frame or a redirect; a redirect's request is still sent, but the page is cleared before any tool reads it.
 - With `safety` at `third_party` (the default), on any other site the actor refuses to pay, subscribe, create an account or type a password or card number. Set it to `off` when your product signs in on another domain.
 - The viewer listens on `127.0.0.1` only (port 4747, or the next free one), answers only to its own Host header, needs the key from the printed link (kept as an HttpOnly, SameSite=Strict cookie), sends no CORS headers and serves files from `.aictors/` only. Its one control is Stop.

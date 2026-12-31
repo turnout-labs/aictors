@@ -59,7 +59,7 @@ import {
   questionnaireText,
   scoreInterview,
 } from './interview.ts';
-import { rebase } from './rebase.ts';
+import { BROWSER_URL_ENV, remoteBrowser } from './remote-browser.ts';
 import { findStudio, studioLink } from './studio-link.ts';
 import { startUi, type UiExtension, type UiServer } from './ui-server.ts';
 import { resolveSkippedChecks } from './vendor/scoring/conditions.ts';
@@ -70,8 +70,6 @@ import {
   scoreChecklistRun,
 } from './vendor/scoring/scoring.ts';
 import { usabilityItems } from './vendor/usability/usability.ts';
-
-export { rebase };
 
 export const PACKAGE = `${pkg.name}@${pkg.version}`;
 
@@ -148,8 +146,16 @@ type Active = {
 type ChecklistActive = Extract<Active, { kind: 'checklist' }>;
 type InterviewActive = Extract<Active, { kind: 'interview' }>;
 
+/** The checklist URL with its origin swapped for `local_base_url`. */
+export function rebase(url: string, localBase: string | null | undefined): string {
+  if (!localBase) return url;
+  const target = new URL(url);
+  // Not `target.host = base.host`: that keeps the checklist's port when the base has none.
+  return new URL(target.pathname + target.search + target.hash, new URL(localBase).origin).href;
+}
+
 /** `20261103-142210`, in local time, so folders sort by when they started. */
-export function stamp(date = new Date()): string {
+function stamp(date = new Date()): string {
   const p = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}-${p(date.getHours())}${p(date.getMinutes())}${p(date.getSeconds())}`;
 }
@@ -168,7 +174,8 @@ function ago(iso: string | null): string {
 
 export class LocalSession {
   readonly root: string;
-  private readonly launch: Launch;
+  /** Replaces the browser a run gets by default (`openBrowser`), in tests. */
+  private readonly launch: Launch | undefined;
   private active: Active | null = null;
   private ui: UiServer | null = null;
   /** The run this session last finished, so a second finish_run is answered, not refused. */
@@ -191,7 +198,7 @@ export class LocalSession {
     extension?: UiExtension;
   }) {
     this.root = sdDir(options.project);
-    this.launch = options.launch ?? PlaywrightDriver.launch;
+    this.launch = options.launch;
     this.runnerFields = options.runner ?? {};
     this.ui = options.ui ?? null;
     this.sharedUi = Boolean(options.ui);
@@ -313,10 +320,9 @@ export class LocalSession {
         revision: RUN_REVISION,
         id: '',
         runner: {
-          // `local`, unless the cloud's container says otherwise.
-          kind: 'local',
           ...this.runnerFields,
           ...(this.client ? { client: this.client } : {}),
+          kind: 'local',
           package: PACKAGE,
           judged: false,
         },
@@ -387,7 +393,10 @@ export class LocalSession {
    * Chrome for a run or an interview, on a fresh profile (or the actor's kept
    * one), with private addresses refused except the app under test's exact
    * origins: trusting localhost:3000 must not open every other local service
-   * (the viewer, a database console) to the actor.
+   * (the viewer, a database console) to the actor. With AICTORS_BROWSER_URL set
+   * the browser is a remote one: no profile is made here, and unless it is on
+   * this computer no private address is trusted, since it would be another
+   * network's.
    */
   private async openBrowser(input: {
     config: Config;
@@ -402,9 +411,18 @@ export class LocalSession {
     >
   > {
     const { config, actor, browserConfig } = input;
+    const remote = this.launch ? null : remoteBrowser();
+    const elsewhere = remote !== null && !remote.loopback;
+    const start = new URL(input.urls[0]!);
+    if (elsewhere && isPrivateHost(start.hostname)) {
+      throw new Error(
+        `The remote browser at ${remote.host} cannot reach ${start.origin}, which is only on this computer or its network. Point local_base_url in .aictors/aictors.json at a public address, or unset ${BROWSER_URL_ENV} to use Chrome here.`
+      );
+    }
     const trusted = [...input.urls, config.local_base_url]
       .filter((u): u is string => Boolean(u))
-      .map((u) => new URL(u));
+      .map((u) => new URL(u))
+      .filter((u) => !elsewhere || !isPrivateHost(u.hostname));
     const trustedOrigins = new Set(trusted.map((u) => u.origin));
     const refuseNavigation = (href: string) => {
       const url = URL.parse(href);
@@ -418,24 +436,31 @@ export class LocalSession {
       allowPrivateHosts: true,
       checkNavigation: refuseNavigation,
     };
-    const tempProfile = actor.persist_login
-      ? null
-      : await mkdtemp(join(tmpdir(), 'aictors-profile-'));
-    // Kept per project: two projects with a `shopper` must not share its cookies.
-    const project = createHash('sha256').update(this.root).digest('hex').slice(0, 12);
-    const profileDir =
-      tempProfile ?? join(homedir(), '.aictors', 'profiles', project, input.actorSlug);
-    await mkdir(profileDir, { recursive: true });
+    const page = {
+      viewport: toolOptions.viewport,
+      touch: browserConfig?.touch ?? preset.touch,
+      refuseNavigation,
+    };
+    // A remote browser is signed in to whatever its own session is.
+    const tempProfile =
+      remote || actor.persist_login ? null : await mkdtemp(join(tmpdir(), 'aictors-profile-'));
     let driver: LocalDriver;
     try {
-      driver = await this.launch({
-        profileDir,
-        headless: config.headless,
-        viewport: toolOptions.viewport,
-        touch: browserConfig?.touch ?? preset.touch,
-        locale: browserConfig?.locale,
-        refuseNavigation,
-      });
+      if (remote) {
+        driver = await PlaywrightDriver.connect(remote, page);
+      } else {
+        // Kept per project: two projects with a `shopper` must not share its cookies.
+        const project = createHash('sha256').update(this.root).digest('hex').slice(0, 12);
+        const profileDir =
+          tempProfile ?? join(homedir(), '.aictors', 'profiles', project, input.actorSlug);
+        await mkdir(profileDir, { recursive: true });
+        driver = await (this.launch ?? PlaywrightDriver.launch)({
+          ...page,
+          profileDir,
+          headless: config.headless,
+          locale: browserConfig?.locale,
+        });
+      }
     } catch (err) {
       if (tempProfile) await rm(tempProfile, { recursive: true, force: true });
       throw err;

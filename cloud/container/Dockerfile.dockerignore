@@ -1,6 +1,0 @@
-*
-!package.json
-!pnpm-lock.yaml
-!pnpm-workspace.yaml
-!src
-!cloud/container
