@@ -653,7 +653,7 @@
         margin: 0;
         padding: 0;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
         align-items: start;
       }
@@ -669,6 +669,24 @@
         margin: var(--space-3) 0 var(--space-4);
         font: 400 1.125rem/1.4 var(--font-display);
         letter-spacing: -0.01em;
+      }
+      .real details {
+        border-top: 1px solid var(--border);
+        padding-top: var(--space-3);
+      }
+      .real details ul {
+        margin-top: var(--space-3);
+      }
+      .real summary {
+        cursor: pointer;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      .real summary:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 3px;
       }
       @media (max-width: 1000px) {
         ul.real {
@@ -1211,10 +1229,262 @@
         <section id="real" aria-labelledby="real-h">
           <h2 id="real-h">Tried on sites you know</h2>
           <p class="sub">
-            Three real runs on public pages, shown as the actors reported them, passes included.
-            Each took about a minute. Imagine the same on the pages only you can change.
+            Eight real runs on public pages of products you probably use. Five of the eight turned
+            up something to fix: six failed checks out of 34, each with the evidence beside it. The
+            other three passed everything, and we show those too. Each run took about a minute.
           </p>
           <ul class="real">
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Slack: can I work out what to buy?</p>
+                  <span class="stamp lead fail">2 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 60%"></span>
+                  <span class="failed" style="width: 40%"></span>
+                </div>
+                <p class="who">
+                  Cautious beginner on
+                  <a href="https://slack.com/pricing" rel="nofollow noopener">slack.com/pricing</a>
+                </p>
+                <blockquote>
+                  “I can see the prices and what the free plan leaves out. I could not tell what
+                  several listed features mean, and nothing on the page says how to cancel or
+                  whether I would get money back.”
+                </blockquote>
+                <ul>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>Plan differences are described without unexplained terms</b>Every plan
+                      card, Free included, lists “SAML-based single sign-on”, “SCIM user management”
+                      and “EMM integration support”. Unlike the items above them, they have no “More
+                      information” button.</span
+                    >
+                  </li>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>The page says how to cancel or whether you get a refund</b>Seven questions
+                      cover paying, discounts and adding people, and none covers stopping. The words
+                      cancel and refund do not appear on the page.</span
+                    >
+                  </li>
+                </ul>
+                <details>
+                  <summary>See the 3 checks that passed</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>Each paid plan shows a price per person</b>Cites “per user / month, when
+                        paying monthly”. Pro shows “$8.75” and “$4.38” side by side under “50% OFF
+                        FOR 3 MONTHS*”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says what the free plan cannot do</b>Cites “90 days of message
+                        history”, with “Up to 10 apps” and “1:1 meetings”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>You can ask a question without an account</b>“TALK TO SALES” opens a
+                        form with no sign-in, and a number to call.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Shopify: the full cost of the cheapest plan</p>
+                  <span class="stamp lead fail">1 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 80%"></span>
+                  <span class="failed" style="width: 20%"></span>
+                </div>
+                <p class="who">
+                  Comparison shopper on
+                  <a href="https://www.shopify.com/pricing" rel="nofollow noopener"
+                    >shopify.com/pricing</a
+                  >
+                </p>
+                <blockquote>
+                  “Every price I needed is on the page, though the fee for another payment provider
+                  is deep in the comparison table. It does not say whether a yearly payment is
+                  refunded if I cancel.”
+                </blockquote>
+                <ul>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>The page says how to cancel and whether you get a refund</b>It says
+                      “simply cancel your account”. The word refund does not appear on the pricing
+                      page, and yearly billing means paying 12 months up front.</span
+                    >
+                  </li>
+                </ul>
+                <details>
+                  <summary>See the 4 checks that passed</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The monthly price is shown for monthly and yearly billing</b>Basic shows
+                        “$29/mo” with “Pay yearly” on and “$39/mo” with it off.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The card rate is shown as a number</b>Cites “Card rates from 2.9% + 30¢
+                        USD”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The fee for another payment provider is a number</b>Far down the
+                        comparison table: “Third-party transaction fees”, 2% on Basic. The plan
+                        cards do not mention it.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says what you pay when the offer ends</b>Cites “$1 per month for the
+                        first 3 months, then switch to standard monthly pricing”.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Figma: what will a team of five cost?</p>
+                  <span class="stamp lead fail">1 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 75%"></span>
+                  <span class="failed" style="width: 25%"></span>
+                </div>
+                <p class="who">
+                  Comparison shopper on
+                  <a href="https://www.figma.com/pricing/" rel="nofollow noopener"
+                    >figma.com/pricing</a
+                  >
+                </p>
+                <blockquote>
+                  “Seat prices and the monthly and yearly difference are clear: $90 a month for my
+                  team, or $72 billed yearly. I could not find how many files the free plan allows.”
+                </blockquote>
+                <ul>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>The free plan’s limits are stated with numbers</b>Starter says “Free
+                      limited access to Figma products” and numbers only its AI credits.
+                      Professional offers “Unlimited files and projects”, but no file limit is given
+                      for the free plan, even with every row of the comparison table showing.</span
+                    >
+                  </li>
+                </ul>
+                <details>
+                  <summary>See the 3 checks that passed</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>Each paid seat has a price</b>Cites “Full seat $16/mo”, “Dev seat
+                        $12/mo” and “Collab seat $3/mo”, billed yearly.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>Monthly and yearly prices can both be seen</b>A switch on the
+                        Professional plan: the Full seat reads “$20/mo” monthly and “$16/mo”
+                        yearly.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says how to cancel or downgrade</b>In the questions at the foot of
+                        the page. Organization and Enterprise must “contact our Sales team”. Refunds
+                        are not mentioned.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Notion: to the prices by keyboard</p>
+                  <span class="stamp lead fail">1 failed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 75%"></span>
+                  <span class="failed" style="width: 25%"></span>
+                </div>
+                <p class="who">
+                  Keyboard-only user on
+                  <a href="https://www.notion.com/" rel="nofollow noopener">notion.com</a>
+                </p>
+                <blockquote>
+                  “Menus, the pricing link and the billing switch all work from the keyboard. There
+                  is no skip link, so every page starts with a trip through the whole header.”
+                </blockquote>
+                <ul>
+                  <li class="fail">
+                    <span class="stamp fail">Fail</span>
+                    <span
+                      ><b>The first Tab reaches a skip link</b>The first Tab focused the logo in the
+                      middle of the header and the second “Product”. No skip link appeared, and none
+                      could be found on the page.</span
+                    >
+                  </li>
+                </ul>
+                <details>
+                  <summary>See the 3 checks that passed</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>A menu opens from the keyboard</b>Enter opened “Resources” and the next
+                        Tab focused its first link, with a clear outline.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The pricing page opens from the header</b>One Tab after closing the menu
+                        reached “Pricing”, and Enter opened it.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The billing switch works from the keyboard</b>The left arrow key changed
+                        it to “Pay monthly”: Plus went from “$10” to “$12 per seat / month”.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </div>
+            </li>
             <li>
               <div class="run-sheet">
                 <header>
@@ -1237,28 +1507,6 @@
                   pricing.”
                 </blockquote>
                 <ul>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>The standard card rate is on the first screen</b>Cites “2.9% + $0.30”
-                      under Payments.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>Extra fees are stated with numbers</b>One click deeper, on “See pricing
-                      details”: “+ 1.5% for international card transactions”.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>It says whether there are setup fees or a contract</b>In a closed question
-                      at the foot of the page: “Stripe does not charge setup fees or any other
-                      hidden fees like closure fees.”</span
-                    >
-                  </li>
                   <li class="fail">
                     <span class="stamp fail">Fail</span>
                     <span
@@ -1268,6 +1516,89 @@
                     >
                   </li>
                 </ul>
+                <details>
+                  <summary>See the 3 checks that passed</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The standard card rate is on the first screen</b>Cites “2.9% + $0.30”
+                        under Payments.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>Extra fees are stated with numbers</b>One click deeper, on “See pricing
+                        details”: “+ 1.5% for international card transactions”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says whether there are setup fees or a contract</b>In a closed
+                        question at the foot of the page: “Stripe does not charge setup fees or any
+                        other hidden fees like closure fees.”</span
+                      >
+                    </li>
+                  </ul>
+                </details>
+              </div>
+            </li>
+            <li>
+              <div class="run-sheet">
+                <header>
+                  <p class="name">Vercel: what if we go over?</p>
+                  <span class="stamp lead">4 of 4 passed</span>
+                </header>
+                <div class="meter" aria-hidden="true">
+                  <span class="passed" style="width: 100%"></span>
+                </div>
+                <p class="who">
+                  Busy manager on
+                  <a href="https://vercel.com/pricing" rel="nofollow noopener"
+                    >vercel.com/pricing</a
+                  >
+                </p>
+                <blockquote>
+                  “I got finance their answer without leaving the page: the plan price, what is
+                  included, what going over costs and that spending can be capped. The price per
+                  extra developer is only in the table lower down.”
+                </blockquote>
+                <details>
+                  <summary>See all 4 checks</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The team plan’s price is on the first screen</b>Cites “Regular price
+                        $25”. The card does not say how many people that covers: the table lists
+                        “Developer seat” at “$20 / month”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>What the plan includes is stated with numbers</b>Cites “$20 of included
+                        usage credit”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The price of going over is stated</b>On the same page: Function
+                        Invocations at “$0.60 per 1M”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says whether you can cap spending</b>Cites “Set a limit, get alerts,
+                        and we’ll stop usage before you go over budget.”</span
+                      >
+                    </li>
+                  </ul>
+                </details>
               </div>
             </li>
             <li>
@@ -1287,37 +1618,40 @@
                   “A newcomer can tell who it is for, sees one next step and reaches every price and
                   the free plan limits in one click.”
                 </blockquote>
-                <ul>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>The first screen says what it is and who it is for</b>Cites the headline
-                      “Where your teams plan, build, and review software”, though no line names the
-                      kind of tool.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>There is one clear next step without scrolling</b>Cites “Get started”
-                      under the headline.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>The price is within two clicks</b>One click on “Pricing”: “Basic $10 per
-                      user/month”, “Billed yearly”.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>It says what you get free</b>Cites “Free $0”, with “Unlimited members”, “2
-                      teams” and “250 issues”.</span
-                    >
-                  </li>
-                </ul>
+                <details>
+                  <summary>See all 4 checks</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The first screen says what it is and who it is for</b>Cites the headline
+                        “Where your teams plan, build, and review software”, though no line names
+                        the kind of tool.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>There is one clear next step without scrolling</b>Cites “Get started”
+                        under the headline.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The price is within two clicks</b>One click on “Pricing”: “Basic $10 per
+                        user/month”, “Billed yearly”.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>It says what you get free</b>Cites “Free $0”, with “Unlimited members”,
+                        “2 teams” and “250 issues”.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
               </div>
             </li>
             <li>
@@ -1333,44 +1667,52 @@
                   Keyboard-only user on
                   <a href="https://github.com/" rel="nofollow noopener">github.com</a>
                 </p>
-                <blockquote>“Everything I tried works without a mouse.”</blockquote>
-                <ul>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown at the
-                      top left.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>A menu opens from the keyboard</b>Enter opened “Products” and the next Tab
-                      focused its first link.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>Escape closes the menu</b>Focus went back to the “Products” button.</span
-                    >
-                  </li>
-                  <li class="pass">
-                    <span class="stamp">Pass</span>
-                    <span
-                      ><b>The sign-up button can be reached</b>Ten Tab presses from a fresh page
-                      landed on “Sign up”, with a visible outline.</span
-                    >
-                  </li>
-                </ul>
+                <blockquote>
+                  “Everything I tried works without a mouse: a skip link on the first Tab, menus
+                  that open and close from the keyboard, and a sign-up button in the tab order.”
+                </blockquote>
+                <details>
+                  <summary>See all 4 checks</summary>
+                  <ul>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The first Tab reaches a skip link</b>Cites “Skip to content”, shown at
+                        the top left.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>A menu opens from the keyboard</b>Enter opened “Products” and the next
+                        Tab focused its first link.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>Escape closes the menu</b>Focus went back to the “Products”
+                        button.</span
+                      >
+                    </li>
+                    <li class="pass">
+                      <span class="stamp">Pass</span>
+                      <span
+                        ><b>The sign-up button can be reached</b>Ten Tab presses from a fresh page
+                        landed on “Sign up”, with a visible outline.</span
+                      >
+                    </li>
+                  </ul>
+                </details>
               </div>
             </li>
           </ul>
           <p class="install">
             <span
-              >Run on 31 December 2026 with the personas below, played by a coding agent. Sites
-              change, so a run today may differ. Aictors is not affiliated with these companies, and
-              their names belong to their owners.</span
+              >Run on 31 December 2026 with the personas below, played by a coding agent, on public
+              pages only and without signing up. A fail means that persona could not find or do
+              something on that day: sites change, so a run today may differ. Aictors is not
+              affiliated with these companies, and their names belong to their owners.</span
             >
           </p>
         </section>
