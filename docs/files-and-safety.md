@@ -103,7 +103,7 @@ It works for Studio, `aictors run` and your coding agent alike: set the variable
 
 ## Measurements and comparing runs
 
-While a checklist run goes, the browser measures each page of your product once, with no model involved, just before the actor first acts on it (clicks, types, scrolls, cites evidence there or leaves). It waits up to a few seconds for the page to finish loading its content first. It writes `audits.json` (`"format": "aictors.audits/1"`). Each entry in `pages` has:
+While a checklist run goes, the browser measures each page of your product, with no model involved, while the actor is thinking. The numbers kept are from before the actor first acts on the page, so they do not depend on what it did there. It writes `audits.json` (`"format": "aictors.audits/1"`). Each entry in `pages` has:
 
 - `url`, without its query or fragment, and `at`.
 - `load`: time to first byte, the largest content shown (`lcp_ms`) and layout shift (`cls`). It is `null` for a page reached without a document load, such as a client-side route.
@@ -114,17 +114,17 @@ Only the product under test is measured (its address, with or without `www.`), n
 
 Steps, pages visited, times the actor went back, fields filled in and time spent waiting are counted from `activity.jsonl`, so runs made since the log began recording each step's page have them too.
 
-A page still loading its content when the actor goes on is recorded with `"settled": false` and no numbers, since half a page would look fast and free of problems. That covers content that takes longer than about three seconds, a request the page holds open from the start (a long poll), and an analytics service Aictors does not know that never answers. An app that only asks for its content a couple of seconds after going quiet can still be measured too early.
+A page still loading its content when the actor goes on is recorded with `"settled": false` and no numbers, since half a page would look fast and free of problems. It happens when content is slow, when the actor acts within a moment of arriving, when a page holds a request open from the start (a long poll), and when an analytics service Aictors does not know never answers. An app that only asks for its content a couple of seconds after going quiet can still be measured too early. A page that answers with an HTTP error is not recorded.
 
-Measuring adds about half a second to the first action on most pages, up to about three on a page still loading, and more on a very large one. It is not counted in the run's own times. When a stopped run is resumed, each page is measured again as the actor reaches it.
+Measuring never makes an action wait for content, so it does not change what the actor clicks. It normally adds nothing to an action; one that comes while a large page is being checked can wait up to about 1.5 seconds. Leaving a page by its address, or finishing on it, can wait about 3 seconds for its content, and longer on a very large page. When a stopped run is resumed, each page is measured again as the actor reaches it.
 
 A run is compared with the finished run of the same checklist before it, or one you pick. The actor is an AI model, so two runs of a product that has not changed still differ a little. Aictors would rather say it does not know than call that a change:
 
 - A number's **usual range** comes from up to ten earlier runs like this one, besides the one it is compared with: the same actor, address, model, screen, instructions, browser and checks, with the same results. It takes at least five of them, and the range is wider than those runs alone, to allow for chance.
 - A number is **better** or **worse** only when the run it is compared with was inside that range, this one is outside it, and the two are well apart.
-- **Within the usual range** does not prove nothing changed: with only a few earlier runs, or a product whose speed varies a lot, even a page twice as slow can fall inside it. More runs make it sharper.
+- **Within the usual range** does not prove nothing changed: with only a few earlier runs, or a product whose speed varies a lot, even a page twice as slow can fall inside it. A big change you made yourself among those earlier runs widens it too. More runs since then make it sharper.
 - Otherwise it is **unclear**: too few runs like this one, or the two did not cover the same ground. An actor that gave up early took fewer steps, and that is not an improvement.
-- An accessibility problem found by only one of the two runs is **new** or **resolved**, or, when earlier runs show it on and off, **comes and goes**.
+- An accessibility problem found by only one of the two runs is **new** or **resolved**, or, when earlier runs show it on and off, **comes and goes**. How many elements it affects is recorded, but not judged.
 - A check whose wording changed is marked as reworded, not as fixed or broken.
 - A run that was stopped and resumed holds more than one attempt, so its steps are not compared.
 

@@ -175,6 +175,8 @@ test('what the actor opens or cites on a page does not change its measurements',
   const started = await startInChrome(t, dir);
   if (!started) return;
   const { session, id } = started;
+  // As long as a model takes to think, at the least.
+  await new Promise((ok) => setTimeout(ok, 1_500));
   await clickButton(session, 'More');
   const before = await auditsText(dir, id);
   await session.evaluateCheck({
@@ -371,7 +373,7 @@ test('a page that moves on while it is measured gives way to the one it moved to
   await session.close();
 });
 
-test('a page that never holds still is left out, after two tries before one action', async () => {
+test('a page that never holds still is left out', async () => {
   const dir = await project();
   const { launch, tried } = fakeBrowser(async (url) => audited(`${url.split('?')[0]}elsewhere`));
   const session = new LocalSession({ project: dir, launch });
@@ -379,43 +381,27 @@ test('a page that never holds still is left out, after two tries before one acti
   // Not tried again: by now the actor has acted on it.
   for (let i = 0; i < 3; i++) await session.browserTool('key', { text: 'Tab' });
   await session.close();
-  assert.equal(tried.length, 2);
+  assert.equal(tried.length, 1);
   assert.equal(await auditsText(dir, id), null);
 });
 
-test('Stop ends the wait for a page, and nothing more is done to it', async () => {
+test('Stop ends the wait for a page, and the actor goes nowhere', async () => {
   const dir = await project();
-  // Hangs until it is told to give up, as a driver's wait does; then until later.
+  // Hangs until it is told to give up, as a driver's wait does.
   const fake = fakeBrowser(
     (_url, { signal }) =>
       new Promise((ok) => signal!.addEventListener('abort', () => ok(null), { once: true }))
   );
   const session = new LocalSession({ project: dir, launch: fake.launch });
   const id = runId(await session.startRun({ checklist: 'shop' }));
-  for (const act of [
-    () => session.browserTool('navigate', { url: `${base}/bought` }).then((r) => r.text),
-    () =>
-      session
-        .evaluateCheck({
-          check: 'heading',
-          status: 'failed',
-          evidence: 'None.',
-          locator: { text: 'Shop' },
-        })
-        .catch((err: Error) => err.message),
-  ]) {
-    const acting = act();
-    await new Promise((ok) => setTimeout(ok, 50));
-    await writeFile(join(dir, '.aictors', '.live', 'stop'), id);
-    const at = performance.now();
-    assert.match(await acting, /stopped from the viewer/);
-    assert.ok(performance.now() - at < 1_500);
-    // The actor's session carries the run on, in the same browser.
-    await rm(join(dir, '.aictors', '.live', 'stop'));
-    await session.startRun({ checklist: 'shop', resume: true });
-  }
+  const going = session.browserTool('navigate', { url: `${base}/bought` });
+  await new Promise((ok) => setTimeout(ok, 50));
+  await writeFile(join(dir, '.aictors', '.live', 'stop'), id);
+  const at = performance.now();
+  assert.match((await going).text, /stopped from the viewer/);
+  assert.ok(performance.now() - at < 1_500);
   const log = await readFile(join(dir, '.aictors', 'runs', id, 'activity.jsonl'), 'utf8');
-  assert.doesNotMatch(log, /bought|evaluate_check/);
+  assert.doesNotMatch(log, /bought/);
   await session.close();
 });
 

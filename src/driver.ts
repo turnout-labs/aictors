@@ -272,8 +272,10 @@ export type LocalDriver = BrowserDriver & {
   takeWaits?(): PageWait[];
   /** A small JPEG of the active tab's viewport, or null when there is none. */
   thumbnail?(): Promise<Uint8Array | null>;
-  /** The active tab's page, measured (audit.ts), or null when there is nothing to measure. */
-  audit?(options: AuditOptions): Promise<PageAudit | null>;
+  /** The active tab's page, measured (audit.ts), `error` when it is an error page, or null when there is nothing to measure. */
+  audit?(options: AuditOptions): Promise<PageAudit | 'error' | null>;
+  /** Whether the active tab still waits for its content. Asks the page nothing, so it takes no time. */
+  loading?(): boolean;
 };
 
 export class PlaywrightDriver implements LocalDriver {
@@ -429,7 +431,12 @@ export class PlaywrightDriver implements LocalDriver {
     return Buffer.from(data, 'base64');
   }
 
-  async audit(options: AuditOptions): Promise<PageAudit | null> {
+  loading(): boolean {
+    const page = this.context.activePage()?.raw;
+    return page ? watchOf(page).waiting() : false;
+  }
+
+  async audit(options: AuditOptions): Promise<PageAudit | 'error' | null> {
     const page = this.context.activePage()?.raw;
     return page ? auditPage(await this.cdpSession(page), watchOf(page), options) : null;
   }

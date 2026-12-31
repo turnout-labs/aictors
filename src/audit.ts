@@ -13,11 +13,7 @@ import { createRequire } from 'node:module';
 
 import { AuditIssueSchema, type PageAudit } from './metrics.ts';
 
-/** Chrome stops axe-core after this long, so a huge page is not kept busy after the run moves on. */
-const AXE_TIMEOUT_MS = 3_000;
-/** A page gets this long for its content to come in... */
-const CONTENT_WAIT_MS = 3_000;
-/** ...and, once it has, this long to stop adding to itself. */
+/** Once its content is in, a page gets this long to stop adding to itself. */
 const PAUSE_LIMIT_MS = 1_000;
 /** Kept back from the caller's time to read the page's address once more and answer. */
 const ANSWER_MS = 250;
@@ -132,12 +128,12 @@ export class ContentWatch {
   }
 
   /** Waits until nothing is on its way, or until `until`, or the signal. */
-  async settle(until: number, signal?: AbortSignal): Promise<void> {
+  async settle(until: number, images: boolean, signal?: AbortSignal): Promise<void> {
     // One request often leads to another, so a moment without any.
     let quiet = performance.now();
     for (let now = quiet; now < until && now - quiet < 100; now = performance.now()) {
       if (signal?.aborted) return;
-      if (this.waiting(true, PATIENCE_MS)) quiet = now;
+      if (this.waiting(images, PATIENCE_MS)) quiet = now;
       await new Promise((ok) => setTimeout(ok, 25));
     }
   }
@@ -146,13 +142,24 @@ export class ContentWatch {
 export type AuditOptions = {
   /** All the time there is, waiting included. What is measured by then is returned. */
   timeoutMs: number;
-  /** Ends the waiting, with nothing measured. */
+  /** How much of it may go on waiting for the page's content to come in. */
+  contentMs: number;
+  /** The most Chrome may be kept busy with the accessibility check. */
+  checkMs: number;
+  /** Ends the waiting, with nothing measured. A check that has begun is seen through. */
   signal?: AbortSignal;
+  /**
+   * Told what is known so far: first that the page is loading (`settled:
+   * false`), then, as the accessibility check begins, everything but its issues
+   * (`checking`), then, if images are still open, everything but the largest paint.
+   */
+  progress?: (audit: PageAudit, checking?: boolean) => void;
 };
 
 /**
  * Measures the page a DevTools session is on, main frame only, once its content
- * has come in. Null when it is not a web page, or moved on meanwhile. A page
+ * has come in. Null when it is not a web page, or moved on meanwhile, and
+ * `error` when the server answered with an error, which is not the page. A page
  * still loading at the end of the wait is only said to be (`settled: false`).
  * An image still open does not make it so, since its fields and markup are all
  * there, but leaves out the largest paint, which that image may yet be.
@@ -160,13 +167,15 @@ export type AuditOptions = {
 export async function auditPage(
   cdp: CDPSession,
   content: ContentWatch,
-  { timeoutMs, signal }: AuditOptions
-): Promise<PageAudit | null> {
+  { timeoutMs, contentMs, checkMs, signal, progress }: AuditOptions
+): Promise<PageAudit | 'error' | null> {
   const deadline = performance.now() + timeoutMs - ANSWER_MS;
   const left = () => Math.max(0, Math.round(deadline - performance.now()));
-  const contentDeadline = Math.min(deadline, performance.now() + CONTENT_WAIT_MS);
-  await content.settle(contentDeadline, signal);
-  if (signal?.aborted) return null;
+  const contentDeadline = Math.min(deadline, performance.now() + contentMs);
+  const stopped = new Promise<null>((ok) => {
+    if (signal?.aborted) ok(null);
+    signal?.addEventListener('abort', () => ok(null), { once: true });
+  });
 
   const { frameTree } = await cdp.send('Page.getFrameTree');
   const { executionContextId } = await cdp.send('Page.createIsolatedWorld', {
@@ -185,55 +194,73 @@ export async function auditPage(
     if (exceptionDetails) throw new Error('The audit script failed in the page.');
     return result.value as unknown;
   };
-  const measure = async () => {
-    const limits = {
+  const measure = (limits: { parseMs: number; pauseMs: number }) =>
+    Promise.race([
+      run(`(${measureInPage.toString()})(${JSON.stringify(limits)})`) as ReturnType<
+        typeof measureInPage
+      >,
+      stopped,
+    ]);
+  const entry = (page: { url: string; load: PageAudit['load'] }): PageAudit => ({
+    url: page.url,
+    at: new Date().toISOString(),
+    load: page.load && { ttfb_ms: page.load.ttfb_ms, lcp_ms: null, cls: null },
+    settled: false,
+    fields: null,
+    issues: null,
+  });
+
+  const first = await measure({ parseMs: 0, pauseMs: 0 });
+  if (!first) return null;
+  if (first.status >= 400) return 'error';
+  progress?.(entry(first));
+
+  let measured: Awaited<ReturnType<typeof measure>>;
+  // What was drawn can ask for more: go round again while there is time.
+  do {
+    await content.settle(contentDeadline, false, signal);
+    if (signal?.aborted) return null;
+    measured = await measure({
       parseMs: Math.max(0, Math.round(contentDeadline - performance.now())),
       pauseMs: Math.min(PAUSE_LIMIT_MS, left()),
-    };
-    return (await run(`(${measureInPage.toString()})(${JSON.stringify(limits)})`)) as Awaited<
-      ReturnType<typeof measureInPage>
-    >;
-  };
-  let measured = await measure();
-  // What was drawn can ask for more: go round again while there is time.
-  while (measured && content.waiting(false, PATIENCE_MS) && performance.now() < contentDeadline) {
-    await content.settle(contentDeadline, signal);
-    if (signal?.aborted) return null;
-    measured = await measure();
-  }
+    });
+  } while (measured && content.waiting(false, PATIENCE_MS) && performance.now() < contentDeadline);
   if (!measured || signal?.aborted) return null;
-  const { url, load, fields } = measured;
-  const settled = measured.parsed && !content.waiting();
-  const imagesOpen = content.waiting(true);
-
-  const issues = settled ? await checkPage(run, left).catch(() => null) : null;
   // A client-side route may have swapped the page underneath. (A document load
   // took this world with it, so this throws.)
-  if ((await run('location.origin + location.pathname')) !== url) return null;
-  const at = new Date().toISOString();
-  if (!settled) {
-    const ttfb = load && { ttfb_ms: load.ttfb_ms, lcp_ms: null, cls: null };
-    return { url, at, load: ttfb, settled, fields: null, issues: null };
-  }
-  return {
-    url,
-    at,
-    load: load && (imagesOpen ? { ...load, lcp_ms: null } : load),
-    settled,
+  const { url } = measured;
+  const moved = async () => (await run('location.origin + location.pathname')) !== url;
+  if (!measured.parsed || content.waiting()) return (await moved()) ? null : entry(measured);
+
+  const { load, fields } = measured;
+  const settled: PageAudit = {
+    ...entry(measured),
+    load: load && (content.waiting(true) ? { ...load, lcp_ms: null } : load),
+    settled: true,
     fields,
-    issues,
   };
+  progress?.(settled, true);
+  settled.issues = await checkPage(run, checkMs, left).catch(() => null);
+  if (await moved()) return null;
+  if (!load || settled.load?.lcp_ms !== null || !content.waiting(true)) return settled;
+  // The images last, since all else is known: only the largest paint waits for them.
+  progress?.({ ...settled });
+  await content.settle(contentDeadline, true, signal);
+  if (signal?.aborted || content.waiting(true)) return settled;
+  const painted = await measure({ parseMs: 0, pauseMs: 0 });
+  return painted?.url === url ? { ...settled, load: painted.load } : settled;
 }
 
 /** The accessibility check, in what time is left. Null without the time, or on a page too big for it. */
 async function checkPage(
   run: (expression: string, stopAfterMs?: number) => Promise<unknown>,
+  checkMs: number,
   left: () => number
 ): Promise<PageAudit['issues']> {
   const axe = await loadAxe();
   if (left() < 500) return null;
   await run(`${axe}\n;0`);
-  const budget = Math.min(AXE_TIMEOUT_MS, left() - ANSWER_MS);
+  const budget = Math.min(checkMs, left() - ANSWER_MS);
   if (budget <= 0) return null;
   // Chrome does not answer an evaluation it stopped while a promise was pending.
   let timer: NodeJS.Timeout | undefined;
@@ -284,7 +311,7 @@ async function measureInPage(limits: { parseMs: number; pauseMs: number }) {
       ok();
     };
     const limit = setTimeout(settled, limits.pauseMs);
-    let pause = setTimeout(settled, 100);
+    let pause = setTimeout(settled, Math.min(100, limits.pauseMs));
     const observer = new MutationObserver(() => {
       clearTimeout(pause);
       pause = setTimeout(settled, 200);
@@ -312,8 +339,10 @@ async function measureInPage(limits: { parseMs: number; pauseMs: number }) {
   >;
   const loadedAt = navigation && new URL(navigation.name);
   let load: { ttfb_ms: number | null; lcp_ms: number | null; cls: number | null } | null = null;
+  let status = 0;
   // A client-side route has the timings of the page the document loaded at.
   if (navigation && loadedAt && loadedAt.origin + loadedAt.pathname === url) {
+    status = navigation.responseStatus ?? 0;
     const entries = await recorded();
     const shifts = entries.filter((e) => e.entryType === 'layout-shift') as Shift[];
     // A prerendered page is timed from when it was shown.
@@ -383,7 +412,7 @@ async function measureInPage(limits: { parseMs: number; pauseMs: number }) {
     if (required && firstOf(requiredRadios, el)) fields.required += 1;
   }
 
-  return { url, load, fields, parsed: parsed() };
+  return { url, load, fields, status, parsed: parsed() };
 }
 
 /**

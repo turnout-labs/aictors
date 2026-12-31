@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { after, before, describe, test, type TestContext } from 'node:test';
 
 import type { LocalSession } from '../src/run.ts';
-import { auditProject, audits, clickButton, startInChrome } from './helpers/audit.ts';
+import { auditProject, audits, auditsText, clickButton, startInChrome } from './helpers/audit.ts';
 
 /** Fields and problems only a page with its content has. */
 const CONTENT = `<h1 style="font-size:60px">Real content that is large</h1>
@@ -44,9 +44,22 @@ const PAGES: Record<string, string> = {
     '<h1>Dashboard</h1><input aria-label="Search">',
     `addEventListener('keydown', () => root.insertAdjacentHTML('beforeend', '<input><input>'));`
   ),
-  '/buy': page(
-    '<h1>Buy</h1><button onclick="fetch(\'/bought\')">Place order</button>',
-    `fetch('/hang/offers');`
+  '/buy': page('<h1>Buy</h1>', `fetch('/hang/offers');`),
+  // Late news moves the buttons down by one.
+  '/shift': page(
+    `<style>* { margin: 0; padding: 0 } button, p { display: block; height: 80px; width: 300px }</style>
+     <div id="news"></div>
+     <button onclick="fetch('/hit/keep')">Keep shopping</button>
+     <button onclick="fetch('/hit/order')">Place order</button>`,
+    `fetch('/wait/1500').then(() => { news.innerHTML = '<p>News</p>'; });`
+  ),
+  '/redrawn': page(
+    `<button onclick="fetch('/hit/redrawn')">Pay</button>`,
+    `const was = root.innerHTML; fetch('/wait/1500').then(() => { root.innerHTML = was; });`
+  ),
+  '/toast': page(
+    '<p id="toast">Saving your order</p>',
+    `fetch('/wait/1500').then(() => { toast.remove(); });`
   ),
   // Busy, but all there.
   '/poll': page(CONTENT, `(async () => { for (;;) await fetch('/wait/50'); })();`),
@@ -66,14 +79,23 @@ const PAGES: Record<string, string> = {
 
 let site: Server;
 let base = '';
-let bought = 0;
+/** Paths under /hit/, /bought and /flaky, as they were asked for. */
+const hits: string[] = [];
 const dirs: string[] = [];
 
 before(async () => {
   const asked = new Set<string>();
   site = createServer((req, res) => {
     const path = req.url!.split('?')[0]!;
-    if (path === '/bought') bought += 1;
+    if (/^\/(hit\/|bought|flaky)/.test(path)) hits.push(path);
+    if (path === '/flaky') {
+      // An error page with a problem of its own, then the real one.
+      const first = hits.filter((p) => p === path).length === 1;
+      const [status, html] = first
+        ? [500, page('<h1>Oops</h1><img src="data:,">')]
+        : [200, page(CONTENT)];
+      return res.writeHead(status, { 'Content-Type': 'text/html' }).end(html);
+    }
     const wait = /^\/wait\/(\d+)$/.exec(path);
     if (wait) return setTimeout(() => res.end('ok'), Number(wait[1]));
     if (path === '/once' && !asked.has(path)) return asked.add(path) && res.end('ok');
@@ -116,22 +138,81 @@ async function open(t: TestContext, start: string) {
 const UNSETTLED = { settled: false, fields: null, issues: null };
 
 const act = (session: LocalSession) => session.browserTool('key', { text: 'Tab' });
+/** What an actor does between steps, for a moment or for the seconds a model takes. */
+const think = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 describe('a page still loading', { concurrency: 4 }, () => {
   test('a slower API gives the same page, painted later', async (t) => {
     const run = await open(t, '/fast');
     if (!run) return;
+    await think(1_000);
     await act(run.session);
-    // Acting at once, before the content is there.
+    // One actor thinks until the content is there; another leaves at once, which waits for it.
     await run.session.browserTool('navigate', { url: `${base}/slow` });
+    await think(2_500);
     await act(run.session);
-    const [fast, slow] = [await run.measured('/fast'), await run.measured('/slow')];
+    const leaving = await open(t, '/slow');
+    await leaving!.session.finishRun({ summary: 'Looked.' });
+    const fast = await run.measured('/fast');
     assert.equal(fast.settled, true);
     assert.deepEqual(fast.fields, { total: 2, required: 0 });
     assert.deepEqual(fast.issues!.map((i) => i.rule).sort(), ['image-alt', 'label']);
-    assert.deepEqual([slow.settled, slow.fields, slow.issues], [true, fast.fields, fast.issues]);
-    assert.ok(slow.load!.lcp_ms! >= 1_500, `${slow.load!.lcp_ms} ms`);
     assert.ok(fast.load!.lcp_ms! < 1_500, `${fast.load!.lcp_ms} ms`);
+    for (const slow of [await run.measured('/slow'), await leaving!.measured('/slow')]) {
+      assert.deepEqual([slow.settled, slow.fields, slow.issues], [true, fast.fields, fast.issues]);
+      assert.ok(slow.load!.lcp_ms! >= 1_500, `${slow.load!.lcp_ms} ms`);
+    }
+  });
+
+  test('a click is never held back, so late content cannot move its target', async (t) => {
+    const run = await open(t, '/shift');
+    if (!run) return;
+    await think(300);
+    const at = performance.now();
+    await run.session.browserTool('click', { x: 100, y: 120 });
+    // The step's own pause and picture, and no wait for the news.
+    assert.ok(performance.now() - at < 1_100, `${performance.now() - at} ms`);
+    await run.session.browserTool('navigate', { url: `${base}/redrawn` });
+    const { text } = await run.session.browserTool('read_page', { filter: 'all' });
+    const ref = text.match(/button "Pay"[^\n]*?\b(ref_\d+)/)![1]!;
+    await think(300);
+    assert.equal((await run.session.browserTool('click', { ref })).isError, false);
+    assert.deepEqual(
+      hits.filter((p) => p.startsWith('/hit/')),
+      ['/hit/order', '/hit/redrawn']
+    );
+    for (const path of ['/shift', '/redrawn']) {
+      const { settled, fields, issues } = await run.measured(path);
+      assert.deepEqual({ settled, fields, issues }, UNSETTLED, path);
+    }
+  });
+
+  test('evidence that is about to go is found while it is there', async (t) => {
+    const run = await open(t, '/toast');
+    if (!run) return;
+    await think(300);
+    const reply = await run.session.evaluateCheck({
+      check: 'heading',
+      status: 'passed',
+      evidence: 'It says so.',
+      locator: { text: 'Saving your order' },
+    });
+    assert.match(reply, /^Recorded \[heading\] as passed/);
+    assert.equal((await run.measured('/toast')).settled, false);
+  });
+
+  test('an error page is not taken for the page, which can be measured later', async (t) => {
+    const run = await open(t, '/flaky');
+    if (!run) return;
+    await think(600);
+    await act(run.session);
+    assert.equal(await auditsText(run.dir, run.id), null);
+    await run.session.browserTool('navigate', { url: `${base}/flaky` });
+    assert.equal(await auditsText(run.dir, run.id), null);
+    await think(1_000);
+    await act(run.session);
+    const { settled, fields } = await run.measured('/flaky');
+    assert.deepEqual([settled, fields!.total], [true, 2]);
   });
 
   test('content that outlasts the wait leaves the page unmeasured, not empty', async (t) => {
@@ -151,6 +232,7 @@ describe('a page still loading', { concurrency: 4 }, () => {
     // Long enough for the first page to have its content.
     await new Promise((ok) => setTimeout(ok, 2_200));
     await clickButton(run.session, 'Cart');
+    await think(300);
     await act(run.session);
     assert.equal((await run.measured('/routes')).settled, true);
     const { load, settled, fields, issues } = await run.measured('/cart');
@@ -162,6 +244,7 @@ describe('a page still loading', { concurrency: 4 }, () => {
     const run = await open(t, '/to-stream');
     if (!run) return;
     await clickButton(run.session, 'Stream');
+    await think(300);
     await act(run.session);
     const { settled, fields, issues } = await run.measured('/stream');
     assert.deepEqual({ settled, fields, issues }, UNSETTLED);
@@ -170,6 +253,7 @@ describe('a page still loading', { concurrency: 4 }, () => {
   test('an image still loading leaves out only the largest paint', async (t) => {
     const run = await open(t, '/image');
     if (!run) return;
+    await think(1_000);
     await act(run.session);
     const { load, settled, fields, issues } = await run.measured('/image');
     assert.deepEqual([settled, load!.lcp_ms, fields!.total], [true, null, 2]);
@@ -184,6 +268,7 @@ describe('a page still loading', { concurrency: 4 }, () => {
     for (const path of [...busy, '/long-poll-first']) {
       await run.session.browserTool('navigate', { url: `${base}${path}` });
     }
+    await think(300);
     await act(run.session);
     for (const path of busy) {
       const { settled, load, fields, issues } = await run.measured(path);
@@ -194,31 +279,35 @@ describe('a page still loading', { concurrency: 4 }, () => {
     assert.equal((await run.measured('/long-poll-first')).settled, false);
   });
 
-  test('a page that moves on during the wait gives way to the next, before the action', async (t) => {
-    const run = await open(t, '/go');
-    if (!run) return;
-    await act(run.session);
-    await act(run.session);
-    const { pages } = await audits(run.dir, run.id);
-    assert.deepEqual(
-      pages.map((p) => p.url),
-      [`${base}/dash`]
-    );
-    assert.equal(pages[0]!.fields!.total, 1);
+  test('a page that moves on by itself gives way to the next', async (t) => {
+    const thinks = await open(t, '/go');
+    if (!thinks) return;
+    await think(2_500);
+    // The first key opens a dialog on /dash, too late to count.
+    await act(thinks.session);
+    await act(thinks.session);
+    const leaves = await open(t, '/go');
+    await leaves!.session.finishRun({ summary: 'Looked.' });
+    for (const run of [thinks, leaves!]) {
+      const { pages } = await audits(run.dir, run.id);
+      assert.deepEqual(
+        pages.map((p) => p.url),
+        [`${base}/dash`]
+      );
+      assert.equal(pages[0]!.fields!.total, 1);
+    }
   });
 
-  test('a click is not sent once the run is stopped during the wait', async (t) => {
+  test('nowhere is gone to once the run is stopped during the wait', async (t) => {
     const run = await open(t, '/buy');
     if (!run) return;
-    const { text } = await run.session.browserTool('read_page', { filter: 'all' });
-    const ref = text.match(/button "Place order"[^\n]*?\b(ref_\d+)/)![1]!;
-    const clicking = run.session.browserTool('click', { ref });
-    await new Promise((ok) => setTimeout(ok, 200));
+    const going = run.session.browserTool('navigate', { url: `${base}/bought` });
+    await think(200);
     await mkdir(join(run.dir, '.aictors', '.live'), { recursive: true });
     await writeFile(join(run.dir, '.aictors', '.live', 'stop'), run.id);
     const at = performance.now();
-    assert.match((await clicking).text, /stopped from the viewer/);
+    assert.match((await going).text, /stopped from the viewer/);
     assert.ok(performance.now() - at < 1_500);
-    assert.equal(bought, 0);
+    assert.ok(!hits.includes('/bought'));
   });
 });

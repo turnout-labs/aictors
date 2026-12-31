@@ -68,7 +68,7 @@ export async function clickButton(session: LocalSession, label: string) {
 
 /** A browser with no page behind it: `audit` stands in for the measuring. */
 export function fakeBrowser(
-  audit?: (url: string, options: AuditOptions) => Promise<PageAudit | null>
+  audit?: (url: string, options: AuditOptions) => Promise<PageAudit | 'error' | null>
 ) {
   let current = 'about:blank';
   const tried: string[] = [];
