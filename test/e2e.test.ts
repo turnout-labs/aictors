@@ -156,6 +156,8 @@ test('a checklist runs end to end over MCP in headless Chrome', { timeout: 60_00
       'answer_item',
       'rate_usability',
       'finish_interview',
+      'recall_knowledge',
+      'save_knowledge',
       'open_ui',
       'doctor',
     ]

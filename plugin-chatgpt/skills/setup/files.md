@@ -23,3 +23,17 @@ Everything lives in `.aictors/` at the project root, committed except `.live/`. 
 ```
 
 A local run swaps the checklist URL's origin for `local_base_url` when it is set. `runs/<stamp>-<checklist>/` (`run.json`, `activity.jsonl`, `shots/`) is written by the server; never edit it.
+
+## Project knowledge
+
+Optional, from Aictors 0.9. `.aictors/knowledge.json` lets named actors look things up in the project's own documents, and keep notes between runs:
+
+```json
+{
+  "format": "aictors.knowledge/1",
+  "include": ["README.md", "docs/**"],
+  "actors": ["returning-customer"]
+}
+```
+
+`include` takes globs from the project root; only documents are read (`.md`, `.mdx`, `.markdown`, `.txt`, `.rst`, `.adoc`). Name only actors who would know the product: a newcomer who has read the docs no longer shows where newcomers get stuck. Notes are `.aictors/knowledge/<slug>.json`, committed, so never put a password or personal details in one. With the file there, `recall_knowledge` also works outside a run, such as when drafting checklists.

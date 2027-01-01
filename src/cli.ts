@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // aictors studio [dir] | run <checklist> | interview <interview> | login |
-//         logout | whoami | mcp | view [dir] | doctor
+//         logout | whoami | knowledge [query] | mcp | view [dir] | doctor
 //
 // `mcp` is what Claude Code starts: the person's session is the model and the
 // tools make no model calls. Everything else here is the standalone Studio,
@@ -26,6 +26,7 @@ const USAGE = `Usage: aictors [command]
   interview <interview> Run an interview on your own model connection
   login, logout         Sign in to Backsaw for cloud runs, or out again
   whoami                Say whether you are signed in, and which Backsaw projects that reaches
+  knowledge [query]     Say what actors can look up in this project, or search it
   mcp                   Serve the local browser and run tools over stdio (your agent starts this)
   view [dir]            Open the read-only viewer over a project's .aictors/ folder
   doctor                Check Node, Chrome, the viewer port, how local runs are billed and your sign-in
@@ -163,6 +164,24 @@ async function whoami(): Promise<void> {
   process.exitCode = 1;
 }
 
+/** What knowledge.json lets actors look up, or what a search of it finds. */
+async function knowledge(query: string): Promise<void> {
+  const { sdDir } = await import('./files.ts');
+  const { describeKnowledge, formatRecall, loadKnowledge, readKnowledgeConfig, recall } =
+    await import('./knowledge.ts');
+  const root = sdDir(resolve(projectDir()));
+  const config = await readKnowledgeConfig(root);
+  if (!config) {
+    throw new Error(
+      `Project knowledge is off here. To switch it on, save this as .aictors/knowledge.json, with the actors that may use it:\n\n${JSON.stringify({ format: 'aictors.knowledge/1', include: ['README.md', 'docs/**'], actors: [] }, null, 2)}`
+    );
+  }
+  const loaded = await loadKnowledge(root, config);
+  console.log(
+    query ? formatRecall(recall(loaded, { query }), { query }) : describeKnowledge(loaded, config)
+  );
+}
+
 async function runInCloud(
   checklist: string | undefined,
   flags: Record<string, unknown>
@@ -283,6 +302,8 @@ try {
     console.error(await createAccount().signOut());
   } else if (command === 'whoami') {
     await whoami();
+  } else if (command === 'knowledge') {
+    await knowledge(positionals.slice(1).join(' ').trim());
   } else if (command === 'doctor') {
     const { doctor } = await import('./doctor.ts');
     const { signInLine } = await import('./account.ts');
