@@ -55,6 +55,7 @@ Studio's New actor form and `/aictors:setup` offer six common personas. Each fil
 - A run is a folder in `.aictors/runs/` with the verdicts, the evidence and a screenshot for each check. A pass has to cite text or an element on the page.
 - From 0.5, a run is compared with earlier runs of the same checklist: what was fixed, what broke and which numbers moved outside their usual range. The browser also measures load speed, layout shift, form fields and accessibility problems on each page, with no model involved.
 - An interview, run from a coding agent, is a discussion guide in `.aictors/interviews/`. The actor answers it in character, then rates the product on the UMUX usability questionnaire.
+- From 0.9, `.aictors/knowledge.json` can let named actors look things up in the project's own documents and keep notes for later runs. It is off by default, runs on the user's computer, and uses word search over a graph of sections and notes, with no embeddings or model calls of its own.
 - Aictors only uses a model the user chose: their coding agent, the connection they set up in Studio or, in a cloud run, their Backsaw plan. Studio never uses a Claude subscription.
 - Every run uses a fresh Chrome profile, deleted afterwards. On any site other than the product under test, the actor refuses to pay, subscribe, sign up or type a password or card number.
 

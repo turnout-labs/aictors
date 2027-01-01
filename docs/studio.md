@@ -33,6 +33,10 @@ Checklists and Actors each show a list beside the one you have picked. A checkli
 
 **New actor** offers common personas to start from: a first-time visitor, a comparison shopper, a returning customer, a busy manager, a cautious beginner and a keyboard-only user. Choosing one fills in the form for you to edit, keeps anything you have already written, and saves nothing until you do. Personas already in your project are left out.
 
+## Project knowledge
+
+An actor can look things up in your project's documents, and keep notes between runs, once you name it in `.aictors/knowledge.json`. Needs Aictors 0.9 or later. Studio has no form for it yet: [how to switch it on](files-and-safety.md#project-knowledge). On a model connection, what the actor looks up is sent to that provider.
+
 ## Model connection
 
 A Studio run needs an AI model to play the actor. Choose one in Settings, under Model:

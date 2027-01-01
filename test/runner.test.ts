@@ -122,6 +122,35 @@ const session = (dir: string) =>
     runner: { model: { provider: 'openai', id: 'fake' } },
   });
 
+test('the knowledge tools are offered only to an actor that knowledge.json names', async () => {
+  const dir = await project();
+  await writeFile(join(dir, 'README.md'), '# Delivery\n\nFree over $50.');
+  const offered = async () => {
+    const { fn, bodies } = fakeFetch((n) =>
+      n === 0
+        ? [{ name: 'recall_knowledge', arguments: { query: 'delivery' } }]
+        : [{ name: 'finish_run', arguments: { summary: 'Done.' } }]
+    );
+    const s = session(dir);
+    const run = await startStandaloneRun({ session: s, connection, checklist: 'shop', fetch: fn });
+    await run.done;
+    await s.close();
+    const tools = JSON.parse(bodies[0]!).tools as Array<{ function: { name: string } }>;
+    return { names: tools.map((t) => t.function.name), answer: bodies[1]! };
+  };
+  const without = await offered();
+  assert.ok(!without.names.includes('recall_knowledge'));
+  assert.match(without.answer, /There is no tool called recall_knowledge/);
+
+  await writeFile(
+    join(dir, '.aictors', 'knowledge.json'),
+    JSON.stringify({ format: 'aictors.knowledge/1', actors: ['shopper'] })
+  );
+  const named = await offered();
+  assert.ok(named.names.includes('recall_knowledge') && named.names.includes('save_knowledge'));
+  assert.match(named.answer, /Free over \$50/);
+});
+
 test('a model that calls the tools gets the same verdicts, files and score as an MCP run', async () => {
   const dir = await project();
   const script: Call[][] = [

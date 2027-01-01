@@ -167,6 +167,10 @@ You do not have to write your first actor from scratch. Studio's **New actor** f
 
 You can also run an interview, with `npx aictors interview <interview>` on your model connection or by asking your coding agent: the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire. [How interviews work](docs/files-and-safety.md#interviews).
 
+### Project knowledge
+
+An actor who would know your product, such as a returning customer, can look things up in your project's own documents and keep notes for later runs. You choose the documents and the actors in `.aictors/knowledge.json`. It is off until you do, so a first-time visitor stays one. Needs Aictors 0.9 or later. [How project knowledge works](docs/files-and-safety.md#project-knowledge).
+
 ## Reference
 
 ### Commands
@@ -177,6 +181,7 @@ npx aictors run <checklist>        # run a checklist on your model connection (-
 npx aictors run <checklist> --cloud # run it in a browser hosted by Backsaw (--url, --project, --max-steps)
 npx aictors interview <interview>  # run an interview on your model connection (--resume, --max-steps)
 npx aictors login                  # sign in to Backsaw, for cloud runs (--no-open); also `logout` and `whoami`
+npx aictors knowledge [query]      # what actors can look up in this project, or a search of it (0.9 or later)
 npx aictors mcp                    # the MCP server; your coding agent starts this for you
 npx aictors view [dir]             # a read-only viewer for a project's runs
 npx aictors doctor                 # checks Node, Chrome, the viewer port, the project, how runs are billed and your Backsaw sign-in
@@ -196,6 +201,7 @@ The tools your coding agent gets are listed in [docs/coding-agents.md](docs/codi
   runs/<stamp>-<checklist>/ run.json, activity.jsonl, audits.json, shots/<check>.png, steps/<n>.jpg
   interviews/<slug>.json    a discussion guide, with a UMUX questionnaire at the end
   interview-runs/<stamp>-<interview>/ each session's transcript and ratings
+  knowledge.json, knowledge/ what actors can look up, and the notes they keep (optional)
   .live/                    what the viewer needs while it is open (not committed)
 ```
 

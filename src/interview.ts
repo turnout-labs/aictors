@@ -2,7 +2,7 @@
 // guide in turn, and the usability questionnaire at the end. The answers are
 // the person's own agent speaking in character, so nothing here calls a model.
 
-import { personaBlocks } from './brief.ts';
+import { KNOWLEDGE_BLOCK, personaBlocks } from './brief.ts';
 import type { Actor, Interview, InterviewRun } from './files.ts';
 import {
   formatUsabilityScore,
@@ -54,8 +54,9 @@ export function buildInterviewBrief(input: {
   start: string;
   /** Items answered before a resume; 0 for a new interview. */
   answered: number;
+  knowledge: boolean;
 }): string {
-  const { actor, interview, start, answered } = input;
+  const { actor, interview, start, answered, knowledge } = input;
   const total = guideItems(interview).length;
   const questionnaire =
     interview.usability_scale === 'none'
@@ -67,6 +68,7 @@ export function buildInterviewBrief(input: {
     ...personaBlocks(actor),
     // Named from the interview's own URL, as the cloud does, never `localhost`.
     `You are taking part in a research interview about ${productName(interview.url)}, starting at ${start}${answered ? ` (it is resuming: your ${answered} earlier answers stand)` : ''}. There are ${total} items.`,
+    ...(knowledge ? [KNOWLEDGE_BLOCK] : []),
     [
       'How to take part:',
       '- Stay in character: answer as this person would, in the first person and in their own words, not as a tester or a reviewer.',

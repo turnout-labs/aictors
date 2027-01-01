@@ -324,6 +324,7 @@ test('numbers: only runs made the same way set the range', () => {
     ['client', { runner: { client: { name: 'codex', version: '1' } } }],
     ['screen', { snapshot: { browser_config: { preset: 'mobile' } } }],
     ['instructions', { snapshot: { instructions: 'Buy ten shirts' } }],
+    ['project knowledge', { knowledge: 'abc' }],
     ['checks', { results: { price: 'passed' } }],
     ['failed', { results: { price: 'passed', pay: 'failed' } }],
     ['browser', { runner: { browser: 'remote' } }],

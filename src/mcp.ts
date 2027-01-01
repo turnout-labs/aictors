@@ -11,6 +11,7 @@ import { z } from 'zod';
 
 import { registerAgent, unregisterAgent } from './agents.ts';
 import { projectDir } from './files.ts';
+import { RECALL, SAVE } from './knowledge.ts';
 import { LocalSession, PACKAGE, type ToolOutput } from './run.ts';
 import { CHANNEL_INSTRUCTIONS, viewerExtension } from './viewer.ts';
 
@@ -196,6 +197,22 @@ export function createServer(session: LocalSession): McpServer {
       },
     },
     (input) => attempt(() => session.finishInterview(input))
+  );
+
+  server.registerTool(
+    'recall_knowledge',
+    {
+      description: RECALL.description,
+      inputSchema: RECALL.input.shape,
+      annotations: { readOnlyHint: true },
+    },
+    (input) => attempt(() => session.recallKnowledge(input))
+  );
+
+  server.registerTool(
+    'save_knowledge',
+    { description: SAVE.description, inputSchema: SAVE.input.shape },
+    (input) => attempt(() => session.saveKnowledge(input))
   );
 
   server.registerTool(

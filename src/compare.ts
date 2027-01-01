@@ -289,6 +289,12 @@ function differencesBetween(base: Run, run: Run): Difference[] {
   if (base.checklist_snapshot.instructions !== run.checklist_snapshot.instructions) {
     found.push({ kind: 'instructions', caveat: "The checklist's instructions have changed." });
   }
+  if (base.knowledge !== run.knowledge) {
+    found.push({
+      kind: 'project knowledge',
+      caveat: 'The project knowledge the actor could look up is different.',
+    });
+  }
   return found;
 }
 
@@ -309,6 +315,7 @@ const sameSettings = (a: Run, b: Run): boolean =>
   samePlayer(a, b) &&
   browserOf(a) === browserOf(b) &&
   screenOf(a) === screenOf(b) &&
+  a.knowledge === b.knowledge &&
   a.checklist_snapshot.instructions === b.checklist_snapshot.instructions;
 
 /**
