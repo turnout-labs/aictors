@@ -62,11 +62,22 @@ Rules:
 
 `steelSvg()` in `src/brand.ts` draws a sheet folded along curves that leave a single tip at the bottom left. It follows light and dark.
 
-- Use it once a page: behind the headline on the site, along the bar in Studio, at the head of a report.
+- Use it once a page: behind the headline on the site, along the bar in Studio, at the head of a report. The stage on the site hangs the same sheet as a curtain.
+- On the site `site/site.js` draws the folds with WebGL over `steel.svg`, which stays as the still for anyone without it.
 - Crop it, never stretch, rotate or mirror it. Keep the tip at the left.
 - Words sit on the left, where the folds are shallow. Fade the folds behind them if they are not.
 - It carries no meaning, so it is hidden from assistive technology and dropped when the reader asks for more contrast.
 - `docs/brand/aictors-steel.svg` and `site/steel.svg` are its output. `pnpm test` fails while they differ.
+
+## Pictures
+
+The website and the social cards are illustrated with things we model ourselves, never stock photographs or invented people.
+
+- **The cast.** Each starter persona is a figure after the mark: a head over folded shoulders, with a gap between them and one thing that says who they are (a suitcase, two shopping bags, a key, a tie and a coffee, glasses and a question mark, a Tab key). They have no faces. Maya, in the headline, is a seventh. Show a figure wherever that persona speaks.
+- **Metals only.** The figures and the stage are graphite, aluminium and white. The products they test are not ours, so those keep their own colours and type: that is where colour on the page comes from.
+- **Made-up products are plainly examples.** Kiln & Co and The Lantern Playhouse do not exist. Runs on real sites show only the screenshots those runs saved.
+- `scripts/brand-renders.py` models, lights and renders them all with Blender, into `site/img/`. Add a persona there when one is added to Studio.
+- `docs/brand/social.html` holds the social cards at their real size: the link preview (`site/og.png`), the GitHub preview, a profile banner and a square post (`docs/brand/social/`). `pnpm brand:social` saves them.
 
 ## Tokens and the kit
 
@@ -75,7 +86,7 @@ Rules:
 - Each semantic token holds its light and dark value with `light-dark()`, so setting `color-scheme: dark` on any element switches everything inside it. In dark mode the primary button is white with graphite text.
 - The landing page, Studio and the viewer, run reports and the kit cannot load a stylesheet, so each carries a copy between `brand-tokens` markers. Edit `tokens.css`, run `pnpm brand:sync`; `pnpm test` fails while a copy differs.
 - Use semantic tokens in interfaces and brand tokens for identity (the icon, a marketing panel). Do not write hex values into a surface.
-- `docs/brand/kit.html` shows the palette, type scale, shape, motion, components on both desks, and marketing templates (social card, feature tiles, slides). Open it in a browser.
+- `docs/brand/kit.html` shows the palette, type scale, shape, motion, components on both desks, and marketing templates (feature tiles, slides). Open it in a browser.
 
 ## Type
 
@@ -93,7 +104,7 @@ Size carries the hierarchy, not weight. The landing page serves both faces from 
 
 Use the 4px scale in the kit. The suffix on `--space-1` through `--space-8` counts units. Use 4 to 8px between related elements, 12px between actions, 16 to 24px inside panels and at least 32px between major sections.
 
-- **Website**. Keep the 1120px frame. Tell one story from top to bottom: the promise, three steps, real results, the fix, how to start, why to trust it, questions, and the command again. One short heading and at most one sentence open each part; a picture carries the rest. Leave generous space between parts and no rules between them. The bar stays at the top and underlines the section being read; links scroll smoothly unless the reader asks for less motion. Commands carry a copy button, and the npm mark sits beside the install command in the page's ink. The marks of other products (npm, Claude, the Model Context Protocol) are drawn as their owners publish them, in the page's ink, and only as labels for where Aictors runs. Each part of the page has one action. Where the page presents Backsaw (the cloud plan and the panel on fixing) it keeps this brand and adds Backsaw's logo in the page's ink, nothing more of Backsaw's look. Under the 40 to 64px headline set one sentence, two short actions on a line and one line of small print, and pair them with one finding: the moment in the browser, the actor's words, what to fix and how the run went. Below 900px, put the actions before the finding. Commands can wrap visually while preserving the copied line.
+- **Website**. Keep the 1200px frame. Tell one story from top to bottom: the promise, the film, the cast, real results, the fix, how to start, questions beside the reasons to trust it, and the cast again with the command. One short heading and at most one sentence open each part; a picture carries the rest. Give each part its own kind of picture and its own ground (steel, page, dark stage, aluminium), so no two in a row look alike, and never tell the same example twice: the mug shop belongs to the headline and the film, the theatre to the fix. Leave generous space between parts. The bar stays at the top and underlines the section being read; links scroll smoothly unless the reader asks for less motion. Commands carry a copy button, and the npm mark sits beside the install command in the page's ink. The marks of other products (npm, Claude, the Model Context Protocol) are drawn as their owners publish them, in the page's ink, and only as labels for where Aictors runs. Each part of the page has one action. Where the page presents Backsaw (the cloud plan and the panel on fixing) it keeps this brand and adds Backsaw's logo in the page's ink, nothing more of Backsaw's look. Under the 40 to 64px headline set one sentence, two short actions on a line and one line of small print, and pair them with one finding: the actor beside the product on a phone, their words and what to fix. Below 900px, put the actions before the finding. Commands can wrap visually while preserving the copied line.
 - **Studio**. The same language as the website, at a tool's density. Use the 72rem frame with 24px gutters for collections and 48rem for focused editing. Start each view with a 32 to 40px title, one sentence of context and one primary action, and use no eyebrow or other label above the title. Set interface copy at 14px with 1.5 line height, and nothing below 12px. Where a list sits beside what it selects (checklists, actors), use list and detail: names first and metadata second in the list, a compact stamp on the right, and a run sheet for the detail. Tabs and the bar's links are underlined, never filled. Anything a person must paste is a command chip or a code block with a copy button. Real totals (a score, a run's time and counts) are set large in the display face; there are no decorative statistics. The setup and the first empty screen tell the website's three steps in its words. Claude's and the Model Context Protocol's marks label where a run can happen, in the page's ink, as on the website. Wrap actions before shortening labels.
 - **Reports**. Use a 960px reading column with a 36px title and 15px body. Keep the outcome next to the checklist and follow it with counts and duration. Pair observations with screenshots. Preserve their aspect ratio and describe the relevant step in alt text. Print on white and keep findings together.
 - **Package**. Pair the icon with the text Aictors. Keep badges secondary and commands in fenced blocks. Use lowercase `aictors` for npm and the executable. In terminal output retain the result word, check key, suggested fix, evidence and report location. Preserve stdout for the result and stderr for progress. MCP transport must stay free of decorative output.
@@ -119,11 +130,11 @@ Graphite means passed, red means to fix on a check and failed on a run, and grey
 
 ## Shape and motion
 
-- Corners are square. Only dots, step markers and spinners are round.
+- Corners are square. Only dots, step markers and spinners are round, and the devices on the website (a phone, a laptop, a terminal window), because real ones are.
 - Nothing is rotated.
-- Panels are separated by hairline borders, not shadows.
+- Panels are separated by hairline borders, not shadows. Only a pictured device or window casts one.
 - In Studio and the viewer, motion is short and follows something that just happened: a press, a tab or panel changing, a folded section opening, a view the reader went to, or a result that has just arrived (its row rises, its stamp lands, its meter draws once). Nothing loops except the two live indicators beside the word "Live" or "Running", and a redraw for a live update never replays an entrance. Reports do not move.
-- On the website, motion also tells the story: a section rises into view once as the reader reaches it, the finding beside the headline plays out (the actor's cursor reaches the row, the row is outlined and the finding rises), meters draw, and the cursor in step 2 works on a loop. Each move is short, travels a few pixels and happens once, apart from that cursor.
+- On the website, motion also tells the story: a section rises into view once as the reader reaches it, the actor walks up to the phone, the row that stopped them is outlined and the finding rises, the cast walks on, and the steps under the film fill as it plays. The steel is live: its light follows the pointer, and on stage a spotlight finds the chosen actor. It moves only in answer to the reader and then comes to rest. Nothing loops.
 - Respect reduced motion everywhere: nothing rises, draws or loops, the live indicators stand still, and everything is simply there. The same holds when the page's script does not run.
 
 Use 140ms for presses, 180ms for colour changes, 250ms for panel changes and up to 360ms for a new result. Under reduced motion, remove travel and looping effects. The status label must carry the meaning on its own.
@@ -149,14 +160,16 @@ Plain and specific, in the second person, British English in docs and prose. Wri
 
 ## Where it lives
 
-| Surface                       | File                                       |
-| ----------------------------- | ------------------------------------------ |
-| Landing page, aictors.app     | `site/index.html`, `site/favicon.svg`      |
-| Social card and touch icon    | `site/og.png`, `site/apple-touch-icon.png` |
-| Aictors Studio and the viewer | `src/ui.html` (tokens at the top)          |
-| Run reports                   | `src/report.ts` (`CSS`)                    |
-| Marks in code                 | `src/brand.ts`                             |
-| Plugin icon                   | `plugin/.claude-plugin/icon.png`           |
-| Diagram                       | `docs/images/how-it-fits.svg`              |
-| Tokens                        | `docs/brand/tokens.css`                    |
-| Design kit                    | `docs/brand/kit.html`                      |
+| Surface                       | File                                         |
+| ----------------------------- | -------------------------------------------- |
+| Landing page, aictors.app     | `site/index.html`, `site/favicon.svg`        |
+| Touch icon                    | `site/apple-touch-icon.png`                  |
+| Social cards                  | `docs/brand/social.html` draws them all      |
+| Website pictures              | `site/img/`, from `scripts/brand-renders.py` |
+| Aictors Studio and the viewer | `src/ui.html` (tokens at the top)            |
+| Run reports                   | `src/report.ts` (`CSS`)                      |
+| Marks in code                 | `src/brand.ts`                               |
+| Plugin icon                   | `plugin/.claude-plugin/icon.png`             |
+| Diagram                       | `docs/images/how-it-fits.svg`                |
+| Tokens                        | `docs/brand/tokens.css`                      |
+| Design kit                    | `docs/brand/kit.html`                        |

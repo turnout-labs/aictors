@@ -152,7 +152,7 @@ A checklist is a small file in `.aictors/checklists/`. Studio or your coding age
 
 ### Personas to start from
 
-You do not have to write your first actor from scratch. Studio's **New actor** form and `/aictors:setup` start from six common personas, for you to make your own. The actor file behind each is in the Studio demo at [aictors.app/#demo](https://aictors.app/#demo).
+You do not have to write your first actor from scratch. Studio's **New actor** form and `/aictors:setup` start from six common personas, for you to make your own. The actor file behind each is at [aictors.app/#cast](https://aictors.app/#cast).
 
 | Persona            | What it tends to find                         |
 | ------------------ | --------------------------------------------- |

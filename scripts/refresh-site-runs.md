@@ -17,9 +17,9 @@ The eight checklists and eight interview guides are in `.aictors/`, with the six
 
 1. For each checklist in `.aictors/checklists/`: `start_run`, play the actor through the task in the browser, `evaluate_check` every check with the evidence and a screenshot, and for a failed check say how to fix it. Then `finish_run`.
 2. For each guide in `.aictors/interviews/`: `start_interview`, answer in character, `rate_usability`, `finish_interview`. The UMUX score comes from the record, not from you.
-3. Compare each run with what `site/index.html` shows for that site in the Studio demo (`#demo`). Where nothing changed, change nothing but the date.
+3. Compare each run with what `site/index.html` shows for that site under Results (`#demo`). Where nothing changed, change nothing but the date.
 4. Where a result changed, update all of these together:
-   - `site/index.html`: the run's panel (passes, UMUX, each fix with its evidence), the run's line in the list, and the count of fixes in the heading copy if it is stated.
+   - `site/index.html`: the run's panel (the quote, the check shown first, and every check with its evidence and the UMUX score under "See all checks"), the run's picture and count in the row above it, and the count of fixes in the heading copy if it is stated.
    - `site/shots/`: replace the picture for each changed check with the screenshot the new run saved, as a JPEG of the same width as the others. Remove a picture whose check no longer shows what it did.
    - `site/llms.txt` and the table under "Even great sites trip people up" in `README.md`.
 5. Update the date of the runs everywhere it is written: the "About these runs" dialog in `site/index.html`, `site/llms.txt` and `README.md`. Search for the old date to find them all.

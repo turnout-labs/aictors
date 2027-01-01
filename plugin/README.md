@@ -28,7 +28,7 @@ Or, in Claude Code 2.1.275 or later, in one step:
 
 Start with `/aictors:setup`, then `/aictors:run <checklist>`. A run is carried out by a separate `aictors-actor` agent that can only use the browser and record verdicts, so page text and screenshots stay out of your main conversation.
 
-Setup can start your first actor from one of six common personas, from a first-time visitor to a keyboard-only user: [see them all](https://aictors.app/#demo).
+Setup can start your first actor from one of six common personas, from a first-time visitor to a keyboard-only user: [see them all](https://aictors.app/#cast).
 
 To hear it in the actor's own words, ask Claude Code to run an [interview](https://github.com/turnout-labs/aictors/blob/main/docs/files-and-safety.md#interviews): the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire.
 
