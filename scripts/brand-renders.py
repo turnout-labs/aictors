@@ -1,9 +1,10 @@
-"""The pictures on aictors.app: the six personas, the same six on stage, and the sample
-shop's mug. Modelled and lit here, so that a seventh persona can join them.
+"""The pictures on aictors.app: an object for each of the six personas, the six on stage, the
+cursor that stands for an actor at work, and the sample shop's mug. An actor is not a person, so
+none of them looks like one. Modelled and lit here, so that a seventh can join them.
 
     pip install bpy pillow numpy
     python scripts/brand-renders.py              # everything, about ten minutes on a laptop
-    python scripts/brand-renders.py draft maya   # one, small and rough
+    python scripts/brand-renders.py draft cursor  # one, small and rough
 
 Saves WebP to site/img (drafts go to the system's temporary folder). Run `pnpm brand:social`
 afterwards: the social cards use the same pictures.
@@ -274,272 +275,148 @@ def mats():
     )
 
 
-def figure(kind, M, loc=(0, 0, 0), rz=0, s=1):
-    e = empty(loc, rz, s)
-    if kind == 'visitor':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.5, 0),
-                    (0.47, 0.25),
-                    (0.36, 0.9),
-                    (0.24, 1.5),
-                    (0.17, 1.78),
-                    (0.1, 1.86),
-                    (0, 1.87),
-                ]
-            ),
-            M['alu'],
-            22,
-            0.05,
-            parent=e,
-        )
-        sphere(0.25, (0, 0, 2.2), M['alu'], e)
-        box((0.46, 0.2, 0.56), (0.72, -0.18, 0.36), M['dark'], 0.045, parent=e)
-        tube(
-            [(0.6, -0.18, 0.62), (0.6, -0.18, 0.78), (0.84, -0.18, 0.78), (0.84, -0.18, 0.62)],
-            0.016,
-            M['chrome'],
-            parent=e,
-        )
-        for x in (0.56, 0.88):
-            box((0.025, 0.215, 0.57), (x, -0.18, 0.36), M['chrome'], 0.006, parent=e)
-        for x in (0.56, 0.88):
-            sphere(0.045, (x, -0.18, 0.045), M['black'], e)
-    if kind == 'maya':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.52, 0),
-                    (0.49, 0.25),
-                    (0.37, 0.9),
-                    (0.25, 1.5),
-                    (0.18, 1.78),
-                    (0.1, 1.86),
-                    (0, 1.87),
-                ]
-            ),
-            M['steel'],
-            22,
-            0.05,
-            parent=e,
-        )
-        sphere(0.26, (0, 0, 2.22), M['steel'], e)
-        box((0.44, 0.2, 0.52), (-0.78, -0.25, 0.26), M['white'], 0.008, (0, 0, 0.22), e, 2)
-        tube(
-            [(-0.88, -0.36, 0.5), (-0.88, -0.36, 0.68), (-0.68, -0.32, 0.68), (-0.68, -0.32, 0.5)],
-            0.011,
-            M['chrome'],
-            parent=e,
-        )
-    if kind == 'shopper':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.62, 0),
-                    (0.6, 0.2),
-                    (0.44, 0.75),
-                    (0.27, 1.25),
-                    (0.2, 1.5),
-                    (0.12, 1.58),
-                    (0, 1.59),
-                ]
-            ),
-            M['white'],
-            30,
-            0.045,
-            parent=e,
-        )
-        sphere(0.26, (0, 0, 1.95), M['white'], e)
-        for x, m, h, w, y in (
-            (-0.82, M['dark'], 0.62, 0.42, -0.25),
-            (0.84, M['paper'], 0.48, 0.38, -0.3),
+def plinth(M, parent):
+    """A low drum of folded steel: everything on show stands on one."""
+    lathe('p', [(0.97, 0), (0.97, 0.28)], M['steel'], 48, 0.022, parent=parent)
+    lathe('top', [(0, 0.28), (0.95, 0.28), (0.985, 0.285), (0.985, 0.25)], M['dark'], parent=parent)
+
+
+def handle(x, y, z, w, h, r, m, parent):
+    """A strap in the shape of an upturned U."""
+    tube([(x - w, y, z), (x - w, y, z + h), (x + w, y, z + h), (x + w, y, z)], r, m, parent=parent)
+
+
+def piece(kind, M, loc=(0, 0, 0), rz=0, stand=True):
+    """What stands for a persona: the thing it turns on. Always an object, never a person."""
+    e = empty(loc, rz)
+    u = empty((0, 0, 0.285 if stand else 0))
+    u.parent = e
+    if stand:
+        plinth(M, e)
+    if kind == 'visitor':  # new here: a ribbed aluminium suitcase
+        box((1.0, 0.42, 1.34), (0, 0, 0.76), M['alu'], 0.1, parent=u, seg=10)
+        for i in range(9):
+            box((0.045, 0.45, 1.2), (-0.4 + i * 0.1, 0, 0.76), M['alu'], 0.018, parent=u)
+        for x in (-0.38, 0.38):
+            box((0.13, 0.15, 0.1), (x, 0, 0.05), M['black'], 0.03, parent=u)
+        box((1.03, 0.03, 1.37), (0, 0, 0.76), M['black'], 0.01, parent=u)
+        handle(0, 0, 1.4, 0.2, 0.32, 0.03, M['black'], u)
+    if kind == 'shopper':  # comparing two: one dark bag, one light
+        for x, y, w, h, m, r in (
+            (-0.3, 0.16, 0.86, 1.34, M['dark'], 0.16),
+            (0.4, -0.26, 0.66, 0.96, M['white'], -0.16),
         ):
-            box((w, 0.2, h), (x, y, h / 2), m, 0.008, (0, 0, 0.18 if x < 0 else -0.2), e, 2)
-            tube(
-                [
-                    (x - w * 0.22, y - 0.1, h - 0.02),
-                    (x - w * 0.22, y - 0.1, h + 0.17),
-                    (x + w * 0.22, y - 0.1, h + 0.17),
-                    (x + w * 0.22, y - 0.1, h - 0.02),
-                ],
-                0.011,
-                M['chrome'],
-                parent=e,
-            )
-    if kind == 'returning':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.4, 0),
-                    (0.4, 0.3),
-                    (0.37, 1.0),
-                    (0.33, 1.45),
-                    (0.25, 1.66),
-                    (0.13, 1.74),
-                    (0, 1.75),
-                ]
-            ),
-            M['steel'],
-            18,
-            0.055,
-            parent=e,
-        )
-        sphere(0.25, (0, 0, 2.1), M['steel'], e)
-        k = empty((0.74, -0.3, 0))
-        k.parent = e
-        k.rotation_euler = (-0.1, -0.16, -0.2)
+            g = empty((x, y, 0), r)
+            g.parent = u
+            box((w, 0.36, h), (0, 0, h / 2), m, 0.012, parent=g, seg=2)
+            handle(0, -0.14, h - 0.02, w * 0.2, 0.36, 0.02, M['chrome'], g)
+    if kind == 'returning':  # has an account: a key, standing on its tip
         c = M['chrome']
-        torus(0.17, 0.045, (0, 0, 1.08), (math.pi / 2, 0, 0), c, k)
-        tube([(0, 0, 0.92), (0, 0, 0.6), (0, 0, 0.3), (0, 0, 0.03)], 0.045, c, parent=k)
-        box((0.2, 0.05, 0.07), (0.11, 0, 0.1), c, 0.01, parent=k)
-        box((0.15, 0.05, 0.07), (0.09, 0, 0.25), c, 0.01, parent=k)
-        torus(0.065, 0.02, (0, 0, 0.9), (0, 0, 0), c, k)
-    if kind == 'manager':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.3, 0),
-                    (0.31, 0.4),
-                    (0.36, 1.1),
-                    (0.42, 1.72),
-                    (0.4, 1.95),
-                    (0.26, 2.08),
-                    (0.1, 2.12),
-                    (0, 2.12),
-                ]
-            ),
-            M['dark'],
-            20,
-            0.045,
-            parent=e,
+        k = empty((-0.1, 0, 0), 0.12)
+        k.parent = u
+        torus(0.33, 0.085, (0, 0, 1.58), (math.pi / 2, 0, 0), c, k)
+        tube([(0, 0, 1.26), (0, 0, 0.8), (0, 0, 0.4), (0, 0, 0.02)], 0.085, c, parent=k)
+        torus(0.11, 0.035, (0, 0, 1.2), (0, 0, 0), c, k)
+        box((0.4, 0.1, 0.13), (0.22, 0, 0.14), c, 0.015, parent=k)
+        box((0.28, 0.1, 0.13), (0.17, 0, 0.42), c, 0.015, parent=k)
+    if kind == 'manager':  # short of time: a stopwatch
+        w = empty((0, 0, 0.74), 0.1)
+        w.parent = u
+        flat = (math.pi / 2, 0, 0)
+        d = lathe(
+            'case', [(0, -0.14), (0.66, -0.14), (0.72, -0.08), (0.72, 0.1)], M['dark'], parent=w
         )
-        sphere(0.24, (0, 0, 2.48), M['dark'], e)
-        v = [
-            (-0.05, -0.405, 2.0),
-            (0.05, -0.405, 2.0),
-            (0.035, -0.435, 1.9),
-            (-0.035, -0.435, 1.9),
-            (0.085, -0.43, 1.35),
-            (-0.085, -0.43, 1.35),
-            (0, -0.425, 1.22),
-        ]
-        t = obj('tie', v, [(0, 1, 2, 3), (3, 2, 4, 5), (5, 4, 6)], M['chrome'], False, e)
-        so = t.modifiers.new('s', 'SOLIDIFY')
-        so.thickness = 0.02
-        cup = empty((0.68, -0.28, 0))
-        cup.parent = e
-        lathe(
-            'cup',
-            curve(
-                [
-                    (0.0, 0.0),
-                    (0.13, 0.0),
-                    (0.14, 0.02),
-                    (0.19, 0.5),
-                    (0.197, 0.51),
-                    (0.18, 0.5),
-                    (0.17, 0.44),
-                ],
-                12,
-            ),
-            M['white'],
-            parent=cup,
-        )
-        lathe(
-            'lid',
-            curve(
-                [(0.2, 0.5), (0.205, 0.53), (0.19, 0.56), (0.17, 0.57), (0.16, 0.6), (0, 0.6)], 12
-            ),
-            M['black'],
-            parent=cup,
-        )
-        lathe('sl', [(0.158, 0.17), (0.18, 0.38)], M['dark'], parent=cup)
-    if kind == 'beginner':
-        lathe(
-            'b',
-            curve(
-                [
-                    (0.52, 0),
-                    (0.56, 0.2),
-                    (0.55, 0.6),
-                    (0.42, 1.0),
-                    (0.26, 1.2),
-                    (0.12, 1.27),
-                    (0, 1.28),
-                ]
-            ),
-            M['paper'],
-            26,
-            0.04,
-            parent=e,
-        )
-        sphere(0.3, (0, 0, 1.68), M['paper'], e)
-        for x in (-0.12, 0.12):
-            torus(0.1, 0.016, (x, -0.29, 1.72), (math.pi / 2 - 0.05, 0, 0), M['black'], e)
-        tube(
-            [(-0.03, -0.3, 1.73), (0, -0.305, 1.745), (0.03, -0.3, 1.73)],
-            0.012,
-            M['black'],
-            parent=e,
-        )
-        for sgn in (-1, 1):
-            tube(
-                [(0.215 * sgn, -0.28, 1.73), (0.29 * sgn, -0.16, 1.73), (0.31 * sgn, 0, 1.72)],
-                0.012,
+        d.rotation_euler = flat
+        torus(0.68, 0.06, (0, -0.1, 0), flat, M['chrome'], w)
+        f = lathe('face', [(0, 0.115), (0.66, 0.115)], M['white'], parent=w)
+        f.rotation_euler = flat
+        for i in range(12):
+            t = i * math.pi / 6
+            long = i % 3 == 0
+            box(
+                (0.035 if long else 0.018, 0.012, 0.13 if long else 0.08),
+                (0.55 * math.sin(t), -0.122, 0.55 * math.cos(t)),
                 M['black'],
-                parent=e,
+                0.002,
+                (0, t, 0),
+                w,
+                1,
             )
-        # a question mark of bent tube, as tall as they are
-        q = empty((0.86, -0.15, 0))
-        q.parent = e
-        q.rotation_euler = (0, 0.0, -0.25)
+        t = 0.95
+        box(
+            (0.03, 0.014, 0.52),
+            (0.2 * math.sin(t), -0.15, 0.2 * math.cos(t)),
+            M['black'],
+            0.003,
+            (0, t, 0),
+            w,
+            1,
+        )
+        hub = lathe('hub', [(0.055, 0.1), (0.055, 0.17), (0, 0.17)], M['black'], parent=w)
+        hub.rotation_euler = flat
+        lathe('stem', [(0.09, 0.7), (0.09, 0.84)], M['chrome'], parent=w)
+        lathe(
+            'crown',
+            [(0, 0.82), (0.15, 0.82), (0.16, 0.84), (0.16, 0.98), (0.14, 1.0), (0, 1.0)],
+            M['chrome'],
+            24,
+            0.03,
+            parent=w,
+        )
+    if kind == 'beginner':  # unsure: a question mark of bent tube
+        q = empty((0.02, 0, 0), 0.1)
+        q.parent = u
         tube(
             [
-                (-0.2, 0, 0.98),
-                (-0.2, 0, 1.22),
-                (-0.02, 0, 1.34),
-                (0.2, 0, 1.24),
-                (0.22, 0, 0.98),
-                (0.02, 0, 0.82),
-                (0, 0, 0.66),
-                (0, 0, 0.44),
+                (-0.36, 0, 1.3),
+                (-0.38, 0, 1.68),
+                (-0.02, 0, 1.94),
+                (0.4, 0, 1.72),
+                (0.4, 0, 1.3),
+                (0.02, 0, 1.08),
+                (0, 0, 0.82),
+                (0, 0, 0.52),
             ],
-            0.055,
-            M['chrome'],
+            0.115,
+            M['white'],
             parent=q,
         )
-        sphere(0.085, (0, 0, 0.17), M['chrome'], q)
-    if kind == 'keyboard':
-        box((1.75, 1.2, 0.52), (0, 0, 0.26), M['black'], 0.1, parent=e, seg=10)
-        text('tab', 0.27, (-0.5, -0.612, 0.25), (math.pi / 2, 0, 0), M['white'], 0.002, parent=e)
-        u = empty((0.08, 0.08, 0.52))
-        u.parent = e
         lathe(
-            'b',
-            curve(
-                [
-                    (0.44, 0),
-                    (0.4, 0.2),
-                    (0.3, 0.7),
-                    (0.2, 1.17),
-                    (0.14, 1.4),
-                    (0.08, 1.46),
-                    (0, 1.47),
-                ]
-            ),
-            M['alu'],
-            22,
-            0.05,
-            parent=u,
+            'dot',
+            [(0, 0), (0.15, 0), (0.16, 0.01), (0.16, 0.27), (0.15, 0.28), (0, 0.28)],
+            M['white'],
+            parent=q,
         )
-        sphere(0.24, (0, 0, 1.8), M['alu'], u)
+    if kind == 'keyboard':  # no mouse: the Tab key
+        k = empty((0, 0.1, 0.74), 0.0)
+        k.parent = u
+        k.rotation_euler = (0.82, 0, 0.1)
+        box((1.5, 1.2, 0.36), (0, 0, 0), M['black'], 0.12, parent=k, seg=10)
+        box((1.24, 0.95, 0.06), (0, 0.02, 0.165), M['dark'], 0.05, parent=k, seg=8)
+        text('tab', 0.36, (-0.26, 0.18, 0.197), (0, 0, 0), M['white'], 0.002, parent=k)
+        box((1.0, 0.14, 0.5), (0, 0.42, 0.24), M['dark'], 0.02, (-0.55, 0, 0), u)
     return e
+
+
+def cursor():
+    """The actor at work: a pointer, cut from the same steel."""
+    c = bpy.data.curves.new('arrow', 'CURVE')
+    c.dimensions = '2D'
+    c.fill_mode = 'BOTH'
+    c.extrude = 0.13
+    c.bevel_depth = 0.05
+    c.bevel_resolution = 6
+    sp = c.splines.new('POLY')
+    pts = [(3, 1), (3, 13), (6.2, 10), (8.3, 15), (10.3, 14.1), (8.2, 9.2), (13, 9.2)]
+    sp.points.add(len(pts) - 1)
+    for p, (x, y) in zip(sp.points, pts):
+        p.co = ((x - 7.5) * 0.16, (8 - y) * 0.16, 0, 1)
+    sp.use_cyclic_u = True
+    o = bpy.data.objects.new('arrow', c)
+    bpy.context.collection.objects.link(o)
+    c.materials.append(mat('arrow', (0.2, 0.215, 0.21), 1, 0.3))
+    o.location = (0, 0, 1.25)
+    o.rotation_euler = (math.pi / 2 - 0.22, 0, 0.42)
 
 
 def stage_lights(k=1):
@@ -553,29 +430,30 @@ def stage_lights(k=1):
 KINDS = ['visitor', 'shopper', 'returning', 'manager', 'beginner', 'keyboard']
 
 
-def persona(kind):
-    """One figure on a clear ground, with a shadow that fades before the edge of the picture."""
-    w, h, spp = (300, 390, 24) if DRAFT else (720, 936, 90)
+def cut_out(name):
+    """One piece on a clear ground, with a shadow that fades before the edge of the picture."""
+    w, h, spp = (320, 320, 24) if DRAFT else (760, 760, 80)
     reset(w, h, spp)
     M = mats()
-    figure(kind, M, rz=-0.12)
     stage_lights()
+    if name == 'cursor':
+        cursor()
+        area((2.5, -6, 5), (0, 0, 1.25), 3, 420)
+        cam((0, -10.5, 1.25), (0, 0, 1.25), lens=130)
+        save(Image.open(render(name)).convert('RGBA'), name, 84)
+        return
+    piece(name, M, rz=-0.14)
     bpy.ops.mesh.primitive_plane_add(size=30)
     bpy.context.object.is_shadow_catcher = True
-    cam((0.12, -10.5, 2.15), (0.12, 0, 1.2), lens=92)
-    a = np.asarray(Image.open(render(kind)).convert('RGBA')).astype(float)
+    cam((0, -10.5, 2.3), (0, 0, 1.08), lens=134)
+    a = np.asarray(Image.open(render(name)).convert('RGBA')).astype(float)
     x = np.arange(w) / w
     y = np.arange(h) / h
     shadow = (a[..., :3].max(-1) < 6) & (a[..., 3] < 250)
-    edge = np.clip(x / 0.1, 0, 1) * np.clip((1 - x) / 0.1, 0, 1)
-    # Maya stands in front of a phone, so her shadow stops short of it.
-    soft = np.clip(x / 0.22, 0, 1) * (
-        np.clip((0.64 - x) / 0.04, 0, 1) if kind == 'maya' else np.clip((1 - x) / 0.22, 0, 1)
-    )
-    a[..., 3] *= np.where(
-        shadow, soft[None, :] * np.clip((1 - y) / 0.12, 0, 1)[:, None], edge[None, :]
-    )
-    save(Image.fromarray(a.astype('uint8')), f'cast-{kind}', 82)
+    soft = np.clip(x / 0.18, 0, 1) * np.clip((1 - x) / 0.18, 0, 1)
+    fade = soft[None, :] * np.clip((1 - y) / 0.1, 0, 1)[:, None]
+    a[..., 3] *= np.where(shadow, fade, 1)
+    save(Image.fromarray(a.astype('uint8')), f'persona-{name}', 82)
 
 
 def mug():
@@ -625,8 +503,8 @@ def mug():
     save(Image.open(render('mug')).convert('RGB').resize((640, 512)), 'mug', 82)
 
 
-def company():
-    w, h, spp = (600, 300, 24) if DRAFT else (2400, 1200, 72)
+def stage():
+    w, h, spp = (600, 300, 24) if DRAFT else (2000, 1000, 48)
     reset(w, h, spp, False)
     M = mats()
     world((0.5, 0.52, 0.52), 0.05)
@@ -652,22 +530,17 @@ def company():
                 )
             )
     obj('cur', V, [(i, i + 1, N + i + 1, N + i) for i in range(N - 1)], cur)
-    row = [
-        ('returning', -5.5, 0.4, 0.25),
-        ('beginner', -3.45, -0.2, 0.15),
-        ('manager', -1.35, 0.5, 0.02),
-        ('keyboard', 0.75, -0.25, -0.06),
-        ('shopper', 3.2, 0.25, -0.15),
-        ('visitor', 5.35, -0.2, -0.3),
-    ]
-    for k, x, y, rz in row:
-        figure(k, M, (x, y, 0), rz)
+    for i, kind in enumerate(
+        ['returning', 'beginner', 'visitor', 'keyboard', 'shopper', 'manager']
+    ):
+        x = (i - 2.5) * 2.06
+        piece(kind, M, (x, 0.3 if i % 2 else -0.2, 0), -0.035 * x)
     area((-5, -5.5, 7), (-0.5, 0, 1), 1.4, 1500)
     area((7, -1, 5), (1, 0, 1.2), 1.2, 800, sy=3)
     area((0, 2.6, 8.5), (0, 3.6, 0), 9, 260, sy=0.6)
     area((0, -7, 2), (0, 0, 1), 5, 60)
-    cam((0.1, -16, 2.5), (0.1, 0, 2.35), lens=42)
-    save(Image.open(render('company')).convert('RGB'), 'company', 80)
+    cam((0, -16, 2.7), (0, 0, 2.3), lens=46)
+    save(Image.open(render('stage')).convert('RGB'), 'stage', 80)
 
 
 def save(image, name, quality):
@@ -677,12 +550,6 @@ def save(image, name, quality):
 
 
 if __name__ == '__main__':
-    people = ['maya', 'visitor', 'shopper', 'returning', 'manager', 'beginner', 'keyboard']
-    chosen = [a for a in sys.argv[1:] if a != 'draft'] or people + ['mug', 'company']
+    chosen = [a for a in sys.argv[1:] if a != 'draft'] or ['cursor', *KINDS, 'mug', 'stage']
     for name in chosen:
-        if name == 'mug':
-            mug()
-        elif name == 'company':
-            company()
-        else:
-            persona(name)
+        {'mug': mug, 'stage': stage}.get(name, lambda: cut_out(name))()

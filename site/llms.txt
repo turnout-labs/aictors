@@ -39,7 +39,7 @@ npx aictors doctor
 
 ## Personas to start from
 
-Studio's New actor form and `/aictors:setup` offer six common personas. Each fills in an actor for the user to edit. See them at [aictors.app/#cast](https://aictors.app/#cast).
+Studio's New actor form and `/aictors:setup` offer six common personas. Each fills in an actor for the user to edit. See them at [aictors.app/#personas](https://aictors.app/#personas).
 
 - First-time visitor: Has never used the product, arrives cold and decides within a minute whether it is worth their time. Comfortable online, but skims rather than reads.
 - Comparison shopper: Has two or three alternatives open in other tabs and wants the best value. Looks for the full price, what is included and how to cancel or return, and distrusts anything vague.
