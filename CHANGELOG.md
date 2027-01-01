@@ -1,5 +1,11 @@
 # aictors
 
+## 0.9.0
+
+### Minor Changes
+
+- [#69](https://github.com/turnout-labs/aictors/pull/69) [`5dfeb52`](https://github.com/turnout-labs/aictors/commit/5dfeb520b252f6d82d915903d0185e04c7654141) Thanks [@mrprkr](https://github.com/mrprkr)! - Actors can use knowledge from your project. Add `.aictors/knowledge.json` to choose which documents can be looked up and by which actors. Those actors can then search them with `recall_knowledge` and keep what they learn for later runs with `save_knowledge`, in checklists and interviews alike. Document sections and notes form a graph, searched by word on your computer with no model call. `aictors knowledge [query]` shows what an actor would find. It is off until you add the file.
+
 ## 0.8.0
 
 ### Minor Changes
