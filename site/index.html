@@ -24,15 +24,15 @@
       property="og:description"
       content="Find out where people get stuck in your product, before your customers do."
     />
-    <meta property="og:image" content="https://aictors.app/og.png?v=2" />
+    <meta property="og:image" content="https://aictors.app/og.png?v=3" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="Six metal figures, one for each Aictors persona, on stage under the words: find out where people get stuck, before your customers do."
+      content="Six metal objects on stage, one for each Aictors persona (a key, a question mark, a suitcase, a Tab key, shopping bags and a stopwatch), under the words: find out where people get stuck, before your customers do."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="https://aictors.app/og.png?v=2" />
+    <meta name="twitter:image" content="https://aictors.app/og.png?v=3" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -59,7 +59,7 @@
             "name": "Aictors",
             "url": "https://aictors.app/",
             "description": "User testing with AI personas. An actor works through your product in a real Chrome browser and brings back a verdict, the evidence and a screenshot for every check on your checklist. Free and open source on your computer, in Aictors Studio or from Claude Code, Codex or any MCP client, with optional cloud runs hosted by Backsaw.",
-            "image": "https://aictors.app/og.png?v=2",
+            "image": "https://aictors.app/og.png?v=3",
             "applicationCategory": "DeveloperApplication",
             "applicationSubCategory": "Usability testing",
             "operatingSystem": "macOS, Linux, Windows (WSL)",
@@ -627,7 +627,7 @@
       /* A phone. Devices are the one thing here with round corners, because real ones have them. */
       .phone {
         position: absolute;
-        left: 148px;
+        left: 186px;
         top: 56px;
         width: 324px;
         height: 700px;
@@ -731,19 +731,21 @@
         inset: -1px -11px;
         border: 2px solid #151615;
       }
-      .maya {
+      /* The actor at work is a cursor. An actor is not a person, and nothing here draws one. */
+      .cursor {
         position: absolute;
-        z-index: 1;
-        left: -76px;
-        bottom: -34px;
-        width: 372px;
+        z-index: 3;
+        left: 352px;
+        top: 484px;
+        width: 216px;
+        filter: drop-shadow(0 14px 14px rgb(0 0 0 / 0.3));
         height: auto;
         pointer-events: none;
       }
       .finding {
         position: absolute;
         z-index: 2;
-        right: 0;
+        left: 0;
         bottom: 30px;
         width: 344px;
         padding: var(--space-6);
@@ -879,7 +881,7 @@
         color: var(--muted-foreground);
       }
 
-      /* The cast, on stage. Always dark: it is a theatre. */
+      /* The personas: an object for each, on stage. Always dark: it is a theatre. */
       .stage {
         color-scheme: dark;
         --ground:
@@ -919,11 +921,11 @@
         inset: -82px calc(50% - 50vw) -200px;
         background: linear-gradient(rgb(11 12 11 / 0), #0b0c0b 60px, #151615 260px);
       }
-      .cast > [role='tablist'] {
+      .six > [role='tablist'] {
         display: grid;
         grid-template-columns: repeat(6, minmax(0, 1fr));
       }
-      .cast [role='tab'] {
+      .six [role='tab'] {
         position: relative;
         display: grid;
         padding: 0 0 var(--space-4);
@@ -933,35 +935,35 @@
         font-weight: 500;
         text-align: center;
       }
-      .cast [role='tab'] img {
-        width: 136%;
+      .six [role='tab'] img {
+        width: 112%;
         max-width: none;
         height: auto;
-        margin: 0 -18% -12%;
+        margin: 0 -6% -4%;
         filter: brightness(0.55);
         transition:
           filter var(--duration-slow) var(--ease-snap),
           translate var(--duration-slow) var(--ease-snap);
         pointer-events: none;
       }
-      .cast [role='tab']:hover img {
+      .six [role='tab']:hover img {
         filter: brightness(0.85);
       }
-      .cast [role='tab'][aria-selected='true'] img {
+      .six [role='tab'][aria-selected='true'] img {
         filter: brightness(1.15);
         translate: 0 -10px;
       }
-      .cast [role='tab'] span {
+      .six [role='tab'] span {
         position: relative;
         justify-self: center;
         padding: var(--space-1) 0;
         color: var(--muted-foreground);
       }
-      .cast [role='tab'][aria-selected='true'] span {
+      .six [role='tab'][aria-selected='true'] span {
         color: var(--foreground);
         box-shadow: 0 2px 0 var(--foreground);
       }
-      .js .cast .actors {
+      .js .six .actors {
         min-height: 15.5rem;
       }
       .actor {
@@ -1561,7 +1563,7 @@
         color: var(--muted-foreground);
       }
 
-      /* The close: the whole company takes the stage. */
+      /* The close: all six on stage. */
       .closer {
         color-scheme: dark;
         --ground: #0b0c0b;
@@ -1569,7 +1571,7 @@
         padding-top: clamp(72px, 7vw, 112px);
         text-align: center;
       }
-      .closer .company {
+      .closer .on-stage {
         position: absolute;
         z-index: -1;
         left: calc(50% - 50vw);
@@ -1753,11 +1755,10 @@
 
       @media (max-width: 1080px) {
         .phone {
-          left: 90px;
+          left: 120px;
         }
-        .maya {
-          left: -110px;
-          width: 320px;
+        .cursor {
+          left: 286px;
         }
         .runs > [role='tablist'] {
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1791,11 +1792,10 @@
           margin: 0 auto;
         }
         .phone {
-          left: 128px;
+          left: 176px;
         }
-        .maya {
-          left: -70px;
-          width: 360px;
+        .cursor {
+          left: 342px;
         }
         ol.steps,
         .plans {
@@ -1825,8 +1825,8 @@
           grid-template-columns: minmax(0, 1fr);
           justify-items: start;
         }
-        /* The cast walks on from the side. */
-        .cast > [role='tablist'] {
+        /* The six scroll sideways. */
+        .six > [role='tablist'] {
           grid-template-columns: repeat(6, 168px);
           margin-inline: -24px;
           padding-inline: 24px;
@@ -1835,7 +1835,7 @@
           scroll-snap-type: x proximity;
           scrollbar-width: none;
         }
-        .cast [role='tab'] {
+        .six [role='tab'] {
           scroll-snap-align: center;
         }
         .window {
@@ -1854,7 +1854,7 @@
           justify-content: center;
         }
         .scene {
-          min-height: 648px;
+          min-height: 730px;
         }
         .phone {
           left: auto;
@@ -1875,9 +1875,11 @@
         .shop .t {
           margin-bottom: 4px;
         }
-        .maya {
-          left: -112px;
-          width: 300px;
+        .cursor {
+          left: auto;
+          right: 4px;
+          top: 390px;
+          width: 142px;
         }
         .finding {
           left: 24px;
@@ -1937,7 +1939,7 @@
       @keyframes enter {
         from {
           opacity: 0;
-          translate: -70px 0;
+          translate: 110px 90px;
         }
       }
       @keyframes mark {
@@ -1959,7 +1961,7 @@
         .phone {
           animation: up 900ms var(--ease-snap) both;
         }
-        .maya {
+        .cursor {
           animation: enter 900ms var(--ease-snap) 450ms both;
         }
         .shop .hit::before {
@@ -1980,7 +1982,7 @@
           opacity: 1;
           translate: 0 0;
         }
-        .js .cast [role='tab'] {
+        .js .six [role='tab'] {
           opacity: 0;
           translate: 0 60px;
           transition:
@@ -1988,7 +1990,7 @@
             translate 900ms var(--ease-snap);
           transition-delay: calc(var(--i, 0) * 90ms);
         }
-        .js .cast.in [role='tab'] {
+        .js .six.in [role='tab'] {
           opacity: 1;
           translate: 0 0;
         }
@@ -2024,7 +2026,7 @@
       @media (prefers-contrast: more) {
         canvas.live,
         .hero::before,
-        .closer .company {
+        .closer .on-stage {
           display: none;
         }
         .hero::after {
@@ -2051,7 +2053,8 @@
         </a>
         <nav aria-label="Main">
           <a class="hide-sm" href="#how">How it works</a>
-          <a class="hide-sm" href="#cast">Personas</a><a class="hide-sm" href="#demo">Results</a>
+          <a class="hide-sm" href="#personas">Personas</a
+          ><a class="hide-sm" href="#demo">Results</a>
           <a class="hide-sm" href="#start">Get started</a>
           <a class="hide-sm" href="#faq">FAQ</a>
           <a class="btn gh" href="https://github.com/turnout-labs/aictors">
@@ -2103,9 +2106,9 @@
                 <span class="pay">Pay £18.95</span>
               </div>
             </div>
-            <img class="maya" src="/img/cast-maya.webp" alt="" width="720" height="936" />
+            <img class="cursor" src="/img/cursor.webp" alt="" width="760" height="760" />
             <div class="finding">
-              <p class="who">Maya, first-time buyer</p>
+              <p class="who">AI persona: first-time buyer</p>
               <blockquote>“Delivery is £4.95? Why am I only seeing that now?”</blockquote>
               <p class="note">
                 <span class="stamp fail">Fix</span
@@ -2164,22 +2167,21 @@
             <li data-reveal style="--i: 2">
               <h3><button type="button" data-at="17.85">Know exactly what to fix</button></h3>
               <p>
-                Every finding says what to change, with what they saw and a screenshot to back it
-                up.
+                Every finding says what to change, with what the actor saw and a screenshot to back
+                it up.
               </p>
             </li>
           </ol>
         </section>
-        <section id="cast" class="band stage" aria-labelledby="cast-h" data-live="curtain">
-          <span id="personas"></span>
+        <section id="personas" class="band stage" aria-labelledby="personas-h" data-live="curtain">
+          <span id="cast"></span>
           <header class="head" data-reveal>
-            <h2 id="cast-h">Meet your first six testers</h2>
+            <h2 id="personas-h">Six points of view to start from</h2>
             <p class="sub">
-              Each one gets stuck on different things. Start with these, or describe your own
-              customers.
+              Each persona trips over different things. Use these, or describe your own customers.
             </p>
           </header>
-          <div class="cast" data-tabs data-reveal>
+          <div class="six" data-tabs data-reveal>
             <div role="tablist" aria-label="Actors">
               <button
                 role="tab"
@@ -2190,10 +2192,10 @@
                 style="--i: 0"
               >
                 <img
-                  src="/img/cast-visitor.webp"
+                  src="/img/persona-visitor.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>First-time visitor</span></button
@@ -2206,10 +2208,10 @@
                 style="--i: 1"
               >
                 <img
-                  src="/img/cast-shopper.webp"
+                  src="/img/persona-shopper.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>Comparison shopper</span></button
@@ -2222,10 +2224,10 @@
                 style="--i: 2"
               >
                 <img
-                  src="/img/cast-returning.webp"
+                  src="/img/persona-returning.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>Returning customer</span></button
@@ -2238,10 +2240,10 @@
                 style="--i: 3"
               >
                 <img
-                  src="/img/cast-manager.webp"
+                  src="/img/persona-manager.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>Busy manager</span></button
@@ -2254,10 +2256,10 @@
                 style="--i: 4"
               >
                 <img
-                  src="/img/cast-beginner.webp"
+                  src="/img/persona-beginner.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>Cautious beginner</span></button
@@ -2270,10 +2272,10 @@
                 style="--i: 5"
               >
                 <img
-                  src="/img/cast-keyboard.webp"
+                  src="/img/persona-keyboard.webp"
                   alt=""
-                  width="720"
-                  height="936"
+                  width="760"
+                  height="760"
                   loading="lazy"
                   decoding="async"
                 /><span>Keyboard-only user</span>
@@ -2295,7 +2297,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Go only by what the page tells you. If it is not clear what to do next, say so
                       rather than working it out.
@@ -2336,7 +2338,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Look for the total cost and the terms before you commit to a step. Note any
                       cost that appears late.
@@ -2391,7 +2393,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Sign in with the test account you know about, and go straight to the task.
                     </dd>
@@ -2446,7 +2448,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Take the most obvious route and do not explore. Note every step that feels
                       unnecessary.
@@ -2487,7 +2489,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Do not use shortcuts or guess what an icon means. Note any word, icon or
                       message this person would not understand.
@@ -2527,7 +2529,7 @@
                 </p>
                 <dl class="brief">
                   <div>
-                    <dt>How they behave</dt>
+                    <dt>How it behaves</dt>
                     <dd>
                       Use only the keyboard: never click. If you cannot reach or operate something
                       that way, treat it as unavailable.
@@ -2736,16 +2738,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-beginner.webp"
+                    src="/img/persona-beginner.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Cautious beginner</p>
+                  <p class="who">AI persona: cautious beginner</p>
                   <h3>Slack: can I work out what to buy?</h3>
                   <blockquote>
                     “I can see the prices and what the free plan leaves out. I could not tell what
@@ -2835,16 +2837,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-shopper.webp"
+                    src="/img/persona-shopper.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Comparison shopper</p>
+                  <p class="who">AI persona: comparison shopper</p>
                   <h3>Shopify: the full cost of the cheapest plan</h3>
                   <blockquote>
                     “Every price I needed is on the page, though the fee for another payment
@@ -2929,16 +2931,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-shopper.webp"
+                    src="/img/persona-shopper.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Comparison shopper</p>
+                  <p class="who">AI persona: comparison shopper</p>
                   <h3>Figma: what will a team of five cost?</h3>
                   <blockquote>
                     “Seat prices and the monthly and yearly difference are clear: $90 a month for my
@@ -3019,16 +3021,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-keyboard.webp"
+                    src="/img/persona-keyboard.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Keyboard-only user</p>
+                  <p class="who">AI persona: keyboard-only user</p>
                   <h3>Notion: to the prices by keyboard</h3>
                   <blockquote>
                     “Menus, the pricing link and the billing switch all work from the keyboard.
@@ -3106,16 +3108,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-shopper.webp"
+                    src="/img/persona-shopper.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Comparison shopper</p>
+                  <p class="who">AI persona: comparison shopper</p>
                   <h3>Stripe: what will it cost me?</h3>
                   <blockquote>
                     “The headline card rate is on the first screen and the extra fees are one click
@@ -3193,16 +3195,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-manager.webp"
+                    src="/img/persona-manager.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Busy manager</p>
+                  <p class="who">AI persona: busy manager</p>
                   <h3>Vercel: what if we go over?</h3>
                   <blockquote>
                     “I got finance their answer without leaving the page: the plan price, what is
@@ -3277,16 +3279,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-visitor.webp"
+                    src="/img/persona-visitor.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">First-time visitor</p>
+                  <p class="who">AI persona: first-time visitor</p>
                   <h3>Linear: first look</h3>
                   <blockquote>
                     “A newcomer can tell who it is for, sees one next step and reaches every price
@@ -3360,16 +3362,16 @@
                     decoding="async"
                   /><img
                     class="stand"
-                    src="/img/cast-keyboard.webp"
+                    src="/img/persona-keyboard.webp"
                     alt=""
-                    width="720"
-                    height="936"
+                    width="760"
+                    height="760"
                     loading="lazy"
                     decoding="async"
                   />
                 </figure>
                 <div>
-                  <p class="who">Keyboard-only user</p>
+                  <p class="who">AI persona: keyboard-only user</p>
                   <h3>GitHub: home page by keyboard</h3>
                   <blockquote>
                     “Everything I tried works without a mouse: a skip link on the first Tab, menus
@@ -3459,7 +3461,7 @@
                 </p>
               </header>
               <blockquote>“Which of these are free? They all look the same to me.”</blockquote>
-              <p class="who">First-time visitor, booking two seats</p>
+              <p class="who">AI persona: first-time visitor</p>
             </div>
             <div>
               <p class="runs-key">
@@ -3914,11 +3916,11 @@ npx aictors run checkout --cloud</pre>
         </section>
         <section id="go" class="band closer" aria-labelledby="go-h">
           <img
-            class="company"
-            src="/img/company.webp"
+            class="on-stage"
+            src="/img/stage.webp"
             alt=""
-            width="2400"
-            height="1200"
+            width="2000"
+            height="1000"
             loading="lazy"
             decoding="async"
           />

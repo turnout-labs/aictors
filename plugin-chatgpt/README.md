@@ -26,7 +26,7 @@ Ask in your own words:
 - "Show my Aictors runs" opens the viewer, with every run's verdicts and screenshots.
 - "Check that Aictors can run here" looks at Node, Chrome, the viewer port and the project.
 
-Setup can start your first actor from one of six common personas, from a first-time visitor to a keyboard-only user: [see them all](https://aictors.app/#cast).
+Setup can start your first actor from one of six common personas, from a first-time visitor to a keyboard-only user: [see them all](https://aictors.app/#personas).
 
 To hear it in the actor's own words, ask for an [interview](https://github.com/turnout-labs/aictors/blob/main/docs/files-and-safety.md#interviews): the actor answers your discussion guide in character, then rates the product on the UMUX usability questionnaire.
 

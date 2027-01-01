@@ -164,7 +164,7 @@
   }
 
   // Live steel: the folds of steel.svg, drawn by the graphics card so that light can move over
-  // them, and the same sheet hung as a curtain behind the cast. It draws only while something
+  // them, and the same sheet hung as a curtain behind the personas. It draws only while something
   // moves (the light settling, a pointer, a new actor) and is idle otherwise. Without WebGL, or
   // for anyone who asked for less motion or more contrast, the still beneath it is all there is.
   const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
@@ -322,7 +322,7 @@ void main(){
         if (event.pointerType === 'mouse') aim(event.clientX, event.clientY);
       });
     } else {
-      // The spotlight finds whoever is chosen.
+      // The spotlight finds the persona that is chosen.
       const follow = () => {
         const box = section
           .querySelector('[role="tab"][aria-selected="true"] img')

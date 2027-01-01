@@ -38,7 +38,7 @@
         background: #0b0c0b;
         color: var(--foreground);
       }
-      .card .company {
+      .card .on-stage {
         position: absolute;
         z-index: -1;
         display: block;
@@ -79,7 +79,7 @@
         width: 1200px;
         height: 630px;
       }
-      .og .company {
+      .og .on-stage {
         left: -12px;
         bottom: -36px;
         width: 1224px;
@@ -88,7 +88,7 @@
         width: 1280px;
         height: 640px;
       }
-      .github .company {
+      .github .on-stage {
         left: 0;
         bottom: -44px;
         width: 1280px;
@@ -97,7 +97,7 @@
         width: 1500px;
         height: 500px;
       }
-      .banner .company {
+      .banner .on-stage {
         left: 0;
         bottom: -96px;
         width: 1500px;
@@ -134,15 +134,18 @@
         font-size: 92px;
       }
       .square .phone {
-        left: 560px;
-        top: 452px;
+        left: 350px;
+        top: 420px;
         scale: 1.24;
         transform-origin: 0 0;
       }
-      .square .maya {
-        left: 30px;
-        bottom: -110px;
-        width: 690px;
+      .square .cursor {
+        left: 526px;
+        top: 862px;
+        width: 250px;
+      }
+      .square .shop img {
+        height: 130px;
       }
       .phone {
         position: absolute;
@@ -249,14 +252,10 @@
         inset: -1px -11px;
         border: 2px solid #151615;
       }
-      .maya {
+      .cursor {
         position: absolute;
         z-index: 1;
-        left: -76px;
-        bottom: -34px;
-        width: 372px;
         height: auto;
-        pointer-events: none;
       }
       .shop .pay {
         margin-top: 12px;
@@ -265,7 +264,7 @@
   </head>
   <body>
     <div class="card wide og" data-file="site/og.png">
-      <img class="company" src="../../site/img/company.webp" alt="" />
+      <img class="on-stage" src="../../site/img/stage.webp" alt="" />
       <div class="shade"></div>
       <div class="top">
         <div class="name">
@@ -280,7 +279,7 @@
       <h2>Find out where people get stuck, before your customers do.</h2>
     </div>
     <div class="card wide github" data-file="docs/brand/social/github.png">
-      <img class="company" src="../../site/img/company.webp" alt="" />
+      <img class="on-stage" src="../../site/img/stage.webp" alt="" />
       <div class="shade"></div>
       <div class="top">
         <div class="name">
@@ -295,7 +294,7 @@
       <h2>Find out where people get stuck, before your customers do.</h2>
     </div>
     <div class="card banner" data-file="docs/brand/social/banner.png">
-      <img class="company" src="../../site/img/company.webp" alt="" />
+      <img class="on-stage" src="../../site/img/stage.webp" alt="" />
       <div class="shade"></div>
       <div class="name">
         <svg viewBox="312 0 977 256" fill="currentColor" aria-hidden="true">
@@ -327,7 +326,7 @@
           <span class="pay">Pay £18.95</span>
         </div>
       </div>
-      <img class="maya" src="../../site/img/cast-maya.webp" alt="" width="720" height="936" />
+      <img class="cursor" src="../../site/img/cursor.webp" alt="" width="760" height="760" />
     </div>
   </body>
 </html>
