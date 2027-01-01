@@ -63,6 +63,16 @@ import {
   questionnaireText,
   scoreInterview,
 } from './interview.ts';
+import {
+  formatRecall,
+  knowledgeDigest,
+  loadKnowledge,
+  readKnowledgeConfig,
+  recall,
+  type RecallInput,
+  type SaveInput,
+  saveNote,
+} from './knowledge.ts';
 import { compareWith, measuredRun, readAudits } from './measured.ts';
 import { type Audits, formatMetric, type PageAudit, PageAuditSchema } from './metrics.ts';
 import { BROWSER_URL_ENV, remoteBrowser } from './remote-browser.ts';
@@ -183,6 +193,8 @@ type Active = {
   tempProfile: string | null;
   everyScreenshot: boolean;
   stopped: boolean;
+  /** Whether this actor may use the project's knowledge (knowledge.json names it). */
+  knowledge: boolean;
   /** Step pictures saved so far, so a resumed run numbers on from the last. */
   shots: number;
 } & (
@@ -370,6 +382,7 @@ export class LocalSession {
       ActorSchema,
       `.aictors/actors/${checklist.actor}.json`
     );
+    const knowledge = await this.knowledgeFor(checklist.actor);
     await this.markInterrupted();
 
     let run: Run;
@@ -439,6 +452,7 @@ export class LocalSession {
     });
     if (!input.resume) [run.id, dir] = await newRunDir(this.root, 'runs', input.checklist);
     run.runner = { ...run.runner, browser: where };
+    run.knowledge = knowledge;
     // A resumed run keeps what it measured until it gets to that page again.
     const audits = (input.resume && (await readAudits(this.root, run.id))) || [];
     this.active = {
@@ -452,6 +466,7 @@ export class LocalSession {
       leaving: null,
       ahead: null,
       actor,
+      knowledge: knowledge !== undefined,
       stopped: false,
       shots: input.resume ? await lastShot(join(dir, 'steps')) : 0,
     };
@@ -472,6 +487,7 @@ export class LocalSession {
         url: run.url,
         checks: pending,
         resumed: Boolean(input.resume),
+        knowledge: knowledge !== undefined,
       }),
       // Not the navigate result: it carries the page title, and this reply is
       // read by the main session, which never reads page content.
@@ -835,6 +851,7 @@ export class LocalSession {
               interview: active.interview,
               start: active.run.url,
               answered: active.run.transcript.length,
+              knowledge: active.knowledge,
             }),
             'The browser is still open where the interview left off: read the page before acting.',
             this.nextInterviewStep(),
@@ -869,6 +886,7 @@ export class LocalSession {
       ActorSchema,
       `.aictors/actors/${interview.actor}.json`
     );
+    const knowledge = await this.knowledgeFor(interview.actor);
     await this.markInterrupted();
 
     let run: InterviewRun;
@@ -937,6 +955,7 @@ export class LocalSession {
       run,
       interview,
       actor,
+      knowledge: knowledge !== undefined,
       stopped: false,
       shots: input.resume ? await lastShot(join(dir, 'steps')) : 0,
     };
@@ -948,7 +967,13 @@ export class LocalSession {
     const opened = await this.browserTool('navigate', { url: run.url });
     return [
       `Interview ${run.id} ${input.resume ? 'resumed' : 'started'}. It is written to .aictors/interview-runs/${run.id}/.`,
-      buildInterviewBrief({ actor, interview, start: run.url, answered: run.transcript.length }),
+      buildInterviewBrief({
+        actor,
+        interview,
+        start: run.url,
+        answered: run.transcript.length,
+        knowledge: knowledge !== undefined,
+      }),
       // Not the navigate result: this reply is read by the main session, which never reads page content.
       opened.isError
         ? `The start page did not load: ${opened.text}\nTry navigate again, and answer the items you cannot reach by saying what stopped you.`
@@ -1059,6 +1084,64 @@ export class LocalSession {
       .join('\n\n');
   }
 
+  /** Whether the run that is going lets its actor use the project's knowledge. */
+  get usesKnowledge(): boolean {
+    return this.active?.knowledge ?? false;
+  }
+
+  /** A hash of what this actor can look up, or undefined when knowledge.json does not name it. */
+  private async knowledgeFor(actor: string): Promise<string | undefined> {
+    const config = await readKnowledgeConfig(this.root);
+    if (!config?.actors.includes(actor)) return undefined;
+    return knowledgeDigest(await loadKnowledge(this.root, config));
+  }
+
+  /** The knowledge tools work outside a run too, for drafting checklists; in one, the actor must be named. */
+  private async openKnowledge() {
+    if (this.active) {
+      if (await this.stopRequested(this.active)) throw new Error(STOPPED);
+      if (!this.active.knowledge) {
+        throw new Error(
+          "This actor does not have the project's knowledge: go by what the page shows."
+        );
+      }
+    }
+    const config = await readKnowledgeConfig(this.root);
+    if (!config) {
+      throw new Error(
+        'Project knowledge is off here. The person can switch it on with .aictors/knowledge.json: {"format": "aictors.knowledge/1", "include": ["README.md", "docs/**"], "actors": []}.'
+      );
+    }
+    return loadKnowledge(this.root, config);
+  }
+
+  /** recall_knowledge: the sections and notes that answer a query, or one in full by its id. */
+  async recallKnowledge(input: RecallInput): Promise<string> {
+    const text = formatRecall(recall(await this.openKnowledge(), input), input);
+    if (this.active) await this.log('recall_knowledge', input, text);
+    return text;
+  }
+
+  /** save_knowledge: one note under .aictors/knowledge/, tied to the page the actor is on. */
+  async saveKnowledge(input: SaveInput): Promise<string> {
+    const knowledge = await this.openKnowledge();
+    const { active } = this;
+    let { page } = input;
+    if (active) {
+      // In a run the page is where the actor is, not where it says it is.
+      const at = await (await active.driver.context.activePage())?.url();
+      page = at && isProductPage(at, active.trustedOrigins) ? new URL(at).pathname : undefined;
+    }
+    const text = await saveNote(
+      this.root,
+      knowledge,
+      { ...input, page },
+      active ? { run: active.run.id, actor: active.run.actor } : undefined
+    );
+    if (active) await this.log('save_knowledge', { title: input.title }, text);
+    return text;
+  }
+
   private nextInterviewStep(): string {
     const { run, interview } = this.requireInterview();
     const items = guideItems(interview);
@@ -1105,6 +1188,7 @@ export class LocalSession {
         url: run.url,
         checks: this.pending(),
         resumed: true,
+        knowledge: active.knowledge,
       }),
       'The browser is still open where the run left off: read the page before acting.',
       this.nextStep(),

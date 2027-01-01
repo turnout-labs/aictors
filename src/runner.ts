@@ -15,6 +15,7 @@ import { z } from 'zod';
 
 import type { Connection } from './credentials.ts';
 import { InterviewRunSchema, readJson, RunSchema, writeJsonAtomic } from './files.ts';
+import { RECALL, SAVE } from './knowledge.ts';
 import {
   ModelError,
   startConversation,
@@ -198,6 +199,25 @@ const INTERVIEW: Kind = {
   finish: (session, summary) => session.finishInterview({ summary }),
 };
 
+/** The same kind of run for an actor that may use the project's knowledge. */
+const withKnowledge = (kind: Kind): Kind => ({
+  ...kind,
+  tools: [
+    ...kind.tools,
+    {
+      name: 'recall_knowledge',
+      description: RECALL.description,
+      parameters: jsonSchema(RECALL.input),
+    },
+    { name: 'save_knowledge', description: SAVE.description, parameters: jsonSchema(SAVE.input) },
+  ],
+  calls: {
+    ...kind.calls,
+    recall_knowledge: checked(RECALL.input, (session, input) => session.recallKnowledge(input)),
+    save_knowledge: checked(SAVE.input, (session, input) => session.saveKnowledge(input)),
+  },
+});
+
 /** The viewer's key never goes to a model provider: loopback links become a plain phrase. */
 export const scrub = (text: string): string =>
   text.replace(/https?:\/\/(?:127\.0\.0\.1|localhost):\d+\/\S*\?t=\S+/g, 'the Studio');
@@ -252,8 +272,9 @@ type StandaloneOptions = {
   onProgress?: (progress: Progress) => void;
 };
 
-function start(kind: Kind, options: StandaloneOptions, brief: string): StandaloneRun {
+function start(base: Kind, options: StandaloneOptions, brief: string): StandaloneRun {
   const { session, connection } = options;
+  const kind = session.usesKnowledge ? withKnowledge(base) : base;
   const limits = { ...DEFAULT_LIMITS, ...options.limits };
   const runId = /^(?:Run|Interview) (\S+) (?:started|resumed)/.exec(brief)?.[1];
   if (!runId) throw new Error(`The ${kind.noun} did not start.`);
@@ -395,7 +416,7 @@ async function recordUsage(
   failed: boolean
 ): Promise<void> {
   const [path, schema] =
-    kind === INTERVIEW
+    kind.noun === INTERVIEW.noun
       ? [join(root, 'interview-runs', runId, 'interview.json'), InterviewRunSchema]
       : [join(root, 'runs', runId, 'run.json'), RunSchema];
   const run = await readJson(path, schema).catch(() => null);

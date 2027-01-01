@@ -2501,10 +2501,12 @@
         scroll: 'Scrolled',
         screenshot: 'Took a screenshot',
         evaluate_check: 'Judged a check',
+        recall_knowledge: 'Looked something up',
+        save_knowledge: 'Saved a note',
         finish_run: 'Finished',
         stop: 'Stopped',
       };
-      const PAGE_READS = new Set(['read_page', 'get_page_text', 'find']);
+      const PAGE_READS = new Set(['read_page', 'get_page_text', 'find', 'recall_knowledge']);
 
       // How long the actor worked: a resumed run's idle gap left out. Each
       // start_run opens a session that ends at its last line.

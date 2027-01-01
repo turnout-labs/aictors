@@ -169,6 +169,43 @@ export const InterviewSchema = z.strictObject({
 });
 export type Interview = z.infer<typeof InterviewSchema>;
 
+/**
+ * `knowledge.json`: which of the project's documents can be looked up, and which
+ * actors may do it. A file of its own rather than keys in the strict files above,
+ * so a version that does not know it still runs the project.
+ */
+export const KnowledgeConfigSchema = z.strictObject({
+  format: z.literal('aictors.knowledge/1'),
+  /** Globs from the project root. Only documents are read, whatever they match. */
+  include: z
+    .array(
+      z
+        .string()
+        .min(1)
+        .refine((glob) => !/^[/\\]|^[a-z]:|(^|[/\\])\.\.([/\\]|$)/i.test(glob), {
+          message: 'Use a path inside the project, e.g. "docs/**"',
+        })
+    )
+    .default(['README.md', 'docs/**']),
+  /** Off unless named: someone new to the product would not have read its documents. */
+  actors: z.array(slug).default([]),
+});
+export type KnowledgeConfig = z.infer<typeof KnowledgeConfigSchema>;
+
+/** `knowledge/<slug>.json`: one fact about the product, kept by a run, an agent or a person. */
+export const NoteSchema = z.strictObject({
+  title: z.string().trim().min(1).max(120),
+  content: z.string().trim().min(1).max(2000),
+  /** The path of the page it is about, e.g. `/pricing`. */
+  page: z.string().max(500).optional(),
+  /** Ids of the sections and notes it belongs with. */
+  related: z.array(z.string().min(1).max(500)).max(10).default([]),
+  /** The run that saved it. Absent on one written outside a run. */
+  source: z.strictObject({ run: z.string(), actor: z.string() }).optional(),
+  saved_at: z.string().optional(),
+});
+export type Note = z.infer<typeof NoteSchema>;
+
 export const RUN_STATUSES = ['running', 'completed', 'stopped', 'interrupted', 'failed'] as const;
 export const RESULT_STATUSES = ['passed', 'failed', 'informational', 'error', 'skipped'] as const;
 
@@ -239,6 +276,8 @@ export const RunSchema = z.object({
   finished_at: z.string().nullable(),
   /** Carried on after it stopped, in a new browser: its activity holds more than one attempt. */
   resumed: z.boolean().optional(),
+  /** What the actor could look up, as a hash (knowledge.ts). Absent when it could look up nothing. */
+  knowledge: z.string().optional(),
   checklist: z.string(),
   actor: z.string(),
   checklist_snapshot: z.object({ checks: z.array(CheckSchema) }).loose(),
